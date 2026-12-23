@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Dose — Modern Editorial News</title>
+  <meta name="description"
+    content="Daily Dose brings breaking world news, entertainment, science, technology, climate, business, and editorial journalism." />
+
+  <!-- Open Graph / WhatsApp Link Preview -->
+  <meta property="og:site_name" content="Daily Dose" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Daily Dose — Modern Editorial News" />
+  <meta property="og:description"
+    content="Live news, Avengers: Doomsday intro, Student & UPSC Hub, Climate Observatory, AI chatbot & weather FX." />
+  <meta property="og:url" content="https://anguraj-daily-dose-news.netlify.app/" />
+  <meta property="og:image" content="https://anguraj-daily-dose-news.netlify.app/assets/images/top-banner-cybertruck.jpg" />
+
+  <!-- Google AdSense Verification & Auto Ads -->
+  <meta name="google-adsense-account" content="ca-pub-6099954071297402" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6099954071297402"
+    crossorigin="anonymous"></script>
+
+  <!-- Editorial Typography Pairing (Blackletter Masthead + Modern Sans + Editorial Serif + Script) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;800;900&family=Sacramento&family=UnifrakturMaguntia&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/tokens.css?v=20261222d" />
+  <link rel="stylesheet" href="css/styles.css?v=20261222d" />
+  <link rel="stylesheet" href="css/ui-2027.css?v=20261219w" />
+  <link rel="stylesheet" href="css/trending-intro.css?v=20261219z" />
+  <link rel="stylesheet" href="css/kalam-intro.css?v=20261222f" />
+  <link rel="stylesheet" href="css/language.css?v=20261222j" />
+  <link rel="stylesheet" href="css/responsive.css?v=20261222j" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- 1. Top Full-Bleed Promotional Ad Banner (Figma 2002:234) -->
+  <aside class="top-banner" aria-label="Featured advertisement">
+    <button class="top-banner__link" type="button" data-action="open-ad-info" aria-label="Place your AD — click to sponsor this banner">
+      <img class="top-banner__img" src="assets/images/top-banner-cybertruck.jpg"
+        width="2000" height="321"
+        alt="Featured ad banner showing hands holding a phone with an electric truck and Elon Musk"
+        loading="eager" decoding="async" />
+      <span class="top-banner__hover-cta" aria-hidden="true">
+        Sponsor This Banner
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </span>
+    </button>
+  </aside>
+
+  <!-- 2. Masthead Logo Bar (Figma 2002:741) -->
+  <header class="site-header">
+    <div class="masthead">
+      <a class="masthead__wordmark" href="#top" data-filter-reset aria-label="Daily Dose Home">
+        <img class="masthead__logo" src="assets/images/daily-dose-logo.png" width="1131" height="233" alt="Daily Dose" />
+      </a>
+    </div>
+
+    <!-- Sticky Primary Navigation Bar (Figma 2002:743) -->
+    <div class="nav-shell">
+      <nav class="container primary-nav" aria-label="Primary categories">
+        <button class="menu-toggle" type="button" id="mobileMenuBtn" aria-label="Toggle navigation menu"
+          aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+
+        <ul class="primary-nav__links" id="navLinksList"></ul>
+
+        <div class="primary-nav__actions">
+          <a class="nav-btn--dash notranslate" href="dashboard.html" id="dashboardNavBtn" translate="no"
+            aria-label="Open Study and Exam Dashboard" title="Study &amp; Exam Dashboard">
+            <span aria-hidden="true">📊</span>
+            <span class="nav-btn__label">Dashboard</span>
+          </a>
+          <button class="nav-btn--lang notranslate" type="button" id="langOpenBtn" translate="no"
+            aria-label="Change site and study language" aria-haspopup="dialog" aria-expanded="false"
+            title="Study &amp; Site Language (12 languages)">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <span id="langBtnLabel">EN</span>
+            <span class="lang-caret" aria-hidden="true">▾</span>
+          </button>
+          <button class="nav-btn nav-btn--gemini" type="button" id="geminiNavBtn"
+            aria-label="Open AskAzmuth AI Assistant" title="AskAzmuth (G)">
+            <span aria-hidden="true">✦</span>
+            <span class="nav-btn__label">AskAzmuth</span>
+          </button>
+          <button class="nav-btn nav-btn--ghost" type="button" id="savedOpenBtn" aria-label="Saved reading list"
+            title="Saved Reading List (B)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M6 4h12a1 1 0 011 1v16l-7-4-7 4V5a1 1 0 011-1z" />
+            </svg>
+            <span class="nav-badge-count" id="savedCountBadge" hidden>0</span>
+          </button>
+          <button class="nav-btn" type="button" id="searchOpenBtn" aria-label="Search articles" title="Search (Ctrl+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <span class="nav-btn__label">Search</span>
+          </button>
+          <button class="nav-btn" type="button" id="epaperOpenBtn" aria-label="Open E-Paper edition">
+            <span class="nav-btn__label">E - Paper</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" />
+            </svg>
+          </button>
+          <button class="nav-btn nav-btn--ghost nav-btn--settings" type="button" id="settingsOpenBtn"
+            aria-label="Site settings" title="Settings (Ctrl+,)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z" />
+            </svg>
+            <span class="nav-plan-badge" id="navPlanBadge" hidden>PRO</span>
+          </button>
+          <button class="theme-toggle" type="button" id="themeToggleBtn" role="switch" aria-checked="false"
+            aria-label="Toggle dark mode">
+            <span class="theme-toggle__thumb" aria-hidden="true"></span>
+            <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="12" r="5" />
+                <path stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            </span>
+            <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- 3. Breaking News & Local Weather Sub-Bar (Figma 2002:758) -->
+    <div class="subbar" role="region" aria-label="Live weather and breaking news ticker">
+      <div class="container subbar__inner">
+        <div class="subbar__meta">
+          <button class="subbar__chip subbar__chip--btn" type="button" id="subbarCityBtn"
+            title="Click to switch city weather">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+            <span id="subbarCityLabel">Chennai</span>
+          </button>
+          <span class="subbar__chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 9a3.5 3.5 0 01.5 6.96H7z" />
+              <path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2" />
+            </svg>
+            <span id="subbarCondLabel">Heavy Rain</span>
+          </span>
+          <button class="subbar__chip subbar__chip--btn" type="button" id="editionToggleBtn"
+            title="Click to switch between Archive & Live date">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 10h18" />
+            </svg>
+            <span id="todayDateLabel">Live · Dec 2026</span>
+          </button>
+        </div>
+
+        <div class="subbar__ticker-wrap">
+          <span class="ticker-live-tag" aria-hidden="true"><span class="dot"></span>LIVE</span>
+          <div class="ticker" id="breakingTicker" aria-live="polite">
+            <div class="ticker__track" id="tickerTrack"></div>
+          </div>
+          <div class="ticker-controls" aria-label="Ticker controls">
+            <button class="ticker-ctrl-btn ticker-ctrl-btn--live" type="button" id="gnewsSyncBtn"
+              aria-label="Fetch live Google News headlines and images" title="Pull Live Google News">↻ Live
+              News</button>
+            <button class="ticker-ctrl-btn" type="button" id="tickerToggleBtn" aria-label="Pause breaking news ticker"
+              title="Pause / Resume ticker">❚❚</button>
+            <button class="ticker-ctrl-btn" type="button" id="audioOpenBtn" aria-label="Open audio briefing"
+              title="Listen to Audio Briefing">♪</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Live Google News RSS Panel (opened on demand via "↻ Live News") -->
+    <div class="container">
+      <section class="gnews-panel" id="gnewsLivePanel" hidden aria-label="Live Google News feed">
+        <div class="gnews-panel__head">
+          <div class="gnews-panel__title-wrap">
+            <h2 class="gnews-panel__title"><span class="gnews-live-dot" aria-hidden="true"></span>Live Google News</h2>
+            <span class="gnews-panel__status" id="gnewsStatusText">Ready to fetch latest headlines &amp; images</span>
+          </div>
+          <div class="gnews-panel__controls">
+            <select class="city-select" id="gnewsRegionSelect" aria-label="Google News region">
+              <option value="IN">India (EN)</option>
+              <option value="US">US (EN)</option>
+              <option value="GB">UK (EN)</option>
+            </select>
+            <a class="deck-btn" href="https://news.google.com/home?hl=en-IN&amp;gl=IN&amp;ceid=IN%3Aen" target="_blank"
+              rel="noopener noreferrer">Google News IN ↗</a>
+            <button class="deck-btn" type="button" id="gnewsRefreshBtn">↻ Refresh</button>
+            <button class="deck-btn" type="button" id="gnewsCloseBtn" aria-label="Close live feed">×</button>
+          </div>
+        </div>
+        <div class="gnews-grid" id="gnewsGrid"></div>
+      </section>
+    </div>
+
+    <!-- Dedicated Section Page View (#section/<slug>) -->
+    <div id="sectionPageContainer" class="container section-page" hidden></div>
+
+    <!-- Home Edition Container (Exact Figma Layout) -->
+    <div id="homeEditionContainer">
+      <!-- Active Category Filter Feedback Bar -->
+      <div class="container">
+        <div class="filter-bar" id="filterBar" role="status">
+          <span id="filterBarText">Showing stories in Category</span>
+          <button class="filter-bar__reset" type="button" id="filterResetBtn">Show All Stories</button>
+        </div>
+      </div>
+
+      <!-- 4. Hero Top Stories Section (Figma 2002:700 + 2002:705) -->
+      <section class="section" aria-label="Top stories">
+        <div class="container">
+          <div class="hero-grid" id="heroMainGrid"></div>
+          <div class="hero-small-grid" id="heroSmallGrid"></div>
+        </div>
+      </section>
+
+      <!-- 5. Horizontal Google Ads Banner (Figma 2002:727) -->
+      <section class="container ad-strip" data-ad-slot-name="banner" aria-label="Advertisement">
+        <span class="ad-strip__label">Google Ads</span>
+        <div class="ad-card">
+          <div class="ad-card__brand">
+            <span class="ad-card__tag">Anguraj</span>
+            <span class="ad-card__script">Anguraj</span>
+          </div>
+          <button class="ad-card__btn" type="button" data-action="open-ad-info">Google Ads</button>
+        </div>
+      </section>
+
+      <!-- 6. Editors Pick — Row 1 (2 Horizontal Featured Articles, Figma 2002:772) -->
+      <section class="section reveal" aria-labelledby="editors-pick-1">
+        <div class="container">
+          <h2 class="section__heading" id="editors-pick-1">
+            Editors pick
+            <span class="section__heading-meta">Featured Analysis</span>
+          </h2>
+          <div class="editors-row-1" id="editorsRow1"></div>
+        </div>
+      </section>
+
+      <!-- 7. Editors Pick — Row 2 (4 Vertical Cards, Figma 2002:791) -->
+      <section class="section section--tight reveal" aria-labelledby="editors-pick-2">
+        <div class="container">
+          <h2 class="section__heading" id="editors-pick-2">
+            Editors pick
+            <span class="section__heading-meta">Trending Reads</span>
+          </h2>
+          <div class="editors-row-2" id="editorsRow2"></div>
+        </div>
+      </section>
+
+      <!-- 8. Climate Widget, Follow Us, Video Player & Ad (Figma 2002:828) -->
+      <section class="section reveal" aria-label="Climate forecast and featured video">
+        <div class="container media-hub">
+          <!-- Left Column: Weather + Social -->
+          <div>
+            <article class="climate-card" aria-label="Local weather forecast">
+              <div class="climate-head">
+                <a class="badge badge--climate" href="climate.html" target="_blank" rel="noopener noreferrer"
+                  title="Open animated Climate Observatory in new tab">Climate ↗</a>
+                <div class="climate-tools">
+                  <select class="city-select" id="weatherCitySelect" aria-label="Select city">
+                    <option value="Chennai">Chennai</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="London">London</option>
+                  </select>
+                  <div class="unit-toggle" role="group" aria-label="Temperature unit">
+                    <button class="unit-toggle__btn" type="button" data-unit="C" aria-pressed="true">°C</button>
+                    <button class="unit-toggle__btn" type="button" data-unit="F" aria-pressed="false">°F</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="climate-hero">
+                <div class="climate-hero__icon" id="weatherMainIcon" aria-hidden="true"></div>
+                <div class="climate-temp">
+                  <span class="climate-temp__value" id="weatherTemp">19</span>
+                  <span class="climate-temp__unit">°c</span>
+                </div>
+                <div class="climate-hero__icon" aria-hidden="true">
+                  <svg viewBox="0 0 80 80" fill="none">
+                    <circle cx="40" cy="40" r="18" fill="#FBBF24" />
+                    <g stroke="#F59E0B" stroke-width="4" stroke-linecap="round">
+                      <line x1="40" y1="8" x2="40" y2="16" />
+                      <line x1="40" y1="64" x2="40" y2="72" />
+                      <line x1="8" y1="40" x2="16" y2="40" />
+                      <line x1="64" y1="40" x2="72" y2="40" />
+                      <line x1="17" y1="17" x2="23" y2="23" />
+                      <line x1="57" y1="57" x2="63" y2="63" />
+                      <line x1="63" y1="17" x2="57" y2="23" />
+                      <line x1="23" y1="57" x2="17" y2="63" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="climate-details">
+                <div>
+                  <h3 class="climate-location__name" id="weatherLocation">Tamil Nadu</h3>
+                  <p class="climate-location__cond" id="weatherCondition">Few clouds</p>
+                </div>
+                <div class="climate-stats">
+                  <div class="climate-stats__row">
+                    <span style="color:#10b981">▲</span> <span id="weatherHigh">24°</span>
+                    <span>—</span>
+                    <span id="weatherLow">22°</span> <span style="color:#ef4444">▼</span>
+                  </div>
+                  <div class="climate-stats__row">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8" aria-hidden="true">
+                      <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
+                    </svg>
+                    <span id="weatherHumidity">50%</span>
+                  </div>
+                  <div class="climate-stats__row">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      aria-hidden="true">
+                      <path
+                        d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2" />
+                    </svg>
+                    <span id="weatherWind">2 Km/h</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="climate-days" id="weatherDays" role="group" aria-label="7-day forecast"></div>
+            </article>
+
+            <div class="follow-box">
+              <h3 class="follow-box__title">Follow us on</h3>
+              <div class="follow-grid">
+                <a class="social-tile" href="#follow" data-social="Facebook">
+                  <span class="social-tile__icon social-tile__icon--fb" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+                    </svg>
+                  </span>
+                  <span><strong class="social-tile__count">349.4k Followers</strong><br /><span
+                      class="social-tile__action">Like</span></span>
+                </a>
+                <a class="social-tile" href="#follow" data-social="Instagram">
+                  <span class="social-tile__icon social-tile__icon--ig" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span><strong class="social-tile__count">349.4k Followers</strong><br /><span
+                      class="social-tile__action">Follow</span></span>
+                </a>
+                <a class="social-tile" href="#follow" data-social="Twitter">
+                  <span class="social-tile__icon social-tile__icon--tw" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M22 5.8a8.49 8.49 0 01-2.36.64 4.13 4.13 0 001.81-2.27 8.21 8.21 0 01-2.61 1 4.1 4.1 0 00-7 3.74 11.64 11.64 0 01-8.45-4.29 4.16 4.16 0 00-.55 2.07 4.09 4.09 0 001.82 3.41 4.05 4.05 0 01-1.86-.51v.05a4.1 4.1 0 003.3 4 4.2 4.2 0 01-1.86.07 4.11 4.11 0 003.83 2.84A8.22 8.22 0 012 18.34a11.57 11.57 0 006.29 1.85A11.59 11.59 0 0020 8.45v-.53A8.43 8.43 0 0022 5.8z" />
+                    </svg>
+                  </span>
+                  <span><strong class="social-tile__count">349.4k Followers</strong><br /><span
+                      class="social-tile__action">Follow</span></span>
+                </a>
+                <a class="social-tile" href="#follow" data-social="Pinterest">
+                  <span class="social-tile__icon social-tile__icon--pi" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M12 2a10 10 0 00-3.64 19.31c-.1-.81-.19-2.06.04-2.95l1.36-5.76s-.35-.7-.35-1.72c0-1.61.93-2.81 2.09-2.81.99 0 1.46.74 1.46 1.63 0 .99-.63 2.48-.96 3.85-.27 1.15.58 2.09 1.71 2.09 2.05 0 3.63-2.16 3.63-5.28 0-2.76-1.98-4.69-4.82-4.69-3.28 0-5.21 2.46-5.21 5 0 .99.38 2.05.86 2.63a.35.35 0 01.08.33l-.32 1.3c-.05.21-.17.26-.39.15-1.45-.67-2.36-2.79-2.36-4.49 0-3.66 2.66-7.01 7.66-7.01 4.02 0 7.15 2.87 7.15 6.7 0 4-2.52 7.21-6.02 7.21-1.18 0-2.28-.61-2.66-1.33l-.72 2.76c-.26 1.01-.97 2.27-1.44 3.04A10 10 0 1012 2z" />
+                    </svg>
+                  </span>
+                  <span><strong class="social-tile__count">349.4k Followers</strong><br /><span
+                      class="social-tile__action">Pin</span></span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Video Player + Google Ad -->
+          <div>
+            <div class="cinema-stage" id="videoStageWrap">
+              <div class="video-card cinema-card" id="featuredVideo" role="region" aria-label="Featured video interview">
+                <img class="video-card__poster" id="videoPosterImg"
+                  src="https://i.ytimg.com/vi/j9qGmO8Yy-Y/maxresdefault.jpg"
+                  alt="Sundar Pichai Stanford GSB interview thumbnail" loading="eager" referrerpolicy="no-referrer"
+                  data-fallback-art="robot" />
+                <div class="cinema-scrim" aria-hidden="true"></div>
+                <div class="video-card__iframe-host" id="videoIframeHost"></div>
+
+                <!-- Mini-Player Dock Header (visible only when docked) -->
+                <div class="mini-dock-bar">
+                  <span class="mini-dock-bar__title" id="miniDockTitle">Sundar Pichai Interview</span>
+                  <button type="button" id="miniRestoreBtn" title="Return to page">⤢ Expand</button>
+                </div>
+
+                <span class="video-card__live-badge"><span class="dot" aria-hidden="true"></span><span id="videoBadgeText">FEATURED INTERVIEW · STANFORD GSB</span></span>
+
+                <div class="video-card__side-actions">
+                  <button class="video-icon-btn" type="button" id="videoWatchLaterTop" aria-label="Watch later" title="Save to Watch Later">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                  </button>
+                  <button class="video-icon-btn" type="button" id="videoShareTop" aria-label="Share video" title="Copy timestamp link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98" /></svg>
+                  </button>
+                  <a class="video-icon-btn" id="videoExternalTop" href="https://www.youtube.com/watch?v=j9qGmO8Yy-Y" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube" title="Watch on YouTube">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" /></svg>
+                  </a>
+                </div>
+
+                <button class="cinema-play-orb" type="button" id="videoCenterPlay" aria-label="Play Sundar Pichai interview video">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                </button>
+
+                <div class="cinema-caption">
+                  <h3 class="cinema-caption__title" id="videoCardTitle">When Google CEO Sundar Pichai debunked myths about his schooling...</h3>
+                  <p class="cinema-caption__meta" id="videoCardMeta">Stanford Graduate School of Business · View From The Top · 32:00</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sleek Cinema Control Rail + Chapters + Visual Thumbnail Playlist -->
+            <div class="cinema-deck" id="mediaDeck" aria-label="Cinema media controls and interview queue">
+              <div class="cinema-scrubber-bar">
+                <div class="video-scrub cinema-scrub" id="videoScrub" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="video-scrub__progress" id="videoProgress" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div class="cinema-rail">
+                <div class="cinema-rail__transport">
+                  <button class="c-btn c-btn--primary" type="button" id="deckPlayPauseBtn" aria-label="Play or pause">
+                    <svg id="videoPlayIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                    <span id="deckPlayLabel">Play</span>
+                  </button>
+                  <button class="c-btn c-btn--icon" type="button" id="deckBack10Btn" title="Back 10 seconds">↺10</button>
+                  <button class="c-btn c-btn--icon" type="button" id="deckFwd10Btn" title="Forward 10 seconds">10↻</button>
+                  <span class="cinema-time" id="videoTime">0:00 / 32:00</span>
+                </div>
+
+                <div class="cinema-rail__utils">
+                  <button class="c-btn" type="button" id="deckSpeedBtn" title="Playback speed">1×</button>
+                  <button class="c-btn c-btn--sq" type="button" id="deckMuteBtn" aria-label="Mute or unmute" title="Mute (M)">🔊</button>
+                  <button class="c-btn c-btn--sq" type="button" id="deckWatchLaterBtn" aria-pressed="false" title="Save to Watch Later">☆</button>
+                  <button class="c-btn c-btn--sq" type="button" id="deckMiniBtn" aria-pressed="false" title="Pop-out Mini-Player">◫</button>
+                  <button class="c-btn c-btn--sq" type="button" id="deckTheaterBtn" aria-pressed="false" title="Theater Mode">▭</button>
+                  <button class="c-btn c-btn--sq" type="button" id="videoFullscreenBtn" title="Fullscreen">⛶</button>
+                  <button class="c-btn c-btn--gem" type="button" id="deckGeminiBtn" title="Summarize with AskAzmuth">✦ AI</button>
+                  <a class="c-btn c-btn--yt" id="deckYouTubeLink" href="https://www.youtube.com/watch?v=j9qGmO8Yy-Y" target="_blank" rel="noopener noreferrer" title="Watch directly on YouTube">YT ↗</a>
+                </div>
+              </div>
+
+              <div class="cinema-chapters" id="mediaChapters" role="group" aria-label="Interview chapters"></div>
+              <div class="cinema-playlist" id="mediaPlaylist" role="list" aria-label="Up Next interview playlist"></div>
+            </div>
+
+            <div class="ad-strip" data-ad-slot-name="sidebar">
+              <span class="ad-strip__label">Google Ads</span>
+              <div class="ad-card">
+                <div class="ad-card__brand">
+                  <span class="ad-card__tag">Anguraj</span>
+                  <span class="ad-card__script">Anguraj</span>
+                </div>
+                <button class="ad-card__btn" type="button" data-action="open-ad-info">BUY NOW</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Dark World / Travel / Business Feature Band (Figma 2002:990) -->
+      <section class="dark-band reveal" aria-label="World, travel, and business highlights">
+        <div class="container">
+          <div class="dark-top-grid" id="darkTopGrid"></div>
+          <div class="dark-small-grid" id="darkSmallGrid"></div>
+        </div>
+      </section>
+
+      <!-- 10. Full-Width Thar Automotive Banner (Figma 2002:1011) -->
+      <section class="promo-banner reveal" aria-label="Automotive featured campaign">
+        <img class="promo-banner__img" src="assets/images/banner-thar.jpg"
+          alt="Crimson 4x4 SUV climbing misty mountain trail" loading="eager" />
+        <div class="promo-banner__scrim" aria-hidden="true"></div>
+        <div class="container">
+          <div class="promo-banner__content">
+            <p class="promo-banner__kicker">THAR</p>
+            <h2 class="promo-banner__headline">EXPLORE<br />THE<br />IMPOSSIBLE</h2>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. Gray Category Explorer Strip (Figma 2002:1012) -->
+      <section class="gray-band reveal" aria-label="Explore categories">
+        <div class="container">
+          <div class="category-grid" id="categoryGrid"></div>
+        </div>
+      </section>
+
+      <!-- 12. Editorial Drop-Cap Feed + Tall Sidebar (Figma 2002:1041, 1100, 1082) -->
+      <section class="section reveal" aria-label="Latest editorial articles">
+        <div class="container editorial-layout">
+          <div class="editorial-list" id="editorialFeed"></div>
+
+          <aside class="sidebar" aria-label="Featured portrait and latest briefs">
+            <article class="portrait-feature" id="kalamFeature" tabindex="0">
+              <svg class="art-svg" viewBox="0 0 559 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <radialGradient id="kmBg" cx="48%" cy="30%" r="72%">
+                    <stop offset="0%" stop-color="#b8bcc2" />
+                    <stop offset="48%" stop-color="#757a82" />
+                    <stop offset="100%" stop-color="#1f2937" />
+                  </radialGradient>
+                  <linearGradient id="kmCoat" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#273144" />
+                    <stop offset="60%" stop-color="#111827" />
+                    <stop offset="100%" stop-color="#05080f" />
+                  </linearGradient>
+                  <linearGradient id="kmHair" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f8fafc" />
+                    <stop offset="100%" stop-color="#cbd5e1" />
+                  </linearGradient>
+                </defs>
+                <rect width="559" height="700" fill="url(#kmBg)" />
+                <!-- Soft studio vignette rim -->
+                <ellipse cx="280" cy="240" rx="180" ry="200" fill="#ffffff" opacity=".08" />
+                <!-- Iconic swept silver hair -->
+                <path
+                  d="M188 250 Q186 122 280 112 Q374 122 372 252 Q392 178 408 178 Q402 288 358 302 Q346 218 280 212 Q214 218 202 302 Q158 288 152 178 Q168 178 188 250Z"
+                  fill="url(#kmHair)" />
+                <!-- Warm facial sculpt & shadows -->
+                <ellipse cx="280" cy="262" rx="74" ry="90" fill="#5c4030" />
+                <path d="M214 275 Q280 356 346 275 Q332 346 280 358 Q228 346 214 275Z" fill="#3f2b20" opacity=".45" />
+                <path d="M236 226 Q256 218 268 228 M292 228 Q304 218 324 226" stroke="#1c1917" stroke-width="3.5"
+                  fill="none" stroke-linecap="round" />
+                <circle cx="254" cy="246" r="5.5" fill="#1c1917" />
+                <circle cx="306" cy="246" r="5.5" fill="#1c1917" />
+                <path d="M280 246 L274 282 L286 282" stroke="#3f2b20" stroke-width="3" fill="none"
+                  stroke-linecap="round" />
+                <path d="M254 304 Q280 318 306 304" stroke="#2c1d14" stroke-width="3.5" fill="none"
+                  stroke-linecap="round" />
+                <!-- Bandhgala jacket -->
+                <path d="M78 700 C102 456 176 376 280 376 C384 376 458 456 482 700 Z" fill="url(#kmCoat)" />
+                <path d="M240 376 L280 412 L320 376 L320 398 L280 434 L240 398Z" fill="#1f2937" />
+                <rect x="277" y="422" width="6" height="278" fill="#030712" opacity=".7" />
+                <g fill="#64748b" opacity=".55">
+                  <circle cx="280" cy="462" r="4" />
+                  <circle cx="280" cy="512" r="4" />
+                  <circle cx="280" cy="562" r="4" />
+                </g>
+                <!-- Subtle lapel highlight -->
+                <path d="M126 560 C142 462 184 404 238 384" stroke="#93c5fd" stroke-opacity=".22" stroke-width="3"
+                  fill="none" />
+              </svg>
+              <div class="portrait-feature__caption">
+                <span class="portrait-feature__label">Remembering a Visionary</span>
+                <h3 class="portrait-feature__title">Lessons in Innovation, Science &amp; Youth Leadership</h3>
+              </div>
+            </article>
+
+            <div class="briefs-panel">
+              <div id="sidebarBriefs"></div>
+              <button class="briefs-panel__more" type="button" id="viewAllBriefsBtn">View All</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </div><!-- /#homeEditionContainer -->
+  </main>
+
+  <!-- 13. Footer (Figma 2002:1101) -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-head">
+        <h2 class="footer-head__title">Editors Pick</h2>
+      </div>
+
+      <div class="footer-sitemap" id="footerSitemap"></div>
+
+      <div class="footer-brand-row">
+        <img class="footer-logo" src="assets/images/daily-dose-logo.png" width="1131" height="233" alt="Daily Dose" />
+        <nav class="footer-media-links" aria-label="Broadcast channels">
+          <a href="#featuredVideo">Watch</a>
+          <a href="#listen" id="footerListenLink">Listen</a>
+          <a href="#live" data-toast="Daily Dose Live TV stream starting shortly">Live Tv</a>
+        </nav>
+      </div>
+
+      <nav class="footer-legal" aria-label="Legal and company links">
+        <a href="terms.html">Terms of Use</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="#cookies" data-toast="Cookie Preferences saved">Cookie Settings</a>
+        <a href="#ads" data-toast="Ad Choices">Ad Choices</a>
+        <a href="#accessibility" data-toast="Accessibility & CC">Accessibility &amp; CC</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="#newsletters" id="footerNewsletterLink">Newsletters</a>
+        <a href="#settings" id="footerSettingsLink">Account &amp; Settings</a>
+        <a href="#transcripts" data-toast="Broadcast Transcripts">Transcripts</a>
+      </nav>
+
+      <p class="footer-copy">© 2026 Daily Dose Network. Azmuth Company. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Article Reader Modal (Native <dialog>) -->
+  <dialog class="dd-dialog" id="readerDialog" aria-labelledby="readerTitle">
+    <div class="dialog__head">
+      <span class="badge" id="readerBadge">News</span>
+      <button class="dialog__close" type="button" data-close-dialog="readerDialog" aria-label="Close article">×</button>
+    </div>
+    <div class="reader-progress-track" aria-hidden="true">
+      <div class="reader-progress-bar" id="readerProgressBar"></div>
+    </div>
+    <div class="dialog__body" id="readerBody"></div>
+  </dialog>
+
+  <!-- Instant Search Modal (Native <dialog>) -->
+  <dialog class="dd-dialog" id="searchDialog" aria-labelledby="searchDialogTitle">
+    <div class="dialog__head">
+      <h2 id="searchDialogTitle" style="font-size:1.1rem;font-weight:800">Search Daily Dose</h2>
+      <button class="dialog__close" type="button" data-close-dialog="searchDialog" aria-label="Close search">×</button>
+    </div>
+    <div class="dialog__body">
+      <input class="search-input" id="searchInput" type="search"
+        placeholder="Search headlines, topics, authors... (Ctrl+K)" autocomplete="off" />
+      <div class="search-chips" id="searchChips" role="group" aria-label="Filter search by category"></div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </dialog>
+
+  <!-- Saved Reading List Modal -->
+  <dialog class="dd-dialog" id="savedDialog" aria-labelledby="savedDialogTitle">
+    <div class="dialog__head">
+      <h2 id="savedDialogTitle" style="font-size:1.1rem;font-weight:800">Saved Reading List</h2>
+      <button class="dialog__close" type="button" data-close-dialog="savedDialog"
+        aria-label="Close reading list">×</button>
+    </div>
+    <div class="dialog__body" id="savedBody"></div>
+  </dialog>
+
+  <!-- E-Paper Broadsheet Preview Modal -->
+  <dialog class="dd-dialog" id="epaperDialog" aria-labelledby="epaperTitle">
+    <div class="dialog__head">
+      <h2 id="epaperTitle" style="font-size:1.1rem;font-weight:800">Daily Dose — Digital E-Paper Edition</h2>
+      <button class="dialog__close" type="button" data-close-dialog="epaperDialog" aria-label="Close E-Paper">×</button>
+    </div>
+    <div class="dialog__body">
+      <div class="epaper-sheet" id="epaperPreview"></div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+        <button class="ad-card__btn" type="button" id="printEpaperBtn">Print / Save as PDF</button>
+        <button class="nav-btn" type="button" id="openNewsletterFromEpaper">Subscribe to Morning Edition</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Newsletter Subscription Modal -->
+  <dialog class="dd-dialog" id="newsletterDialog" aria-labelledby="newsletterTitle">
+    <div class="dialog__head">
+      <h2 id="newsletterTitle" style="font-size:1.1rem;font-weight:800">Morning Briefing Newsletter</h2>
+      <button class="dialog__close" type="button" data-close-dialog="newsletterDialog"
+        aria-label="Close newsletter signup">×</button>
+    </div>
+    <div class="dialog__body">
+      <p style="color:var(--text-secondary)">Get curated top stories, Chennai weather, and market updates delivered to
+        your inbox every morning at 7:00 AM.</p>
+      <form class="newsletter-form" id="newsletterForm">
+        <input class="search-input" id="newsletterEmail" type="email" required placeholder="you@example.com"
+          aria-label="Email address" />
+        <div class="newsletter-topics">
+          <label class="topic-pill"><input type="checkbox" value="World" checked /> World</label>
+          <label class="topic-pill"><input type="checkbox" value="Entertainment" checked /> Entertainment</label>
+          <label class="topic-pill"><input type="checkbox" value="Science" checked /> Science &amp; AI</label>
+          <label class="topic-pill"><input type="checkbox" value="Business" /> Business</label>
+          <label class="topic-pill"><input type="checkbox" value="Climate" /> Climate</label>
+        </div>
+        <button class="ad-card__btn" type="submit" style="align-self:flex-start">Subscribe Free</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Floating Audio Newsroom Briefing Mini-Player -->
+  <aside class="audio-bar" id="audioBar" aria-label="Audio news briefing player">
+    <button class="audio-bar__play" type="button" id="audioPlayBtn" aria-label="Play audio briefing">▶</button>
+    <div class="audio-bar__info">
+      <div class="audio-bar__kicker" id="audioKicker">Daily Dose Audio Briefing · Live Headlines</div>
+      <div class="audio-bar__title" id="audioTitle">Press play to listen to today's top stories</div>
+    </div>
+    <button class="audio-bar__btn" type="button" id="audioNextBtn" aria-label="Next headline"
+      title="Next headline">⏭</button>
+    <button class="audio-bar__btn" type="button" id="audioCloseBtn" aria-label="Close audio player"
+      title="Close player">×</button>
+  </aside>
+
+  <!-- Back-to-Top Floating Button with Circular Progress Ring -->
+  <button class="back-to-top" type="button" id="backToTopBtn" aria-label="Back to top" title="Back to top">
+    <svg class="ring" viewBox="0 0 46 46" fill="none" aria-hidden="true">
+      <circle class="ring-bg" cx="23" cy="23" r="20.5" stroke-width="2.5" />
+      <circle class="ring-fg" id="scrollRingFg" cx="23" cy="23" r="20.5" stroke-width="2.5" stroke-dasharray="128.8"
+        stroke-dashoffset="128.8" />
+    </svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+      aria-hidden="true">
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- Floating AskAzmuth AI Trigger Pill -->
+  <button class="gemini-fab" type="button" id="geminiFabBtn" aria-label="Open AskAzmuth AI Assistant"
+    title="AskAzmuth (G)">
+    <span class="gemini-sparkle" aria-hidden="true">✦</span>
+    <span class="gemini-fab__label">AskAzmuth</span>
+  </button>
+
+  <!-- AskAzmuth AI Newsroom Assistant Slide-Over Drawer -->
+  <div class="gemini-backdrop" id="geminiBackdrop" aria-hidden="true"></div>
+  <aside class="gemini-drawer" id="geminiDrawer" role="dialog" aria-modal="false" aria-labelledby="geminiDrawerTitle"
+    aria-hidden="true">
+    <div class="gemini-drawer__head">
+      <div class="gemini-drawer__brand">
+        <div class="gemini-orb" aria-hidden="true">✦</div>
+        <div>
+          <h2 class="gemini-drawer__title" id="geminiDrawerTitle">AskAzmuth</h2>
+          <div class="gemini-mode-badge" id="geminiModeBadge">
+            <span class="gemini-mode-dot" aria-hidden="true"></span>
+            <span id="geminiModeText">Smart Live Mode (Free · No Key)</span>
+          </div>
+        </div>
+      </div>
+      <div class="gemini-head-actions">
+        <button class="gemini-icon-btn" type="button" id="geminiExportBtn" aria-label="Export chat transcript"
+          title="Download chat">⤓</button>
+        <button class="gemini-icon-btn" type="button" id="geminiSettingsBtn" aria-label="API settings"
+          title="Connect Live Gemini API Key">⚙</button>
+        <button class="gemini-icon-btn" type="button" id="geminiClearBtn" aria-label="Clear conversation"
+          title="Clear chat">🗑</button>
+        <button class="gemini-icon-btn" type="button" id="geminiCloseBtn" aria-label="Close AskAzmuth"
+          title="Close (Esc)">×</button>
+      </div>
+    </div>
+
+    <!-- Optional Live Gemini API Configuration (BYOK, stored locally only) -->
+    <div class="gemini-settings" id="geminiSettingsPanel">
+      <div class="gemini-settings__head">
+        <span>Optional: Connect Google Gemini API</span>
+        <a class="gemini-settings__link" href="https://aistudio.google.com/apikey" target="_blank"
+          rel="noopener noreferrer">Get Free Key ↗</a>
+      </div>
+      <label>
+        Gemini API Key (upgrades to full LLM reasoning)
+        <input class="gemini-settings__input" id="geminiApiKeyInput" type="password"
+          placeholder="AIza... (stored only in this browser)" autocomplete="off" />
+      </label>
+      <label>
+        Model
+        <select class="gemini-settings__select" id="geminiModelSelect">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast + Recommended)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Deep Analysis)</option>
+        </select>
+      </label>
+      <div class="gemini-settings__row">
+        <span>Google Search Grounding (Live News)</span>
+        <input type="checkbox" id="geminiSearchToggle" checked />
+      </div>
+      <div class="gemini-settings__actions">
+        <button class="ad-card__btn" type="button" id="geminiSaveKeyBtn"
+          style="padding:0.42rem 0.9rem;font-size:0.76rem">Save Key</button>
+        <button class="tool-chip" type="button" id="geminiTestKeyBtn">Test</button>
+        <button class="tool-chip" type="button" id="geminiRemoveKeyBtn">Use Free Mode</button>
+      </div>
+      <p class="gemini-test-status" id="geminiTestStatus" hidden></p>
+      <p class="gemini-settings__note">Without a key, Smart Live Mode answers real questions using live Wikipedia,
+        Open-Meteo weather, Google News India, and every article in this edition. Add a free Google AI Studio key for
+        full conversational Gemini AI.</p>
+    </div>
+
+    <!-- Active Article Context Chip -->
+    <div class="gemini-context" id="geminiContextBar">
+      <span class="gemini-context__text" id="geminiContextText"></span>
+      <button class="gemini-context__clear" type="button" id="geminiContextClear">Clear</button>
+    </div>
+
+    <!-- Quick Action Chips -->
+    <div class="gemini-chips" id="geminiQuickChips" role="group" aria-label="Quick AI prompts">
+      <button class="gemini-chip" type="button" data-gprompt="Give me today's 60-second news briefing">⚡ 60-Sec
+        Briefing</button>
+      <button class="gemini-chip" type="button" data-gprompt="What are the latest breaking updates right now?">🔥
+        Breaking Updates</button>
+      <button class="gemini-chip" type="button" data-gprompt="Give me the latest weather update">🌤 Weather
+        Update</button>
+      <button class="gemini-chip" type="button" data-gprompt="Summarize the latest AI, robots, and tech news">🤖 AI
+        &amp; Tech</button>
+      <button class="gemini-chip" type="button" data-gprompt="Summarize business, economy, and market updates">📈
+        Business Digest</button>
+      <button class="gemini-chip" type="button" data-gprompt="What are the top entertainment stories today?">🎬
+        Entertainment</button>
+    </div>
+
+    <!-- Conversation Messages -->
+    <div class="gemini-messages" id="geminiMessages" aria-live="polite"></div>
+
+    <!-- Composer -->
+    <div class="gemini-composer">
+      <form class="gemini-composer__form" id="geminiForm">
+        <input class="gemini-composer__input" id="geminiInput" type="text"
+          placeholder="Ask anything — news, weather, people, facts..." autocomplete="off" />
+        <button class="gemini-mic-btn" type="button" id="geminiMicBtn" aria-label="Voice input"
+          title="Speak your question">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="9" y="3" width="6" height="11" rx="3" />
+            <path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8" />
+          </svg>
+        </button>
+        <button class="gemini-send-btn" type="submit" id="geminiSendBtn" aria-label="Send message">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M13 5l7 7-7 7" />
+          </svg>
+        </button>
+      </form>
+      <p class="gemini-composer__hint">Smart Live Mode uses Wikipedia, Open-Meteo &amp; Google News free · Add Gemini
+        key in ⚙ for full AI</p>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Site Settings Hub Modal (Profile · Subscription · Voice · Appearance · Feed · Privacy) -->
+  <dialog class="dd-dialog settings-dialog" id="settingsDialog" aria-labelledby="settingsDialogTitle">
+    <div class="settings-shell">
+      <aside class="settings-sidebar" aria-label="Settings categories">
+        <div class="settings-sidebar__brand">
+          <h2 id="settingsDialogTitle">Settings</h2>
+          <p>Daily Dose Studio</p>
+        </div>
+
+        <div class="set-mini-profile" id="setMiniProfile">
+          <div class="set-mini-profile__avatar" id="setMiniAvatar">DD</div>
+          <div class="set-mini-profile__info">
+            <strong id="setMiniName">Daily Dose Reader</strong>
+            <span id="setMiniPlan">Free Reader</span>
+          </div>
+        </div>
+
+        <div class="set-search-box">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input type="search" id="setSearchInput" placeholder="Filter settings..." aria-label="Filter settings" autocomplete="off" />
+        </div>
+
+        <nav class="settings-tabs" role="tablist">
+          <button class="settings-tab is-active" type="button" role="tab" aria-selected="true" data-set-tab="profile" data-keywords="profile name email city edition avatar bio">
+            <span class="settings-tab__icon">👤</span>
+            <span class="settings-tab__text"><strong>Profile</strong><small>Identity &amp; city</small></span>
+          </button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-set-tab="subscription" data-keywords="subscription plan billing pro annual monthly digest">
+            <span class="settings-tab__icon">⭐</span>
+            <span class="settings-tab__text"><strong>Subscription</strong><small>Plans &amp; perks</small></span>
+          </button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-set-tab="voice" data-keywords="voice audio tts speech speed pitch volume mic language">
+            <span class="settings-tab__icon">🎙</span>
+            <span class="settings-tab__text"><strong>Voice &amp; Audio</strong><small>TTS &amp; mic accent</small></span>
+          </button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-set-tab="appearance" data-keywords="appearance theme dark light color accent font size serif motion">
+            <span class="settings-tab__icon">🎨</span>
+            <span class="settings-tab__text"><strong>Appearance</strong><small>Theme &amp; type</small></span>
+          </button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-set-tab="feed" data-keywords="feed alerts notifications ticker gemini compact topics">
+            <span class="settings-tab__icon">🔔</span>
+            <span class="settings-tab__text"><strong>Feed &amp; Alerts</strong><small>Topics &amp; ticker</small></span>
+          </button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-set-tab="privacy" data-keywords="data privacy export backup clear reset bookmarks chat">
+            <span class="settings-tab__icon">🔒</span>
+            <span class="settings-tab__text"><strong>Data &amp; Privacy</strong><small>Export &amp; reset</small></span>
+          </button>
+        </nav>
+      </aside>
+
+      <div class="settings-main">
+        <div class="settings-main__top">
+          <div class="settings-breadcrumb">
+            <span>Settings</span>
+            <span aria-hidden="true">›</span>
+            <strong id="setBreadcrumbLabel">Profile &amp; Edition</strong>
+          </div>
+          <div class="settings-main__right">
+            <span class="settings-saved-pill">● Auto-saved</span>
+            <kbd class="set-kbd">Esc</kbd>
+            <button class="dialog-close" type="button" id="settingsCloseBtn" aria-label="Close settings">×</button>
+          </div>
+        </div>
+
+        <!-- 1. Profile Panel -->
+        <section class="settings-panel" data-set-panel="profile">
+          <h3 class="settings-panel__title">Profile &amp; Edition</h3>
+          <div class="set-avatar-row">
+            <div class="set-avatar" id="setAvatarPreview">DD</div>
+            <div>
+              <p class="set-label-sm">Avatar Color</p>
+              <div class="set-swatches" id="setAvatarColors"></div>
+            </div>
+          </div>
+          <div class="set-grid-2">
+            <label class="set-field">Display Name
+              <input type="text" id="setProfileName" placeholder="Your name" />
+            </label>
+            <label class="set-field">Email Address
+              <input type="email" id="setProfileEmail" placeholder="you@example.com" />
+            </label>
+            <label class="set-field">Home City (Live Weather)
+              <select id="setProfileCity">
+                <option value="Chennai">Chennai</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Delhi">Delhi</option>
+                <option value="London">London</option>
+              </select>
+            </label>
+            <label class="set-field">News Edition
+              <select id="setProfileEdition">
+                <option value="India (en-IN)">India (en-IN)</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Global">Global English</option>
+              </select>
+            </label>
+          </div>
+          <label class="set-field">Reader Bio / Role
+            <input type="text" id="setProfileRole" placeholder="e.g., Tech Reader, Student, Journalist" />
+          </label>
+          <div class="set-actions">
+            <button type="button" class="set-btn-primary" id="setSaveProfileBtn">Save Profile</button>
+          </div>
+        </section>
+
+        <!-- 2. Subscription Panel -->
+        <section class="settings-panel" data-set-panel="subscription" hidden>
+          <h3 class="settings-panel__title">Subscription &amp; Billing</h3>
+          <div class="set-plan-banner">
+            <div>
+              <span class="set-plan-banner__kicker">Active Membership</span>
+              <strong id="setCurrentPlanName">Free Reader</strong>
+              <p id="setCurrentPlanMeta">Free tier · Upgrade anytime in preview mode</p>
+            </div>
+            <div class="set-cycle-toggle" role="group" aria-label="Billing cycle">
+              <button type="button" id="setCycleMonthly" class="is-active">Monthly</button>
+              <button type="button" id="setCycleAnnual">Annual −20%</button>
+            </div>
+          </div>
+          <div class="set-plans-grid" id="setPlansGrid"></div>
+          <div class="set-toggle-list">
+            <label class="set-toggle-row">
+              <span><strong>Morning &amp; Evening Email Digest</strong><small>Top verified headlines sent to your inbox</small></span>
+              <input type="checkbox" id="setDigestEmail" />
+            </label>
+            <label class="set-toggle-row">
+              <span><strong>Breaking News Alerts</strong><small>Instant updates for major stories</small></span>
+              <input type="checkbox" id="setBreakingAlerts" />
+            </label>
+          </div>
+          <p class="set-disclaimer">Note: Plan switching updates your local browser preview only — no real payment is processed.</p>
+        </section>
+
+        <!-- 3. Voice & Audio Panel -->
+        <section class="settings-panel" data-set-panel="voice" hidden>
+          <h3 class="settings-panel__title">Voice &amp; Audio Reading</h3>
+          <p class="set-panel-desc">Applies to the Chatbot <strong>♪ Listen</strong> button, microphone language, and article voice playback.</p>
+          <div class="set-grid-2">
+            <label class="set-field">Reading Voice (Browser TTS)
+              <select id="setVoiceSelect"></select>
+            </label>
+            <label class="set-field">Microphone &amp; Accent Language
+              <select id="setVoiceLang">
+                <option value="en-IN">English (India)</option>
+                <option value="en-US">English (US)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="ta-IN">Tamil (India)</option>
+                <option value="hi-IN">Hindi (India)</option>
+              </select>
+            </label>
+          </div>
+          <div class="set-sliders">
+            <label class="set-slider-row">
+              <span>Speech Speed <strong id="setVoiceRateVal">1.0×</strong></span>
+              <input type="range" id="setVoiceRate" min="0.6" max="1.8" step="0.1" value="1" />
+            </label>
+            <label class="set-slider-row">
+              <span>Voice Pitch <strong id="setVoicePitchVal">1.0</strong></span>
+              <input type="range" id="setVoicePitch" min="0.6" max="1.5" step="0.1" value="1" />
+            </label>
+            <label class="set-slider-row">
+              <span>Volume <strong id="setVoiceVolumeVal">100%</strong></span>
+              <input type="range" id="setVoiceVolume" min="0" max="1" step="0.05" value="1" />
+            </label>
+          </div>
+          <label class="set-toggle-row">
+            <span><strong>Auto-Read New Briefings</strong><small>Automatically speak summaries when opened</small></span>
+            <input type="checkbox" id="setVoiceAutoRead" />
+          </label>
+          <div class="set-actions set-voice-bar">
+            <button type="button" class="set-btn-primary" id="setTestVoiceBtn">▶ Test Voice</button>
+            <button type="button" class="set-btn-ghost" id="setStopVoiceBtn">■ Stop</button>
+            <div class="set-voice-viz" id="setVoiceViz" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span class="set-voice-state" id="setVoiceState">Ready</span>
+          </div>
+        </section>
+
+        <!-- 4. Appearance & Reading Panel -->
+        <section class="settings-panel" data-set-panel="appearance" hidden>
+          <h3 class="settings-panel__title">Appearance &amp; Reading</h3>
+          <div>
+            <p class="set-label-sm">Theme Mode</p>
+            <div class="set-theme-cards">
+              <button type="button" class="set-theme-card" id="setThemeLight">
+                <span class="set-theme-swatch set-theme-swatch--light"></span>
+                <strong>Light Paper</strong>
+              </button>
+              <button type="button" class="set-theme-card" id="setThemeDark">
+                <span class="set-theme-swatch set-theme-swatch--dark"></span>
+                <strong>Dark Night</strong>
+              </button>
+            </div>
+          </div>
+          <div>
+            <p class="set-label-sm">Accent Color</p>
+            <div class="set-swatches" id="setAccentSwatches"></div>
+          </div>
+          <div class="set-grid-2">
+            <label class="set-field">Text Size
+              <select id="setFontSize">
+                <option value="sm">Compact (94%)</option>
+                <option value="md">Default (100%)</option>
+                <option value="lg">Comfortable (108%)</option>
+                <option value="xl">Large (116%)</option>
+              </select>
+            </label>
+            <label class="set-field">Reading Font
+              <select id="setReadingFont">
+                <option value="sans">Modern Sans (Inter)</option>
+                <option value="serif">Classic Print (Merriweather)</option>
+              </select>
+            </label>
+          </div>
+          <div class="set-type-preview" id="setTypePreview">
+            <span class="set-type-preview__kicker">Live Reading Preview</span>
+            <p id="setTypePreviewText">“Journalism that moves at the speed of tomorrow — tuned to your exact reading comfort.”</p>
+          </div>
+          <label class="set-toggle-row">
+            <span><strong>Reduce Motion</strong><small>Minimize animations and transitions</small></span>
+            <input type="checkbox" id="setReduceMotion" />
+          </label>
+        </section>
+
+        <!-- 5. Feed & Alerts Panel -->
+        <section class="settings-panel" data-set-panel="feed" hidden>
+          <h3 class="settings-panel__title">Feed &amp; Notifications</h3>
+          <div class="set-toggle-list">
+            <label class="set-toggle-row">
+              <span><strong>Breaking News Ticker Bar</strong><small>Show weather &amp; live headlines under navbar</small></span>
+              <input type="checkbox" id="setShowTicker" />
+            </label>
+            <label class="set-toggle-row">
+              <span><strong>Floating "AskAzmuth" Pill</strong><small>Show bottom-left quick chatbot button</small></span>
+              <input type="checkbox" id="setShowGeminiFab" />
+            </label>
+            <label class="set-toggle-row">
+              <span><strong>Compact Card Density</strong><small>Tighter padding for scanning more stories</small></span>
+              <input type="checkbox" id="setCompactMode" />
+            </label>
+            <label class="set-toggle-row">
+              <span><strong>Auto-Refresh Google News</strong><small>Sync fresh India (en-IN) headlines on load</small></span>
+              <input type="checkbox" id="setAutoRefreshNews" />
+            </label>
+          </div>
+          <div>
+            <p class="set-label-sm">Followed News Topics</p>
+            <div class="set-topics-grid" id="setTopicsGrid"></div>
+          </div>
+        </section>
+
+        <!-- 6. Data & Privacy Panel -->
+        <section class="settings-panel" data-set-panel="privacy" hidden>
+          <h3 class="settings-panel__title">Data &amp; Privacy</h3>
+          <p class="set-panel-desc">All preferences, bookmarks, watch-later videos, and chat history stay strictly inside your browser's local storage.</p>
+          <div class="set-stats-row">
+            <div class="set-stat-card"><strong id="statBookmarks">0</strong><span>Bookmarks</span></div>
+            <div class="set-stat-card"><strong id="statWatchLater">0</strong><span>Watch Later</span></div>
+            <div class="set-stat-card"><strong id="statChatMsgs">0</strong><span>Chat Messages</span></div>
+          </div>
+          <div class="set-actions set-actions--stack">
+            <button type="button" class="set-btn-primary" id="setExportDataBtn">⤓ Export Settings &amp; Data (JSON)</button>
+            <button type="button" class="set-btn-ghost" id="setClearChatBtn">Clear Chatbot History</button>
+            <button type="button" class="set-btn-ghost" id="setClearSavedBtn">Clear Bookmarks &amp; Watch Later</button>
+            <button type="button" class="set-btn-danger" id="setResetAllBtn">Reset All Settings to Default</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/data.js?v=20261222d" defer></script>
+  <script src="js/sections.js?v=20261219z" defer></script>
+  <script src="js/settings.js?v=20261220a" defer></script>
+  <script src="js/language.js?v=20261222h" defer></script>
+  <script src="js/kalam-intro.js?v=20261222f" defer></script>
+  <script src="js/adsense.js?v=20261219ad" defer></script>
+  <script src="js/app.js?v=20261222j" defer></script>
+  <script src="js/google-news.js?v=20261222b" defer></script>
+  <script src="js/gemini.js?v=20261222d" defer></script>
+  <script src="js/ui-2027.js?v=20261219k" defer></script>
+  <script src="js/weather-fx.js?v=20261219u" defer></script>
+  <script src="js/trending-intro.js?v=20261222j" defer></script>
+  <script src="js/responsive.js?v=20261222j" defer></script>
+</body>
+
+</html>

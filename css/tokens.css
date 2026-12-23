@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Daily Dose — Design Tokens & Modern CSS Architecture
+   Built with CSS Cascade Layers, @property, color-mix(), and Fluid Scales
+   ========================================================================== */
+
+@layer reset, tokens, base, layout, components, utilities, animations;
+
+@property --scroll-progress {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --ticker-duration {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 140s;
+}
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --ticker-duration: 140s;
+
+    /* Layout Grid — Faithful to 1920×7198 Figma Canvas (100px gutters -> 1720px max) */
+    --container-max: 1720px;
+    --container-pad: clamp(1rem, 5.2vw, 6.25rem);
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 9999px;
+
+    /* Core Surfaces (Light Theme) */
+    --bg-page: #ffffff;
+    --bg-elevated: #ffffff;
+    --bg-surface: var(--bg-elevated); /* Card surface: follows light/dark automatically */
+    --bg-subtle: #f3f5f8;
+    --bg-band-gray: #eef0f4;
+    --bg-band-dark: #141c28;
+    --bg-band-dark-card: #1b2534;
+    --bg-subbar: #0b0d11;
+    --bg-footer: #0b0f17;
+    --bg-sidebar-tint: #edf3fa;
+    --bg-weather: linear-gradient(180deg, #f8fbff 0%, #eef5fc 100%);
+    --bg-ad-aqua: linear-gradient(125deg, #bfe9f4 0%, #99dcef 45%, #d6f3fa 100%);
+
+    /* Typography Colors */
+    --text-primary: #111318;
+    --text-secondary: #4a5160;
+    --text-muted: #6b7280;
+    --text-inverse: #f8fafc;
+    --text-inverse-muted: #b6c0cf;
+    --text-accent: #1d4ed8;
+
+    /* Borders & Dividers */
+    --border-subtle: #e5e8ef;
+    --border-strong: #cfd6e2;
+    --border-dark: rgba(255, 255, 255, 0.14);
+
+    /* Interactive Controls */
+    --btn-dark-bg: #0f1116;
+    --btn-dark-text: #ffffff;
+    --btn-dark-hover: #252b38;
+    --btn-blue-bg: #1261e6;
+    --btn-blue-hover: #0d4ec0;
+
+    /* Category Badge Palette (Matched precisely to Figma Screenshot) */
+    --badge-entertainment: #3e8e41;
+    --badge-technology: #1e73be;
+    --badge-national: #b82025;
+    --badge-science: #7e3af2;
+    --badge-pets: #a8845d;
+    --badge-automobiles: #c0392b;
+    --badge-economy: #147a6e;
+    --badge-climate: #4a90d9;
+    --badge-travel: #0f9d8a;
+    --badge-business: #334e9c;
+    --badge-politics: #c2410c;
+
+    /* Typography Families */
+    --font-masthead: "UnifrakturMaguntia", "Old English Text MT", "Georgia", serif;
+    --font-display: "Playfair Display", "Merriweather", "Georgia", serif;
+    --font-editorial: "Merriweather", "Georgia", serif;
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-script: "Sacramento", "Brush Script MT", cursive;
+
+    /* Fluid Type Scale */
+    --text-masthead: clamp(2.25rem, 3.6vw, 3.5rem);
+    --text-masthead-footer: clamp(2.75rem, 4.8vw, 4.5rem);
+    --text-hero-xl: clamp(1.35rem, 2.05vw, 2.125rem);
+    --text-hero-md: clamp(1.05rem, 1.3vw, 1.35rem);
+    --text-section: clamp(1.375rem, 1.75vw, 1.75rem);
+    --text-article-lg: clamp(1.25rem, 1.55vw, 1.6rem);
+    --text-card-title: clamp(0.95rem, 1.05vw, 1.125rem);
+    --text-body: clamp(0.875rem, 0.95vw, 0.96rem);
+    --text-meta: 0.8125rem;
+    --text-badge: 0.78rem;
+
+    /* Elevation */
+    --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --shadow-card-hover: 0 14px 32px rgba(15, 23, 42, 0.14);
+    --shadow-weather: 0 10px 30px rgba(29, 78, 216, 0.08);
+    --shadow-dialog: 0 25px 60px rgba(0, 0, 0, 0.35);
+
+    /* Motion */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --transition-fast: 180ms var(--ease-out-expo);
+    --transition-med: 320ms var(--ease-out-expo);
+  }
+
+  /* Dark Theme Override */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg-page: #0d1117;
+    --bg-elevated: #161c26;
+    --bg-subtle: #1c2432;
+    --bg-band-gray: #131922;
+    --bg-band-dark: #090d14;
+    --bg-band-dark-card: #121824;
+    --bg-subbar: #05070a;
+    --bg-footer: #05070b;
+    --bg-sidebar-tint: #151e2c;
+    --bg-weather: linear-gradient(180deg, #162030 0%, #111926 100%);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-accent: #60a5fa;
+
+    --border-subtle: #243044;
+    --border-strong: #334155;
+
+    --btn-dark-bg: #f1f5f9;
+    --btn-dark-text: #0b0e14;
+    --btn-dark-hover: #dbe4f0;
+
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.55);
+    --shadow-weather: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+}

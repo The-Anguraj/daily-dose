@@ -1,0 +1,540 @@
+/* ==========================================================================
+   Daily Dose — Multilingual Study & Reading Switcher (css/language.css)
+   2027 Liquid Glass Popover · Education Hub Study Language Bar ·
+   Zero-Chrome Google Translate Integration · Light/Dark/RTL Safe
+   ========================================================================== */
+
+/* Navbar Language Button */
+.primary-nav {
+  gap: 0.7rem;
+}
+
+.primary-nav__links {
+  gap: clamp(0.42rem, 0.82vw, 1.02rem) !important;
+}
+
+.primary-nav__actions {
+  gap: clamp(0.32rem, 0.48vw, 0.55rem) !important;
+}
+
+/* Dashboard button at the right of the menu bar */
+.nav-btn--dash {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.64rem;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(14, 165, 233, 0.48);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(99, 102, 241, 0.16));
+  color: #0369a1;
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+html[data-theme="dark"] .nav-btn--dash {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.22));
+  border-color: rgba(56, 189, 248, 0.52);
+  color: #7dd3fc;
+}
+
+.nav-btn--dash:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  transform: translateY(-1px);
+}
+
+.nav-btn--lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0 0.58rem;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #0f172a;
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 180ms ease, transform 160ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+html[data-theme="dark"] .nav-btn--lang {
+  background: rgba(30, 41, 59, 0.82);
+  border-color: rgba(148, 163, 184, 0.34);
+  color: #f1f5f9;
+}
+
+.nav-btn--lang:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  transform: translateY(-1px);
+}
+
+.nav-btn--lang.is-translated {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(139, 92, 246, 0.22));
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #0369a1;
+}
+
+html[data-theme="dark"] .nav-btn--lang.is-translated {
+  color: #7dd3fc;
+}
+
+.nav-btn--lang .lang-globe {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.nav-btn--lang .lang-caret {
+  font-size: 0.65rem;
+  opacity: 0.72;
+  transition: transform 180ms ease;
+}
+
+.nav-btn--lang[aria-expanded="true"] .lang-caret {
+  transform: rotate(180deg);
+}
+
+/* Floating Language Picker Popover */
+.lang-popover {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  width: min(400px, calc(100vw - 24px));
+  max-height: min(76vh, 490px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  z-index: 1960;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 28px 70px rgba(2, 6, 23, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  transform-origin: top right;
+  animation: langPopIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* display:flex above would otherwise override the hidden attribute, so nothing could close it */
+.lang-popover[hidden],
+.lang-option[hidden] {
+  display: none !important;
+}
+
+html[data-theme="dark"] .lang-popover {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.24);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+
+.lang-popover::before {
+  content: "";
+  display: block;
+  height: 3px;
+  width: 100%;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #0ea5e9 0%, #6366f1 50%, #ec4899 100%);
+}
+
+@keyframes langPopIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.lang-popover__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 0.95rem 0.45rem;
+}
+
+.lang-popover__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lang-popover__badge {
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.16rem 0.48rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  color: #fff;
+}
+
+.lang-popover__sub {
+  margin: 0.22rem 0 0;
+  font-size: 0.74rem;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+html[data-theme="dark"] .lang-popover__sub {
+  color: #94a3b8;
+}
+
+.lang-popover__close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.lang-popover__close:hover {
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.lang-popover__search-wrap {
+  padding: 0 0.95rem 0.48rem;
+}
+
+.lang-popover__search {
+  width: 100%;
+  padding: 0.4rem 0.72rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-size: 0.78rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.lang-popover__search:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+.lang-grid {
+  padding: 0 0.95rem 0.55rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.36rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  text-align: left;
+  padding: 0.42rem 0.64rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(148, 163, 184, 0.06);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 140ms ease;
+}
+
+.lang-option:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  transform: translateY(-1px);
+}
+
+.lang-option.is-active {
+  border-color: #0ea5e9;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(99, 102, 241, 0.16));
+  box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.28) inset;
+}
+
+.lang-option__names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lang-option__native {
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lang-option__en {
+  font-size: 0.68rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .lang-option__en {
+  color: #94a3b8;
+}
+
+.lang-option__check {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #0284c7;
+  opacity: 0;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .lang-option__check {
+  color: #38bdf8;
+}
+
+.lang-option.is-active .lang-option__check {
+  opacity: 1;
+}
+
+.lang-popover__foot {
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 0.55rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: rgba(148, 163, 184, 0.05);
+  flex-shrink: 0;
+}
+
+.lang-sync-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-sync-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: #0ea5e9;
+  cursor: pointer;
+}
+
+.lang-foot-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+html[data-theme="dark"] .lang-foot-actions {
+  color: #94a3b8;
+}
+
+.lang-reset-btn {
+  padding: 0.28rem 0.66rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang-reset-btn:hover {
+  border-color: #0ea5e9;
+  color: #0ea5e9;
+}
+
+/* Education & UPSC Hub Study Language Bar */
+.edu-lang-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+  padding: 0.68rem 0.95rem;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(99, 102, 241, 0.08));
+}
+
+.edu-lang-bar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-primary, #0f172a);
+}
+
+.edu-lang-bar__label small {
+  font-weight: 600;
+  font-size: 0.7rem;
+  color: var(--text-muted, #64748b);
+}
+
+.edu-lang-bar__pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.edu-lang-chip {
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+html[data-theme="dark"] .edu-lang-chip {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(148, 163, 184, 0.32);
+  color: #e2e8f0;
+}
+
+.edu-lang-chip:hover {
+  border-color: #0ea5e9;
+  color: #0284c7;
+}
+
+.edu-lang-chip.is-active {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32);
+}
+
+.edu-lang-chip--more {
+  border-style: dashed;
+}
+
+/* Status Toast */
+.lang-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 2200;
+  padding: 0.62rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lang-toast.is-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Hide Google Translate default top toolbar & tooltips for spotless UI */
+#ddGoogleTranslateMount {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  pointer-events: none;
+}
+
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+iframe.skiptranslate,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+#goog-gt-tt,
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+.goog-text-highlight {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+@media (max-width: 720px) {
+  .nav-btn--dash {
+    padding: 0 0.5rem;
+    font-size: 0.72rem;
+  }
+
+  .nav-btn--lang {
+    padding: 0 0.52rem;
+    height: 34px;
+    font-size: 0.72rem;
+  }
+
+  .lang-popover {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    top: 64px;
+  }
+
+  .lang-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Laptops: Search and E-Paper show just their icons, which leaves room for the Dashboard button */
+@media (min-width: 1025px) and (max-width: 1599px) {
+  #searchOpenBtn .nav-btn__label,
+  #epaperOpenBtn .nav-btn__label {
+    display: none;
+  }
+}
+
+/* Phones: keep every header button full size. The language button shows just the globe
+   (native names vary a lot in width) and light/dark moves to Settings > Appearance. */
+@media (max-width: 560px) {
+  .primary-nav__actions .theme-toggle,
+  .nav-btn--lang #langBtnLabel {
+    display: none;
+  }
+}

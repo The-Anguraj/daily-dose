@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — Daily Dose</title>
+  <meta name="description" content="Contact the Daily Dose editorial, advertising, and support team." />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    body { background: #0b0f17; color: #f1f5f9; font-family: Inter, system-ui, sans-serif; line-height: 1.7; }
+    .legal-wrap { width: min(100% - 2rem, 860px); margin: 0 auto; padding: 2.5rem 0 4rem; }
+    .legal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(148,163,184,0.22); margin-bottom: 2rem; flex-wrap: wrap; }
+    .legal-head img { height: 34px; width: auto; }
+    .legal-back { padding: 0.45rem 0.9rem; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(148,163,184,0.28); color: #f8fafc; font-size: 0.82rem; font-weight: 700; text-decoration: none; }
+    .legal-back:hover { border-color: #38bdf8; color: #7dd3fc; }
+    h1 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); font-weight: 900; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
+    .legal-meta { font-size: 0.84rem; color: #94a3b8; margin-bottom: 2rem; }
+    .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin-bottom: 2rem; }
+    .contact-card { padding: 1.1rem 1.2rem; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.22); }
+    .contact-card strong { display: block; color: #38bdf8; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+    .contact-card span { font-size: 0.88rem; color: #cbd5e1; }
+    .contact-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .contact-form { display: flex; flex-direction: column; gap: 0.95rem; padding: 1.4rem; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(148,163,184,0.22); }
+    .contact-form label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.84rem; font-weight: 700; color: #e2e8f0; }
+    .contact-form input, .contact-form select, .contact-form textarea { padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid rgba(148,163,184,0.32); background: #0f172a; color: #f8fafc; font: inherit; font-weight: 500; }
+    .contact-form button { align-self: flex-start; padding: 0.68rem 1.4rem; border-radius: 999px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font-weight: 800; cursor: pointer; border: 0; transition: opacity 0.15s ease; }
+    .contact-form button:disabled { opacity: 0.65; cursor: wait; }
+    .contact-ok { padding: 0.75rem 1rem; border-radius: 8px; background: rgba(16,185,129,0.16); border: 1px solid #10b981; color: #6ee7b7; font-size: 0.88rem; font-weight: 600; display: none; }
+    .contact-err { padding: 0.75rem 1rem; border-radius: 8px; background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #fca5a5; font-size: 0.88rem; font-weight: 600; display: none; }
+    .contact-note { font-size: 0.8rem; color: #94a3b8; margin-top: -0.2rem; }
+    .legal-foot { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid rgba(148,163,184,0.2); display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.84rem; color: #94a3b8; }
+    .legal-foot a { color: #cbd5e1; text-decoration: none; }
+    .legal-foot a:hover { color: #38bdf8; }
+  </style>
+  <link rel="stylesheet" href="css/responsive.css?v=20261222j" />
+</head>
+<body>
+  <main class="legal-wrap">
+    <header class="legal-head">
+      <a href="index.html" aria-label="Daily Dose Home"><img src="assets/images/daily-dose-logo.png" alt="Daily Dose" /></a>
+      <a class="legal-back" href="index.html">← Back to Front Page</a>
+    </header>
+
+    <h1>Contact Us</h1>
+    <p class="legal-meta">Editorial Desk · Advertising &amp; Sponsorships · Corrections &amp; Feedback</p>
+
+    <div class="contact-grid">
+      <div class="contact-card"><strong>Editorial Desk</strong><span>News tips, story ideas &amp; press notes via the form below.</span></div>
+      <div class="contact-card"><strong>Advertising &amp; Ads</strong><span>Sponsorships, partnerships &amp; media inquiries.</span></div>
+      <div class="contact-card"><strong>Corrections &amp; Support</strong><span>Report errors, privacy requests &amp; reader feedback.</span></div>
+    </div>
+
+    <form class="contact-form" id="contactForm" name="contact" method="POST" action="/contact" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="contact" />
+      <input type="hidden" name="subject" value="New Daily Dose Contact Message (%{submissionId})" />
+      <p class="contact-hp" aria-hidden="true">
+        <label>Don’t fill this out if you’re human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+      </p>
+      <label>Your Name
+        <input type="text" name="name" required autocomplete="name" placeholder="Full name" />
+      </label>
+      <label>Email Address
+        <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+      </label>
+      <label>Topic
+        <select name="topic">
+          <option value="General Feedback">General Feedback</option>
+          <option value="News Tip / Story Correction">News Tip / Story Correction</option>
+          <option value="Advertising / Sponsorship">Advertising / Sponsorship</option>
+          <option value="Privacy / Copyright Inquiry">Privacy / Copyright Inquiry</option>
+        </select>
+      </label>
+      <label>Message
+        <textarea name="message" rows="4" required placeholder="How can we help?"></textarea>
+      </label>
+      <p class="contact-note">Your email is kept private and only used so our team can reply directly.</p>
+      <button type="submit" id="contactSubmit">Send Message</button>
+      <div class="contact-ok" id="contactOk" role="status">✓ Thanks! Your message has been sent to the Daily Dose team. We will reply to your email shortly.</div>
+      <div class="contact-err" id="contactErr" role="alert">Sorry, your message could not be sent right now. Please check your connection and try again.</div>
+    </form>
+
+    <footer class="legal-foot">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="contact.html">Contact</a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById("contactForm");
+      var btn = document.getElementById("contactSubmit");
+      var okBox = document.getElementById("contactOk");
+      var errBox = document.getElementById("contactErr");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        okBox.style.display = "none";
+        errBox.style.display = "none";
+        btn.disabled = true;
+        var origLabel = btn.textContent;
+        btn.textContent = "Sending...";
+
+        var body = new URLSearchParams(new FormData(form)).toString();
+        fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            okBox.style.display = "block";
+            form.reset();
+          })
+          .catch(function () {
+            errBox.style.display = "block";
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.textContent = origLabel;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

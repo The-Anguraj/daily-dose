@@ -1,0 +1,6 @@
+# Live news feeds: read by js/google-news.js through this site
+/feeds/gnews/*  https://news.google.com/:splat  200
+/feeds/ndtv/*   https://feeds.feedburner.com/:splat  200
+/feeds/bbc/*    https://feeds.bbci.co.uk/:splat  200
+/feeds/hindu/*  https://www.thehindu.com/:splat  200
+/feeds/toi/*    https://timesofindia.indiatimes.com/:splat  200
