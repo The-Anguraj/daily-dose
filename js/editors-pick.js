@@ -129,9 +129,14 @@
     const sections = window.DD_SECTIONS;
     if (!heading || !row1 || !row2 || !sections) return;
 
-    const origRow1Html = row1.innerHTML;
-    const origRow2Html = row2.innerHTML;
+    let origRow1Html = "";
+    let origRow2Html = "";
     const origRow2HeadingHtml = row2Heading ? row2Heading.innerHTML : "";
+    const captureOriginals = () => {
+      if (!origRow1Html && row1.innerHTML.trim()) origRow1Html = row1.innerHTML;
+      if (!origRow2Html && row2.innerHTML.trim()) origRow2Html = row2.innerHTML;
+    };
+    captureOriginals();
     const defaultCount =
       (window.DD_DATA?.ARTICLES?.editorsPickRow1?.length || 0) +
       (window.DD_DATA?.ARTICLES?.editorsPickRow2?.length || 0);
@@ -174,7 +179,7 @@
 
     heading.insertAdjacentElement("afterend", tabBar);
     tabBar.insertAdjacentElement("afterend", topicBar);
-    row2.insertAdjacentElement("afterend", liveWrap);
+    row1.insertAdjacentElement("afterend", liveWrap);
 
     const liveMount = liveWrap.querySelector("#editorsLiveMount");
     const liveTitle = liveWrap.querySelector("#editorsLiveTitle");
@@ -242,11 +247,14 @@
       if (valid === "all") {
         topicBar.hidden = true;
         liveWrap.hidden = true;
-        row1.innerHTML = origRow1Html;
-        row2.innerHTML = origRow2Html;
+        if (origRow1Html) row1.innerHTML = origRow1Html;
+        if (origRow2Html) row2.innerHTML = origRow2Html;
         if (row2Heading) row2Heading.innerHTML = origRow2HeadingHtml;
         return;
       }
+
+      /* Capture original All Picks markup lazily so we never overwrite with empty string */
+      captureOriginals();
 
       const sec = sections[valid];
       const articles = sec.articles || [];
@@ -307,12 +315,21 @@
       });
     });
 
+    /* Preserve default All Picks on load unless a valid non-all tab was saved */
     let initial = "all";
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved && tabs.some((t) => t.key === saved)) initial = saved;
     } catch (_) {}
-    selectTab(initial, { save: false });
+    if (initial === "all") {
+      tabBar.querySelectorAll("[data-ep-tab]").forEach((btn) => {
+        const on = btn.dataset.epTab === "all";
+        btn.setAttribute("aria-selected", String(on));
+        btn.setAttribute("tabindex", on ? "0" : "-1");
+      });
+    } else {
+      selectTab(initial, { save: false });
+    }
   }
 
   if (document.readyState === "loading") {
