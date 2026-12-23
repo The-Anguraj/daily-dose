@@ -238,6 +238,7 @@ window.DD_EDU_LANDING = (() => {
               <a class="tool-chip tool-chip--gemini" id="secOpenDashBtn" href="dashboard.html">📊 Open Full Study Space →</a>
               <button class="tool-chip" type="button" id="secGeminiBriefBtn">✦ AskAzmuth Exam Brief</button>
               <a class="deck-btn" href="dashboard.html#quiz">⏱ Start Timed Mock Test</a>
+              <button class="tool-chip" type="button" id="kalamIntroReplay" title="Replay the Dr. A.P.J. Abdul Kalam opening">▶ Kalam intro</button>
             </div>
           </header>
 
@@ -322,6 +323,7 @@ window.DD_EDU_LANDING = (() => {
 
       container.querySelector("#secBackHomeBtn")?.addEventListener("click", () => onBackHome?.());
       container.querySelector("#secGeminiBriefBtn")?.addEventListener("click", () => onAskBrief?.(TRACKS[track]));
+      container.querySelector("#kalamIntroReplay")?.addEventListener("click", () => window.DD_KALAM_INTRO?.play());
       const secGnewsEl = liveResultsEl;
       container.querySelector("#secGnewsSyncBtn")?.addEventListener("click", () => onRefreshNews?.(secGnewsEl));
 
