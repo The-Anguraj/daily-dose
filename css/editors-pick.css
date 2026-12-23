@@ -1,0 +1,233 @@
+/* ==========================================================================
+   Daily Dose — Editors Pick Topic Tabs (css/editors-pick.css)
+   Interactive topic filter tabs for the Editors Pick section on index.html.
+   Uses existing tokens.css variables so light & dark modes stay synced.
+   ========================================================================== */
+
+.ep-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ep-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.2rem 0 0.35rem;
+  margin-bottom: 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ep-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ep-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.48rem 0.92rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, #e5e8ef);
+  background: var(--bg-elevated, #ffffff);
+  color: var(--text-secondary, #4a5160);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ep-tab:hover {
+  border-color: var(--text-accent, #1d4ed8);
+  color: var(--text-primary, #111318);
+  transform: translateY(-1px);
+}
+
+.ep-tab[aria-selected="true"] {
+  background: var(--text-primary, #111318);
+  border-color: var(--text-primary, #111318);
+  color: var(--bg-page, #ffffff);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="dark"] .ep-tab[aria-selected="true"] {
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.ep-tab__count {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.14);
+  color: inherit;
+}
+
+.ep-tab[aria-selected="true"] .ep-tab__count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Active Topic Context Strip (only visible when a specific topic tab is active) */
+.ep-topic-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.62rem 0.92rem;
+  margin-bottom: 1.05rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle, #e5e8ef);
+  background: var(--bg-subtle, #f3f5f8);
+  font-size: 0.82rem;
+  color: var(--text-secondary, #4a5160);
+}
+
+.ep-topic-bar[hidden] {
+  display: none !important;
+}
+
+.ep-topic-bar__info strong {
+  color: var(--text-primary, #111318);
+  margin-right: 0.35rem;
+}
+
+.ep-topic-bar__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-accent, #1d4ed8);
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ep-topic-bar__cta:hover {
+  text-decoration: underline;
+}
+
+/* Subtle card art emblem inside filtered topic cards */
+.ep-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 170px;
+  border-radius: var(--radius-md, 8px);
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.ep-art--lead {
+  min-height: 210px;
+}
+
+.ep-art__glyph {
+  font-size: 2.35rem;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+  user-select: none;
+}
+
+.ep-art__label {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.52);
+  color: #f8fafc;
+  backdrop-filter: blur(6px);
+}
+
+.ep-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.65rem;
+}
+
+.editors-feature .ep-card-body {
+  padding-top: 0;
+}
+
+.ep-card-title {
+  margin: 0;
+  font-family: var(--font-display, "Playfair Display", Georgia, serif);
+  font-size: clamp(1rem, 1.25vw, 1.24rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-primary, #111318);
+}
+
+.ep-card-excerpt {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary, #4a5160);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ep-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted, #6b7280);
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.ep-source-tag {
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: var(--bg-subtle, #f3f5f8);
+  color: var(--text-secondary, #4a5160);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Smooth switch animation */
+.ep-swap {
+  animation: epFadeIn 200ms ease;
+}
+
+@keyframes epFadeIn {
+  from { opacity: 0.25; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 720px) {
+  .ep-art {
+    min-height: 150px;
+  }
+  .ep-tab {
+    padding: 0.42rem 0.78rem;
+    font-size: 0.76rem;
+  }
+}
