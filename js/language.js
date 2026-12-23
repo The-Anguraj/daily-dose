@@ -185,20 +185,38 @@
     toastTimer = setTimeout(() => el.classList.remove("is-show"), 3200);
   }
 
-  /* Cookie helpers for Google Translate */
+  /* Cookie helpers for Google Translate (GitHub Pages subpath & custom domain safe) */
   function setGoogTransCookie(code) {
     const val = code === "en" ? "" : `/en/${code}`;
     const host = location.hostname;
-    const parts = host.split(".");
-    const baseDomain = parts.length >= 2 && !/^\d+$/.test(parts[parts.length - 1]) ? `.${parts.slice(-2).join(".")}` : "";
+    const isLocal = !host || host === "localhost" || /^[\d.]+$/.test(host);
+    const isGithubPages = /\.github\.io$/i.test(host);
+    const dir = location.pathname.replace(/\/[^/]*$/, "");
+    const paths = ["/"];
+    if (dir && dir !== "/") {
+      paths.push(dir, `${dir}/`);
+    }
+
     if (!code || code === "en") {
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      if (host) document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${host}`;
-      if (baseDomain) document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${baseDomain}`;
+      paths.forEach((p) => {
+        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=${p};`;
+        if (host && !isLocal) {
+          document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=${p}; domain=${host};`;
+          if (!isGithubPages) {
+            const parts = host.split(".");
+            if (parts.length >= 2) {
+              document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=${p}; domain=.${parts.slice(-2).join(".")};`;
+            }
+          }
+        }
+      });
     } else {
-      document.cookie = `googtrans=${val}; path=/;`;
-      if (baseDomain && host !== "localhost") {
-        document.cookie = `googtrans=${val}; path=/; domain=${baseDomain}`;
+      document.cookie = `googtrans=${val}; path=/; SameSite=Lax`;
+      if (host && !isLocal && !isGithubPages) {
+        const parts = host.split(".");
+        if (parts.length >= 2) {
+          document.cookie = `googtrans=${val}; path=/; domain=.${parts.slice(-2).join(".")}; SameSite=Lax`;
+        }
       }
     }
   }
@@ -258,36 +276,24 @@
   function applyGoogleTranslate(code, attempt = 0) {
     const combo = document.querySelector(".goog-te-combo");
     if (combo) {
-      if (code === "en") {
-        if (combo.value !== "" && combo.value !== "en") {
-          combo.value = "en";
-          combo.dispatchEvent(new Event("change"));
-        }
-        /* Also reset translated font/class cleanly if Google injected restore */
-        const frame = document.querySelector("iframe.goog-te-banner-frame");
-        if (frame) {
-          try {
-            const restore = frame.contentDocument?.querySelector("button.goog-te-button, a.goog-te-menu-value");
-            restore?.click();
-          } catch (_) {}
-        }
-      } else {
-        combo.value = code;
-        combo.dispatchEvent(new Event("change"));
+      const target = code === "en" ? "" : code;
+      if (combo.value !== target) {
+        combo.value = target;
       }
+      combo.dispatchEvent(new Event("change", { bubbles: true }));
       return true;
     }
-    if (attempt < 22) {
-      setTimeout(() => applyGoogleTranslate(code, attempt + 1), 220);
+    if (attempt < 25) {
+      setTimeout(() => applyGoogleTranslate(currentLang, attempt + 1), 220);
     } else if (code !== "en") {
       showToast(`Switched UI to ${findLang(code).native} (connect online for full article translation)`);
     }
     return false;
   }
 
-  function ensureGoogleTranslate(cb) {
+  function ensureGoogleTranslate() {
     if (gtLoaded) {
-      cb?.();
+      applyGoogleTranslate(currentLang);
       return;
     }
     if (!document.getElementById("ddGoogleTranslateMount")) {
@@ -303,14 +309,14 @@
             {
               pageLanguage: "en",
               includedLanguages: LANGUAGES.map((l) => l.code).join(","),
-              autoDisplay: false,
-              layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE
+              autoDisplay: false
+              /* Default layout is required so Google renders <select class="goog-te-combo"> */
             },
             "ddGoogleTranslateMount"
           );
           gtLoaded = true;
           gtLoading = false;
-          cb?.();
+          applyGoogleTranslate(currentLang);
         }
       } catch (_) {
         gtLoading = false;
@@ -350,14 +356,13 @@
       if (gtLoaded) applyGoogleTranslate("en");
       if (!opts.silent) {
         showToast("Language reset to English");
-        /* Clean reload only if Google Translate actively mutated DOM earlier */
-        if (prev !== "en" && /\btranslated-(ltr|rtl)\b/.test(document.documentElement.className)) {
-          setTimeout(() => location.reload(), 120);
+        /* Clean reload if Google Translate actively mutated DOM earlier */
+        if (prev !== "en" && (gtLoaded || /\btranslated-(ltr|rtl)\b/.test(document.documentElement.className))) {
+          setTimeout(() => location.reload(), 160);
         }
       }
     } else {
-      ensureGoogleTranslate(() => applyGoogleTranslate(lang.code));
-      if (gtLoaded) applyGoogleTranslate(lang.code);
+      ensureGoogleTranslate();
       if (!opts.silent) {
         showToast(`Translating Daily Dose to ${lang.native} (${lang.name})…`);
       }
@@ -565,12 +570,16 @@
       if (popoverEl && !popoverEl.hidden) positionPopover();
     });
 
+    window.addEventListener("scroll", () => {
+      if (popoverEl && !popoverEl.hidden) positionPopover();
+    }, { passive: true });
+
     applyInstantUi(currentLang);
 
     /* Restore previously selected non-English study language seamlessly */
     if (currentLang !== "en") {
       setGoogTransCookie(currentLang);
-      ensureGoogleTranslate(() => applyGoogleTranslate(currentLang));
+      ensureGoogleTranslate();
     }
 
     /* If Education Hub already mounted before language.js ran, attach Study Bar */

@@ -468,11 +468,13 @@ html[data-theme="dark"] .edu-lang-chip {
 
 /* Hide Google Translate default top toolbar & tooltips for spotless UI */
 #ddGoogleTranslateMount {
-  position: absolute;
+  position: fixed;
+  left: -9999px;
+  top: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  opacity: 0;
   pointer-events: none;
 }
 
