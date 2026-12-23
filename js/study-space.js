@@ -29,6 +29,7 @@
 
   /* Brings an item that is out of sight to the middle of its own bar, without moving the page */
   function reveal(bar, item) {
+    if (!bar || !item) return;
     const b = bar.getBoundingClientRect();
     const i = item.getBoundingClientRect();
     if (i.left >= b.left && i.right <= b.right && i.top >= b.top && i.bottom <= b.bottom) return;
@@ -141,7 +142,7 @@
       column("done", "COMPLETE", finished, "Nothing finished yet. Mark a brief as revised to start.");
   }
 
-  /* Everything that shows progress: the sidebar and, when it is open, the overview */
+  /* Everything that shows progress: the sidebar, context bar and, when it is open, the overview */
   function refresh() {
     const track = HUB.track();
     sidebar.querySelectorAll("[data-cu-track]").forEach((b) => {
@@ -150,12 +151,34 @@
       b.setAttribute("aria-pressed", String(on));
       if (on) el("cuCrumbTrack").textContent = b.dataset.cuLabel;
     });
+    document.querySelectorAll("[data-ctx-track]").forEach((b) => {
+      const on = b.dataset.ctxTrack === track;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
     const streak = S.getStreakData().count;
     el("cuSideStreak").textContent = `${streak} day${streak === 1 ? "" : "s"}`;
+
+    const briefs = S.affairsFor(track);
+    const revised = S.readSet(S.KEYS.revised);
+    const briefsDone = briefs.filter((c) => revised.has(c.id)).length;
+    const tasks = DATA.PLANNER_TEMPLATES[track];
+    const ticks = S.readPlannerDone();
+    const planDone = tasks.filter((_, i) => ticks.has(`${track}-${i}`)).length;
+    const total = briefs.length + tasks.length;
+    const pct = total ? Math.round(((briefsDone + planDone) / total) * 100) : 0;
+    if (el("cuCtxPlan")) el("cuCtxPlan").textContent = `Plan: ${planDone}/${tasks.length}`;
+    if (el("cuCtxBriefs")) el("cuCtxBriefs").textContent = `Briefs: ${briefsDone}/${briefs.length}`;
+    if (el("cuCtxStreak")) el("cuCtxStreak").textContent = `🔥 ${streak}d`;
+    if (el("cuCtxMeterFill")) el("cuCtxMeterFill").style.width = `${pct}%`;
+
     if (el("studyOverview").hidden) return;
     drawBoard(track);
     drawOverview();
   }
+  document.querySelectorAll("[data-ctx-track]").forEach((b) => {
+    b.addEventListener("click", () => HUB.setTrack(b.dataset.ctxTrack));
+  });
   window.addEventListener("dd-study-change", refresh);
 
   /* ---- Sidebar: a drawer behind the ☰ button on phones and tablets ---- */

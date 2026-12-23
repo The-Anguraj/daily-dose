@@ -420,6 +420,82 @@ html[data-theme="dark"] .cu-viewtab.is-active { color: #b7abff; }
   background: linear-gradient(90deg, var(--cu-purple), var(--cu-pink));
 }
 
+/* Smart Study Context Bar (Track Switcher + Live Daily Progress, no duplicate nav tabs) */
+.cu-contextbar {
+  padding: 0.48rem 1.25rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cu-track-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+}
+
+.cu-track-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--cu-border);
+  background: var(--cu-card);
+  color: var(--cu-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.cu-track-pill:hover {
+  color: var(--cu-ink);
+  border-color: var(--cu-purple);
+}
+
+.cu-track-pill.is-active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(236, 72, 153, 0.12));
+  border-color: var(--cu-purple);
+  color: var(--cu-ink);
+}
+
+.cu-ctx-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.cu-ctx-chip {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--cu-muted);
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--cu-border);
+  background: var(--cu-card);
+  white-space: nowrap;
+}
+
+.cu-ctx-meter {
+  width: 88px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--cu-border);
+  overflow: hidden;
+}
+
+.cu-ctx-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cu-purple), var(--cu-pink));
+  transition: width 0.25s ease;
+}
+
 /* Workspace Content Canvas */
 .cu-canvas {
   flex: 1;

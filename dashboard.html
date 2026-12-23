@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="css/styles.css?v=20261222d" />
   <link rel="stylesheet" href="css/education-hub.css?v=20261222j" />
   <link rel="stylesheet" href="css/language.css?v=20261222j" />
-  <link rel="stylesheet" href="css/clickup-dash.css?v=20261222j" />
+  <link rel="stylesheet" href="css/clickup-dash.css?v=20261223a" />
   <link rel="stylesheet" href="css/study-vault.css?v=20261222j" />
   <link rel="stylesheet" href="css/responsive.css?v=20261222j" />
   <link rel="stylesheet" href="css/study-space.css?v=20261222j" />
@@ -181,18 +181,26 @@
       </div>
     </header>
 
-    <!-- ClickUp View Bar -->
-    <nav class="cu-viewbar" aria-label="Quick workspace views">
-      <a class="cu-viewtab" href="#dashboard" data-cu-tab="dashboard">📊 Overview</a>
-      <a class="cu-viewtab" href="#affairs" data-cu-tab="affairs">📰 Briefs</a>
-      <a class="cu-viewtab" href="#mynotes" data-cu-tab="mynotes">📝 My Notes</a>
-      <a class="cu-viewtab" href="#quiz" data-cu-tab="quiz">⏱ Timed Tests</a>
-      <a class="cu-viewtab" href="#docs" data-cu-tab="docs">☁️ Doc Vault</a>
-      <a class="cu-viewtab" href="#planner" data-cu-tab="planner">🗂 Board / Plan</a>
-      <a class="cu-viewtab" href="#mains" data-cu-tab="mains">✍️ Mind Map</a>
-      <a class="cu-viewtab" href="#pyq" data-cu-tab="pyq">📚 PYQs</a>
-      <a class="cu-viewtab" href="#exams" data-cu-tab="exams">📅 Calendar</a>
-    </nav>
+    <!-- Smart Study Context Bar (replaces duplicate sidebar links with Track Switcher + Live Progress) -->
+    <div class="cu-viewbar cu-contextbar" aria-label="Active exam track and daily progress">
+      <div class="cu-track-pills" role="group" aria-label="Switch exam track">
+        <button type="button" class="cu-track-pill" data-ctx-track="upsc" aria-pressed="false">
+          <span class="cu-space-dot cu-space-dot--upsc" aria-hidden="true">U</span> UPSC
+        </button>
+        <button type="button" class="cu-track-pill" data-ctx-track="tnpsc" aria-pressed="false">
+          <span class="cu-space-dot cu-space-dot--tnpsc" aria-hidden="true">T</span> TNPSC
+        </button>
+        <button type="button" class="cu-track-pill" data-ctx-track="entrance" aria-pressed="false">
+          <span class="cu-space-dot cu-space-dot--ent" aria-hidden="true">E</span> JEE · NEET · CUET
+        </button>
+      </div>
+      <div class="cu-ctx-progress" id="cuCtxProgress" aria-live="polite">
+        <span class="cu-ctx-chip" id="cuCtxPlan">Plan: 0/0</span>
+        <span class="cu-ctx-chip" id="cuCtxBriefs">Briefs: 0/0</span>
+        <span class="cu-ctx-chip" id="cuCtxStreak">🔥 0d</span>
+        <div class="cu-ctx-meter" aria-hidden="true"><span id="cuCtxMeterFill" style="width:0%"></span></div>
+      </div>
+    </div>
 
     <main class="cu-canvas" id="main-content" tabindex="-1">
       <!-- Overview: live board and progress charts -->
@@ -326,7 +334,7 @@
   <script src="js/data.js?v=20261222d" defer></script>
   <script src="js/sections.js?v=20261219z" defer></script>
   <script src="js/gemini.js?v=20261222d" defer></script>
-  <script src="js/study-space.js?v=20261222j" defer></script>
+  <script src="js/study-space.js?v=20261223a" defer></script>
 </body>
 
 </html>

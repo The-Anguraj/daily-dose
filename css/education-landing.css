@@ -1,0 +1,602 @@
+/* ==========================================================================
+   Daily Dose — Dedicated Education & Exam Hub (css/education-landing.css)
+   Replaces the duplicated generic news layout on the 3rd tab (#section/education)
+   with a study-first landing page powered by js/education-data.js.
+   Uses existing theme variables so light & dark modes stay perfectly synced.
+   ========================================================================== */
+
+.edu-land {
+  --surface: var(--bg-elevated, #ffffff);
+  --surface-alt: var(--bg-subtle, #f3f5f8);
+  --text: var(--text-primary, #111318);
+  --border: var(--border-subtle, #e5e8ef);
+  --accent: var(--text-accent, #1d4ed8);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.edu-land__hero {
+  position: relative;
+  border-radius: var(--radius-lg, 18px);
+  padding: 1.65rem 1.75rem;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  background:
+    radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.16), transparent 44%),
+    radial-gradient(circle at 12% 95%, rgba(16, 185, 129, 0.14), transparent 42%),
+    var(--surface, #ffffff);
+  box-shadow: var(--shadow-sm, 0 8px 24px rgba(15, 23, 42, 0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.edu-land__hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.edu-land__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.34rem 0.75rem;
+  border-radius: 999px;
+  color: var(--accent, #2563eb);
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.edu-land__hero-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.edu-land__title {
+  margin: 0.15rem 0 0.35rem;
+  font-family: var(--font-display, "Playfair Display", Georgia, serif);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.15;
+  color: var(--text, #0f172a);
+}
+
+.edu-land__sub {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--text-muted, #475569);
+}
+
+.edu-land__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.edu-land__stat {
+  min-width: 96px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  background: var(--surface-alt, rgba(15, 23, 42, 0.03));
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.edu-land__stat strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text, #0f172a);
+}
+
+.edu-land__stat span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted, #64748b);
+}
+
+/* Controls Row: Exam Track Switcher + Bilingual Mode + Actions */
+.edu-land__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+}
+
+.edu-land__tracks,
+.edu-land__bi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.edu-track-btn {
+  appearance: none;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.14));
+  background: var(--surface, #fff);
+  color: var(--text, #0f172a);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.5rem 0.92rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.edu-track-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent, #2563eb);
+}
+
+.edu-track-btn.is-active {
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.edu-bi-btn {
+  appearance: none;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.14));
+  background: transparent;
+  color: var(--text-muted, #475569);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.36rem 0.68rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.edu-bi-btn.is-active {
+  background: var(--text, #0f172a);
+  border-color: var(--text, #0f172a);
+  color: var(--surface, #fff);
+}
+
+.edu-land__cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+/* Section Headers */
+.edu-land__block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.edu-land__block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.edu-land__block-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text, #0f172a);
+}
+
+.edu-land__block-head p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted, #64748b);
+}
+
+/* Quick Study Space Tool Shortcuts */
+.edu-land__tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.8rem;
+}
+
+.edu-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  background: var(--surface, #fff);
+  text-decoration: none;
+  color: var(--text, #0f172a);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.edu-tool-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(79, 70, 229, 0.45);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.edu-tool-card__icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.edu-tool-card strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.edu-tool-card small {
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1.4;
+}
+
+/* Main 2-column hub grid: Briefs on left, Daily Quiz + Exams on right */
+.edu-land__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.edu-briefs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.edu-brief {
+  border-radius: 14px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  background: var(--surface, #fff);
+  padding: 1.05rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.edu-brief.is-revised {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(0deg, rgba(16, 185, 129, 0.04), rgba(16, 185, 129, 0.04)), var(--surface, #fff);
+}
+
+.edu-brief__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.edu-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.1);
+  color: #4f46e5;
+}
+
+[data-theme="dark"] .edu-tag {
+  background: rgba(129, 140, 248, 0.18);
+  color: #c7d2fe;
+}
+
+.edu-tag--tn {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+[data-theme="dark"] .edu-tag--tn {
+  background: rgba(52, 211, 153, 0.18);
+  color: #a7f3d0;
+}
+
+.edu-tag--book {
+  background: rgba(245, 158, 11, 0.13);
+  color: #92400e;
+}
+
+[data-theme="dark"] .edu-tag--book {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+.edu-brief__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.edu-brief__title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text, #0f172a);
+}
+
+.edu-brief__title--ta {
+  font-size: 0.94rem;
+}
+
+.edu-brief__list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted, #334155);
+}
+
+.edu-brief__angle {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text, #1e293b);
+  background: var(--surface-alt, rgba(15, 23, 42, 0.04));
+  border-left: 3px solid #6366f1;
+}
+
+.edu-brief__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.76rem;
+  color: var(--text-muted, #64748b);
+}
+
+.edu-rev-btn {
+  appearance: none;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.15));
+  background: transparent;
+  color: var(--text, #0f172a);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.edu-rev-btn.is-done {
+  background: #10b981;
+  border-color: #10b981;
+  color: #fff;
+}
+
+/* Right Column: Daily Warmup Quiz + Exams Calendar */
+.edu-land__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.edu-panel {
+  border-radius: 14px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  background: var(--surface, #fff);
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.edu-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.edu-panel__head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text, #0f172a);
+}
+
+.edu-quiz-card {
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.09));
+  background: var(--surface-alt, rgba(15, 23, 42, 0.025));
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.edu-quiz-card__topic {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6366f1;
+}
+
+.edu-quiz-card__q {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text, #0f172a);
+}
+
+.edu-quiz-card__opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.edu-quiz-opt {
+  appearance: none;
+  text-align: left;
+  padding: 0.48rem 0.68rem;
+  border-radius: 9px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.14));
+  background: var(--surface, #fff);
+  color: var(--text, #0f172a);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edu-quiz-opt:hover:not(:disabled) {
+  border-color: #6366f1;
+}
+
+.edu-quiz-opt.is-correct {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #10b981;
+  color: #065f46;
+}
+
+[data-theme="dark"] .edu-quiz-opt.is-correct {
+  color: #a7f3d0;
+}
+
+.edu-quiz-opt.is-wrong {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+[data-theme="dark"] .edu-quiz-opt.is-wrong {
+  color: #fecaca;
+}
+
+.edu-quiz-exp {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--text-muted, #475569);
+}
+
+.edu-exam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.edu-exam-item {
+  padding: 0.72rem 0.82rem;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.09));
+  background: var(--surface-alt, rgba(15, 23, 42, 0.025));
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.edu-exam-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.edu-exam-item strong {
+  font-size: 0.87rem;
+  color: var(--text, #0f172a);
+}
+
+.edu-exam-item a {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent, #2563eb);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.edu-exam-item small {
+  font-size: 0.75rem;
+  color: var(--text-muted, #64748b);
+}
+
+/* Official Portals & Textbooks Shelf */
+.edu-portals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.7rem;
+}
+
+.edu-portal-card {
+  padding: 0.78rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--border, rgba(15, 23, 42, 0.1));
+  background: var(--surface, #fff);
+  text-decoration: none;
+  color: var(--text, #0f172a);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.edu-portal-card:hover {
+  border-color: var(--accent, #2563eb);
+  transform: translateY(-1px);
+}
+
+.edu-portal-card strong {
+  font-size: 0.86rem;
+}
+
+.edu-portal-card small {
+  font-size: 0.74rem;
+  color: var(--text-muted, #64748b);
+}
+
+.edu-land__live-wrap {
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border, rgba(15, 23, 42, 0.14));
+}
+
+.edu-land__live-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.edu-land__live-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+@media (max-width: 960px) {
+  .edu-land__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .edu-land__hero {
+    padding: 1.2rem 1.05rem;
+  }
+  .edu-land__tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

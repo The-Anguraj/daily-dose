@@ -897,6 +897,26 @@
       "artificial-intelligence": "assets/images/card-tesla.jpg"
     })[section.slug];
 
+    /* Education tab (3rd tab): dedicated Student & Exam Hub instead of repeating Home news layout */
+    if (section.slug === "education" && window.DD_EDU_LANDING?.mount) {
+      const secGnewsEl = window.DD_EDU_LANDING.mount(container, {
+        onBackHome: showHome,
+        onAskBrief: () => window.DD_GEMINI?.briefSection?.(section),
+        onRefreshNews: (target) => window.DD_GNEWS?.syncSectionLive?.("education", target)
+      });
+      document.querySelectorAll("[data-category-filter]").forEach(el => {
+        el.setAttribute("aria-current", el.dataset.categoryFilter.toLowerCase() === section.name.toLowerCase() ? "true" : "false");
+      });
+      if (pushHash) history.replaceState(null, "", `#section/${section.slug}`);
+      if (window.DD_GNEWS?.syncSectionLive && secGnewsEl) {
+        window.DD_GNEWS.syncSectionLive("education", secGnewsEl);
+      }
+      window.DD_KALAM_INTRO?.play();
+      syncBookmarksUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     container.innerHTML = `
       <header class="section-hero">
         ${secBannerImg ? `<img class="section-hero__bg" src="${secBannerImg}" alt="" aria-hidden="true" />` : ""}
