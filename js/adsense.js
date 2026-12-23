@@ -1,10 +1,10 @@
 /* ==========================================================================
    Daily Dose — Google AdSense Integration (js/adsense.js)
-   To activate LIVE Google Ads on your approved Netlify / custom domain:
+   To activate LIVE Google Ads on your approved GitHub Pages / custom domain:
    1. Sign up / sign in at https://www.google.com/adsense
    2. Paste your real Publisher ID & Ad Unit Slot IDs below
    3. Update ads.txt at the site root with the same numeric pub-... ID
-   4. Re-upload Daily-Dose-Netlify.zip to Netlify
+   4. Commit and push your changes to GitHub (The-Anguraj/daily-dose)
    Note: Live ads only serve over HTTP/HTTPS after Google approves your site.
    ========================================================================== */
 
