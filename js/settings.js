@@ -169,7 +169,10 @@
 
     /* Accent color */
     root.style.setProperty("--user-accent", appearance.accent);
-    root.style.setProperty("--text-accent", appearance.accent);
+    /* --text-accent comes from tokens.css so it can follow light/dark mode */
+    root.style.removeProperty("--text-accent");
+    if (appearance.accent && appearance.accent !== DEFAULTS.appearance.accent) root.dataset.accent = "custom";
+    else delete root.dataset.accent;
 
     /* Font scale */
     const scaleMap = { sm: "0.94", md: "1", lg: "1.08", xl: "1.16" };

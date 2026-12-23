@@ -532,7 +532,7 @@
       <canvas class="kalam-intro__canvas" aria-hidden="true"></canvas>
       <div class="kalam-intro__veil" aria-hidden="true"></div>
       <div class="kalam-intro__top">
-        <img class="kalam-intro__logo" src="assets/images/daily-dose-logo.png" alt="Daily Dose" />
+        <span class="dd-mini-brand kalam-intro__brand"><img src="assets/images/favicon.svg" width="28" height="28" alt="" /><span>Daily Dose</span></span>
         <span class="kalam-intro__tag">Education Hub</span>
         <button type="button" class="kalam-intro__skip">Skip ›</button>
       </div>

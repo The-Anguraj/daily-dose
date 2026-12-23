@@ -141,4 +141,15 @@
     --shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.55);
     --shadow-weather: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
+
+  /* Reader-picked accent (Settings → Appearance). settings.js sets --user-accent and
+     data-accent="custom" only for a non-default pick. Text accents stay readable:
+     the pick is used as-is on light pages and lightened on dark pages. */
+  :root[data-accent="custom"] {
+    --text-accent: var(--user-accent);
+  }
+
+  :root[data-accent="custom"][data-theme="dark"] {
+    --text-accent: color-mix(in oklab, var(--user-accent) 55%, #ffffff);
+  }
 }

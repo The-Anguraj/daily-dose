@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <script>(function(){try{var t=localStorage.getItem("dd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
   <title>Terms of Use — Daily Dose</title>
   <meta name="description" content="Terms of Use for Daily Dose." />
   <link rel="stylesheet" href="css/tokens.css" />
@@ -25,11 +27,16 @@
     .legal-foot a:hover { color: #38bdf8; }
   </style>
   <link rel="stylesheet" href="css/responsive.css?v=20261222j" />
+  <link rel="stylesheet" href="css/brand.css?v=20261223a" />
+  <link rel="stylesheet" href="css/legal.css?v=20261224a" />
 </head>
 <body>
   <main class="legal-wrap">
     <header class="legal-head">
-      <a href="index.html" aria-label="Daily Dose Home"><img src="assets/images/daily-dose-logo.png" alt="Daily Dose" /></a>
+      <a class="dd-brand-lockup" href="index.html" aria-label="Daily Dose Home">
+        <img class="dd-brand-lockup__icon" src="assets/images/favicon.svg" width="40" height="40" alt="" />
+        <span class="dd-brand-lockup__text"><span class="dd-brand-lockup__name">Daily Dose<span class="dd-brand-lockup__dot" aria-hidden="true"></span></span></span>
+      </a>
       <a class="legal-back" href="index.html">← Back to Front Page</a>
     </header>
 

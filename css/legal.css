@@ -1,0 +1,175 @@
+/* ==========================================================================
+   Daily Dose — shared look for About, Contact, Privacy and Terms (css/legal.css)
+   Follows the reader's light/dark choice (set in <head> from "dd-theme").
+   Loaded after each page's own <style>, so these colours win.
+   ========================================================================== */
+
+:root {
+  --lg-bg: #ffffff;
+  --lg-text: #111318;
+  --lg-body: #374151;
+  --lg-muted: #5b6474;
+  --lg-accent: #1d4ed8;
+  --lg-card: #f6f8fb;
+  --lg-line: #e3e8ef;
+  --lg-field: #ffffff;
+  --lg-field-line: #cfd6e2;
+  --lg-back-bg: #f1f4f8;
+  --lg-ok-bg: #ecfdf5;
+  --lg-ok-text: #065f46;
+  --lg-err-bg: #fef2f2;
+  --lg-err-text: #991b1b;
+}
+
+html[data-theme="dark"] {
+  --lg-bg: #0b0f17;
+  --lg-text: #f1f5f9;
+  --lg-body: #cbd5e1;
+  --lg-muted: #94a3b8;
+  --lg-accent: #60a5fa;
+  --lg-card: rgba(255, 255, 255, 0.04);
+  --lg-line: rgba(148, 163, 184, 0.22);
+  --lg-field: #0f172a;
+  --lg-field-line: rgba(148, 163, 184, 0.32);
+  --lg-back-bg: rgba(255, 255, 255, 0.08);
+  --lg-ok-bg: rgba(16, 185, 129, 0.16);
+  --lg-ok-text: #6ee7b7;
+  --lg-err-bg: rgba(239, 68, 68, 0.16);
+  --lg-err-text: #fca5a5;
+}
+
+body {
+  background: var(--lg-bg);
+  color: var(--lg-text);
+}
+
+h1 {
+  color: var(--lg-text);
+}
+
+h2 {
+  color: var(--lg-accent);
+}
+
+p,
+li {
+  color: var(--lg-body);
+}
+
+strong {
+  color: var(--lg-text);
+}
+
+.legal-meta,
+.contact-note {
+  color: var(--lg-muted);
+}
+
+.legal-head {
+  border-bottom-color: var(--lg-line);
+}
+
+/* Brand lockup, sized for this small header */
+.legal-head .dd-brand-lockup {
+  padding: 0;
+  gap: 0.6rem;
+}
+
+.legal-head .dd-brand-lockup__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--lg-line), 0 6px 16px rgba(11, 15, 23, 0.18);
+}
+
+.legal-head .dd-brand-lockup__name {
+  font-size: 1.45rem;
+  color: var(--lg-text);
+}
+
+.legal-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  background: var(--lg-back-bg);
+  border-color: var(--lg-field-line);
+  color: var(--lg-text);
+}
+
+.legal-back:hover {
+  border-color: var(--lg-accent);
+  color: var(--lg-accent);
+}
+
+.legal-wrap p a,
+.legal-wrap li a {
+  color: var(--lg-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-card,
+.contact-card,
+.contact-form {
+  background: var(--lg-card);
+  border-color: var(--lg-line);
+}
+
+.contact-card strong {
+  color: var(--lg-accent);
+}
+
+.contact-card span {
+  color: var(--lg-body);
+}
+
+.contact-form label {
+  color: var(--lg-text);
+}
+
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+  background: var(--lg-field);
+  border-color: var(--lg-field-line);
+  color: var(--lg-text);
+}
+
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+  color: var(--lg-muted);
+}
+
+.contact-form input:focus-visible,
+.contact-form select:focus-visible,
+.contact-form textarea:focus-visible {
+  outline: 2px solid var(--lg-accent);
+  outline-offset: 1px;
+  border-color: var(--lg-accent);
+}
+
+.contact-ok {
+  background: var(--lg-ok-bg);
+  color: var(--lg-ok-text);
+}
+
+.contact-err {
+  background: var(--lg-err-bg);
+  color: var(--lg-err-text);
+}
+
+.legal-foot {
+  border-top-color: var(--lg-line);
+  color: var(--lg-muted);
+  row-gap: 0.15rem;
+}
+
+.legal-wrap .legal-foot a {
+  color: var(--lg-body);
+  text-decoration: none;
+  padding-block: 0.45rem;
+}
+
+.legal-wrap .legal-foot a:hover {
+  color: var(--lg-accent);
+}

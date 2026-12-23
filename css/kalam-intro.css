@@ -120,10 +120,9 @@ html.kalam-intro-open {
   padding: 1rem clamp(1rem, 3vw, 2rem);
   pointer-events: none;
 }
-.kalam-intro__logo {
-  height: 30px;
-  width: auto;
-  filter: brightness(0) opacity(0.85); /* the logo is white; make it ink on the paper background */
+.kalam-intro__brand {
+  color: #2a1d12; /* ink on the paper background; the mark itself comes from .dd-mini-brand */
+  font-size: 1.15rem;
 }
 .kalam-intro__tag {
   padding: 0.25rem 0.6rem;
@@ -335,7 +334,11 @@ html.kalam-intro-open {
   .kalam-intro__top {
     gap: 0.5rem;
   }
-  .kalam-intro__logo {
+  .kalam-intro__brand {
+    font-size: 0.95rem;
+  }
+  .kalam-intro__brand img {
+    width: 24px;
     height: 24px;
   }
   .kalam-intro__tag {
