@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Daily Dose — Brand Identity Tokens & Lockup (css/brand.css)
+   Matches approved Daily Dose Brand Identity System (daily_dose_brand_guide.md)
+   ========================================================================== */
+
+:root {
+  --brand-ink: #0b0f17;
+  --brand-cobalt: #1d4ed8;
+  --brand-scholar: #4f46e5;
+  --status-success: #059669;
+}
+
+/* Crisp vector + type masthead lockup (works identically in Light & Dark mode) */
+.dd-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.78rem;
+  text-decoration: none;
+  padding: 0.25rem 0;
+}
+
+.dd-brand-lockup__icon {
+  width: clamp(40px, 4.2vw, 52px);
+  height: clamp(40px, 4.2vw, 52px);
+  border-radius: 12px;
+  display: block;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(11, 15, 23, 0.22);
+}
+
+.dd-brand-lockup__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.dd-brand-lockup__name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  font-size: clamp(1.65rem, 2.7vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  color: var(--text-primary, #111318);
+}
+
+.dd-brand-lockup__dot {
+  width: clamp(7px, 0.7vw, 10px);
+  height: clamp(7px, 0.7vw, 10px);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--brand-cobalt), var(--brand-scholar));
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dd-brand-lockup__rule {
+  width: 100%;
+  height: 2.5px;
+  margin-top: 0.28rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-cobalt) 0%, var(--brand-scholar) 100%);
+}
+
+.dd-brand-lockup__tag {
+  margin-top: 0.28rem;
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  font-size: clamp(0.62rem, 0.72vw, 0.74rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted, #6b7280);
+}
+
+/* Dashboard sidebar brand mark uses crisp favicon SVG */
+.cu-logo-mark--img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: block;
+  object-fit: cover;
+  flex-shrink: 0;
+}
