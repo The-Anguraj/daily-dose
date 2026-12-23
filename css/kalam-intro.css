@@ -1,7 +1,8 @@
 /* ==========================================================================
    Daily Dose — Education opening: Dr. A.P.J. Abdul Kalam (css/kalam-intro.css)
-   Full-screen 3D crowd-mosaic portrait (WebGL canvas, drawn by
-   js/kalam-intro.js) + a motivational quote.
+   Full-screen 3D crowd-mosaic portrait (transparent WebGL canvas, drawn by
+   js/kalam-intro.js) over a paper background, with a sun behind his head
+   that rises mid-way (.is-lit) + a motivational quote.
    Wide screens: quote on the left, portrait on the right.
    Tall / narrow screens (aspect <= 5:4): portrait on top, quote below.
    ========================================================================== */
@@ -30,9 +31,59 @@ html.kalam-intro-open {
 .kalam-intro.is-on {
   opacity: 1;
 }
+/* End of the intro: the crowd lifts off first, then the overlay fades */
 .kalam-intro.is-leaving {
   opacity: 0;
-  transition: opacity 540ms ease-in;
+  transition: opacity 520ms ease-in 560ms;
+}
+.kalam-intro.is-leaving.is-quick {
+  transition: opacity 400ms ease-in;
+}
+.kalam-intro.is-leaving .kalam-intro__quote,
+.kalam-intro.is-leaving .kalam-intro__top,
+.kalam-intro.is-leaving .kalam-intro__foot {
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+/* Sun behind his head: placed every frame by js/kalam-intro.js (transform),
+   fades in when the golden light sweeps the crowd */
+.kalam-intro__sun {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1000px;
+  height: 1000px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-2000px, -2000px, 0);
+  transition: opacity 1.6s ease;
+  will-change: transform, opacity;
+}
+.kalam-intro.is-lit .kalam-intro__sun {
+  opacity: 1;
+}
+.kalam-intro__sun::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 221, 160, 0.9) 0%, rgba(253, 186, 116, 0.5) 24%, rgba(251, 191, 36, 0.16) 46%, rgba(246, 239, 230, 0) 68%);
+}
+.kalam-intro__sun::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(217, 119, 6, 0.15) 0deg 3.5deg, rgba(217, 119, 6, 0) 3.5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, rgba(0, 0, 0, 0.5) 32%, transparent 60%);
+  mask: radial-gradient(circle, #000 12%, rgba(0, 0, 0, 0.5) 32%, transparent 60%);
+  animation: kalam-intro-rays 60s linear infinite;
+}
+@keyframes kalam-intro-rays {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .kalam-intro__canvas {
@@ -126,7 +177,13 @@ html.kalam-intro-open {
   text-transform: uppercase;
   color: var(--saffron);
   opacity: 0;
-  animation: kalam-intro-fade 600ms ease forwards 200ms;
+  animation: kalam-intro-fade 600ms ease forwards 300ms;
+}
+.kalam-intro__kicker span {
+  display: inline-block;
+}
+.kalam-intro.is-lit .kalam-intro__kicker span {
+  animation: kalam-intro-pulse 1.8s ease-in-out infinite;
 }
 .kalam-intro__quote blockquote {
   margin: 0.8rem 0 0;
@@ -144,8 +201,14 @@ html.kalam-intro-open {
   opacity: 0;
   transform: translateY(0.45em);
   filter: blur(6px);
-  animation: kalam-intro-word 620ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-  animation-delay: calc(480ms + var(--i) * 62ms);
+  animation: kalam-intro-word 700ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(900ms + var(--i) * 85ms);
+}
+/* As the sun rises, a glint of golden light runs across the words. It is on
+   the inner span so it never restarts the word's entrance animation. */
+.kalam-intro.is-lit .kalam-intro__quote .w > span {
+  animation: kalam-intro-glint 900ms ease-in-out;
+  animation-delay: calc(var(--i) * 70ms);
 }
 .kalam-intro__quote figcaption {
   margin-top: 1.1rem;
@@ -182,6 +245,18 @@ html.kalam-intro-open {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes kalam-intro-glint {
+  40% {
+    color: #c2410c;
+    text-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+  }
+}
+@keyframes kalam-intro-pulse {
+  50% {
+    transform: scale(1.5);
+    text-shadow: 0 0 10px rgba(245, 158, 11, 0.9);
   }
 }
 
@@ -251,6 +326,28 @@ html.kalam-intro-open {
   }
 }
 
+/* Small phones: keep the top bar on one line */
+.kalam-intro__tag,
+.kalam-intro__skip {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .kalam-intro__top {
+    gap: 0.5rem;
+  }
+  .kalam-intro__logo {
+    height: 24px;
+  }
+  .kalam-intro__tag {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+  .kalam-intro__skip {
+    padding: 0.4rem 0.85rem;
+  }
+}
+
 /* No WebGL: centred quote card only */
 .kalam-intro.is-fallback .kalam-intro__veil,
 .kalam-intro.is-fallback .kalam-intro__hint {
@@ -269,6 +366,12 @@ html.kalam-intro-open {
   padding-left: 0;
   border-left: 0;
 }
+.kalam-intro.is-fallback .kalam-intro__sun {
+  left: 50%;
+  top: 50%;
+  opacity: 0.85;
+  transform: translate(-50%, -50%) scale(0.8);
+}
 
 /* Reduced motion: no word animation, no interaction hint */
 .kalam-intro.is-reduced .kalam-intro__hint {
@@ -281,10 +384,16 @@ html.kalam-intro-open {
   }
   .kalam-intro__kicker,
   .kalam-intro__quote .w,
-  .kalam-intro__quote figcaption {
+  .kalam-intro.is-lit .kalam-intro__quote .w > span,
+  .kalam-intro.is-lit .kalam-intro__kicker span,
+  .kalam-intro__quote figcaption,
+  .kalam-intro__sun::after {
     animation: none;
     opacity: 1;
     transform: none;
     filter: none;
+  }
+  .kalam-intro__sun {
+    transition: none;
   }
 }
