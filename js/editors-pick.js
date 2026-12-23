@@ -161,11 +161,71 @@
     topicBar.id = "editorsTopicBar";
     topicBar.hidden = true;
 
+    const liveWrap = document.createElement("div");
+    liveWrap.className = "ep-live-wrap";
+    liveWrap.id = "editorsLiveWrap";
+    liveWrap.hidden = true;
+    liveWrap.innerHTML = `
+      <div class="ep-live-head">
+        <span class="ep-live-title" id="editorsLiveTitle">● Live Topic News</span>
+        <button type="button" class="deck-btn ep-live-refresh" id="editorsLiveRefreshBtn">↻ Refresh Live News</button>
+      </div>
+      <div id="editorsLiveMount"></div>`;
+
     heading.insertAdjacentElement("afterend", tabBar);
     tabBar.insertAdjacentElement("afterend", topicBar);
+    row2.insertAdjacentElement("afterend", liveWrap);
+
+    const liveMount = liveWrap.querySelector("#editorsLiveMount");
+    const liveTitle = liveWrap.querySelector("#editorsLiveTitle");
+    const liveRefreshBtn = liveWrap.querySelector("#editorsLiveRefreshBtn");
+    const livePanels = new Map();
+    let activeKey = "all";
+
+    function loadLiveForTopic(slug, { force = false } = {}) {
+      if (slug === "all") {
+        liveWrap.hidden = true;
+        return;
+      }
+      const sec = sections[slug];
+      if (!sec) return;
+      liveWrap.hidden = false;
+      if (liveTitle) liveTitle.textContent = `● Live ${sec.name} News`;
+
+      let panel = livePanels.get(slug);
+      const isNew = !panel;
+      if (isNew) {
+        panel = document.createElement("div");
+        panel.className = "gnews-sec-wrap";
+        panel.dataset.epLiveSlug = slug;
+        livePanels.set(slug, panel);
+      }
+
+      if (liveMount && liveMount.firstChild !== panel) {
+        liveMount.innerHTML = "";
+        liveMount.appendChild(panel);
+      }
+
+      if (isNew || force) {
+        const trigger = () => {
+          if (window.DD_GNEWS?.syncSectionLive) {
+            window.DD_GNEWS.syncSectionLive(slug, panel);
+          } else {
+            panel.innerHTML = `<div class="gnews-loading">Live news feed is still loading… click Refresh in a moment.</div>`;
+          }
+        };
+        if (window.DD_GNEWS?.syncSectionLive) trigger();
+        else setTimeout(trigger, 250);
+      }
+    }
+
+    liveRefreshBtn?.addEventListener("click", () => {
+      if (activeKey !== "all") loadLiveForTopic(activeKey, { force: true });
+    });
 
     function selectTab(key, { save = true, scrollIntoView = false } = {}) {
       const valid = tabs.some((t) => t.key === key) ? key : "all";
+      activeKey = valid;
       if (save) {
         try { localStorage.setItem(STORAGE_KEY, valid); } catch (_) {}
       }
@@ -181,6 +241,7 @@
 
       if (valid === "all") {
         topicBar.hidden = true;
+        liveWrap.hidden = true;
         row1.innerHTML = origRow1Html;
         row2.innerHTML = origRow2Html;
         if (row2Heading) row2Heading.innerHTML = origRow2HeadingHtml;
@@ -209,8 +270,9 @@
       row1.innerHTML = lead.map(renderLeadCard).join("");
       row2.innerHTML = rest.map(renderSmallCard).join("");
       if (row2Heading) {
-        row2Heading.innerHTML = `More in ${esc(sec.name)} <span class="section__heading-meta">${rest.length} Stories</span>`;
+        row2Heading.innerHTML = `More in ${esc(sec.name)} <span class="section__heading-meta">${rest.length} Stories + Live Feed</span>`;
       }
+      loadLiveForTopic(valid);
     }
 
     tabBar.addEventListener("click", (e) => {
