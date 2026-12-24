@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/responsive.css?v=20261222j" />
   <link rel="stylesheet" href="css/study-space.css?v=20261222j" />
   <link rel="stylesheet" href="css/dash-overview.css?v=20261224a" />
+  <link rel="stylesheet" href="css/icons-3d.css?v=20261224a" />
 
   <!-- Same theme, text size and motion choices as the news pages, applied before anything is drawn -->
   <script>
@@ -67,13 +68,13 @@
       <div class="cu-group" role="group" aria-label="Choose exam">
         <div class="cu-group-title">Spaces (Exam Tracks)</div>
         <button type="button" class="cu-nav-item" data-cu-track="upsc" data-cu-label="UPSC Civil Services">
-          <span class="cu-nav-item__l"><span class="cu-space-dot cu-space-dot--upsc" aria-hidden="true">U</span><span>UPSC Civil Services</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="track-upsc">U</span><span>UPSC Civil Services</span></span>
         </button>
         <button type="button" class="cu-nav-item" data-cu-track="tnpsc" data-cu-label="TNPSC (Gr 1/2/2A/4)">
-          <span class="cu-nav-item__l"><span class="cu-space-dot cu-space-dot--tnpsc" aria-hidden="true">T</span><span>TNPSC (Gr 1/2/2A/4)</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="track-tnpsc">T</span><span>TNPSC (Gr 1/2/2A/4)</span></span>
         </button>
         <button type="button" class="cu-nav-item" data-cu-track="entrance" data-cu-label="11th &amp; 12th Entrance">
-          <span class="cu-nav-item__l"><span class="cu-space-dot cu-space-dot--ent" aria-hidden="true">E</span><span>11th &amp; 12th Entrance</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="track-entrance">E</span><span>11th &amp; 12th Entrance</span></span>
         </button>
       </div>
 
@@ -81,18 +82,18 @@
       <nav class="cu-group" aria-label="Workspace views">
         <div class="cu-group-title">Workspace Views</div>
         <a class="cu-nav-item" href="#dashboard" data-cu-tab="dashboard" data-cu-label="Overview">
-          <span class="cu-nav-item__l"><span aria-hidden="true">📊</span><span>Overview</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="overview">📊</span><span>Overview</span></span>
         </a>
         <a class="cu-nav-item" href="#affairs" data-cu-tab="affairs" data-cu-label="Current Affairs">
-          <span class="cu-nav-item__l"><span aria-hidden="true">📰</span><span>Current Affairs</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="affairs">📰</span><span>Current Affairs</span></span>
           <span class="cu-badge-pill">GS/TN</span>
         </a>
         <a class="cu-nav-item" href="#mynotes" data-cu-tab="mynotes" data-cu-label="My Notes Studio">
-          <span class="cu-nav-item__l"><span aria-hidden="true">📝</span><span>My Notes</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="mynotes">📝</span><span>My Notes</span></span>
           <span class="cu-badge-pill">New</span>
         </a>
         <a class="cu-nav-item" href="#planner" data-cu-tab="planner" data-cu-label="Study Planner">
-          <span class="cu-nav-item__l"><span aria-hidden="true">🗂</span><span>Study Planner</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="planner">🗂</span><span>Study Planner</span></span>
         </a>
       </nav>
 
@@ -100,21 +101,21 @@
       <nav class="cu-group" aria-label="Tests and documents">
         <div class="cu-group-title">Tests &amp; Docs</div>
         <a class="cu-nav-item" href="#quiz" data-cu-tab="quiz" data-cu-label="Weekly &amp; Timed Tests">
-          <span class="cu-nav-item__l"><span aria-hidden="true">⏱</span><span>Weekly &amp; Timed Tests</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="quiz">⏱</span><span>Weekly &amp; Timed Tests</span></span>
           <span class="cu-badge-pill">Live</span>
         </a>
         <a class="cu-nav-item" href="#docs" data-cu-tab="docs" data-cu-label="Document Vault">
-          <span class="cu-nav-item__l"><span aria-hidden="true">☁️</span><span>Document Vault</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="docs">☁️</span><span>Document Vault</span></span>
           <span class="cu-badge-pill">50MB</span>
         </a>
         <a class="cu-nav-item" href="#mains" data-cu-tab="mains" data-cu-label="Mains &amp; Mind Map">
-          <span class="cu-nav-item__l"><span aria-hidden="true">✍️</span><span>Mains &amp; Mind Map</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="mains">✍️</span><span>Mains &amp; Mind Map</span></span>
         </a>
         <a class="cu-nav-item" href="#pyq" data-cu-tab="pyq" data-cu-label="PYQ Archive">
-          <span class="cu-nav-item__l"><span aria-hidden="true">📚</span><span>PYQ Archive</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="pyq">📚</span><span>PYQ Archive</span></span>
         </a>
         <a class="cu-nav-item" href="#notes" data-cu-tab="notes" data-cu-label="Quick Notes">
-          <span class="cu-nav-item__l"><span aria-hidden="true">📖</span><span>Quick Notes</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="notes">📖</span><span>Quick Notes</span></span>
         </a>
       </nav>
 
@@ -122,19 +123,19 @@
       <nav class="cu-group" aria-label="Resources and calendar">
         <div class="cu-group-title">Resources &amp; Calendar</div>
         <button type="button" class="cu-nav-item" id="geminiNavBtn" title="AskAzmuth (G)">
-          <span class="cu-nav-item__l"><span aria-hidden="true">✦</span><span>AskAzmuth AI</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="ai">✦</span><span>AskAzmuth AI</span></span>
         </button>
         <a class="cu-nav-item" href="#doubts" data-cu-tab="doubts" data-cu-label="Doubt Forum">
-          <span class="cu-nav-item__l"><span aria-hidden="true">💬</span><span>Doubt Forum</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="doubts">💬</span><span>Doubt Forum</span></span>
         </a>
         <a class="cu-nav-item" href="#exams" data-cu-tab="exams" data-cu-label="Exams Calendar">
-          <span class="cu-nav-item__l"><span aria-hidden="true">📅</span><span>Exams Calendar</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="exams">📅</span><span>Exams Calendar</span></span>
         </a>
         <a class="cu-nav-item" href="#events" data-cu-tab="events" data-cu-label="Expos &amp; Events">
-          <span class="cu-nav-item__l"><span aria-hidden="true">🏛</span><span>Expos &amp; Events</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="events">🏛</span><span>Expos &amp; Events</span></span>
         </a>
         <a class="cu-nav-item" href="#tools" data-cu-tab="tools" data-cu-label="Timer &amp; Portals">
-          <span class="cu-nav-item__l"><span aria-hidden="true">🎯</span><span>Timer &amp; Portals</span></span>
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="tools">🎯</span><span>Timer &amp; Portals</span></span>
         </a>
       </nav>
 
@@ -143,7 +144,7 @@
 
     <div class="cu-side-foot">
       <div class="cu-streak-card">
-        <span>🔥 Study Streak</span>
+        <span><span class="i3d i3d--glyph" data-i3d="flame">🔥</span> Study Streak</span>
         <strong id="cuSideStreak">0 days</strong>
       </div>
       <div class="cu-foot-links">
@@ -170,7 +171,7 @@
 
       <div class="cu-topbar-right">
         <button type="button" class="cu-btn" id="cuFocusToggleBtn" title="Distraction-free focus mode"
-          aria-label="Focus mode"><span aria-hidden="true">🧘</span><span class="cu-btn__label">Focus</span></button>
+          aria-label="Focus mode"><span class="i3d i3d--glyph" data-i3d="focus">🧘</span><span class="cu-btn__label">Focus</span></button>
         <button class="nav-btn--lang notranslate" type="button" id="langOpenBtn" translate="no"
           aria-label="Change site and study language" aria-haspopup="dialog" aria-expanded="false"
           title="Study &amp; Site Language (12 languages)">
@@ -181,7 +182,7 @@
         <button type="button" class="cu-btn" id="cuThemeBtn" title="Switch between light and dark"
           aria-label="Switch between light and dark"><span aria-hidden="true">◐</span><span class="cu-btn__label">Theme</span></button>
         <button type="button" class="cu-btn cu-btn--primary" id="cuQuickSprintBtn" title="Start a 5-minute test now"
-          aria-label="Start a 5-minute test"><span aria-hidden="true">⚡</span><span class="cu-btn__label">5m Test</span></button>
+          aria-label="Start a 5-minute test"><span class="i3d i3d--glyph" data-i3d="bolt">⚡</span><span class="cu-btn__label">5m Test</span></button>
       </div>
     </header>
 
@@ -189,19 +190,19 @@
     <div class="cu-viewbar cu-contextbar" aria-label="Active exam track and daily progress">
       <div class="cu-track-pills" role="group" aria-label="Switch exam track">
         <button type="button" class="cu-track-pill" data-ctx-track="upsc" aria-pressed="false">
-          <span class="cu-space-dot cu-space-dot--upsc" aria-hidden="true">U</span> UPSC
+          <span class="i3d" data-i3d="track-upsc">U</span> UPSC
         </button>
         <button type="button" class="cu-track-pill" data-ctx-track="tnpsc" aria-pressed="false">
-          <span class="cu-space-dot cu-space-dot--tnpsc" aria-hidden="true">T</span> TNPSC
+          <span class="i3d" data-i3d="track-tnpsc">T</span> TNPSC
         </button>
         <button type="button" class="cu-track-pill" data-ctx-track="entrance" aria-pressed="false">
-          <span class="cu-space-dot cu-space-dot--ent" aria-hidden="true">E</span> JEE · NEET · CUET
+          <span class="i3d" data-i3d="track-entrance">E</span> JEE · NEET · CUET
         </button>
       </div>
       <div class="cu-ctx-progress" id="cuCtxProgress" aria-live="polite">
         <span class="cu-ctx-chip" id="cuCtxPlan">Plan: 0/0</span>
         <span class="cu-ctx-chip" id="cuCtxBriefs">Briefs: 0/0</span>
-        <span class="cu-ctx-chip" id="cuCtxStreak">🔥 0d</span>
+        <span class="cu-ctx-chip" id="cuCtxStreak"><span class="i3d i3d--glyph" data-i3d="flame">🔥</span> <span id="cuCtxStreakN">0d</span></span>
         <div class="cu-ctx-meter" aria-hidden="true"><span id="cuCtxMeterFill" style="width:0%"></span></div>
       </div>
     </div>
@@ -333,12 +334,13 @@
   <script src="js/language.js?v=20261223b" defer></script>
   <script src="js/education-data.js?v=20261222j" defer></script>
   <script src="js/education-hub.js?v=20261222j" defer></script>
-  <script src="js/dashboard.js?v=20261224a" defer></script>
-  <script src="js/study-vault.js?v=20261222j" defer></script>
+  <script src="js/icons-3d.js?v=20261224a" defer></script>
+  <script src="js/dashboard.js?v=20261224b" defer></script>
+  <script src="js/study-vault.js?v=20261224a" defer></script>
   <script src="js/data.js?v=20261222d" defer></script>
   <script src="js/sections.js?v=20261219z" defer></script>
   <script src="js/gemini.js?v=20261222d" defer></script>
-  <script src="js/study-space.js?v=20261223a" defer></script>
+  <script src="js/study-space.js?v=20261224a" defer></script>
 </body>
 
 </html>

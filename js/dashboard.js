@@ -24,6 +24,13 @@
 
   const ACTION_NAMES = { rev: ["revision", "revisions"], plan: ["plan task", "plan tasks"], test: ["test", "tests"], focus: ["focus session", "focus sessions"], doc: ["document", "documents"] };
 
+  /* 3D icons: js/icons-3d.js turns these placeholders into interactive 3D icons.
+     The emoji inside is only shown if that script has not loaded. */
+  const EMOJI = { target: "🎯", affairs: "📰", brain: "🧠", flame: "🔥", planner: "🗂", bolt: "⚡", tools: "⏳", trophy: "🏆", check: "✅", doc: "📄", pdf: "📕", focus: "🧘", pen: "✍️", pyq: "📚", quiz: "⏱" };
+  const ico = (name, size, extra = "") =>
+    `<span class="i3d${extra}" data-i3d="${name}"${size ? ` style="--s:${size}px"` : ""}>${EMOJI[name] || ""}</span>`;
+  const gly = (name) => ico(name, 0, " i3d--glyph");
+
   const reducedMotion = () =>
     document.documentElement.dataset.reduceMotion === "true" || Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
@@ -111,8 +118,8 @@
     };
 
     const kpiCard = (i, accent, label, icon, value, sub, pct) => `
-      <div class="dash-kpi-card" style="--kpi-accent:linear-gradient(90deg,${accent});--i:${i}">
-        <div class="dash-kpi-top"><span class="dash-kpi-label">${label}</span><span class="dash-kpi-ico" aria-hidden="true">${icon}</span></div>
+      <div class="dash-kpi-card" data-i3d-host style="--kpi-accent:linear-gradient(90deg,${accent});--i:${i}">
+        <div class="dash-kpi-top"><span class="dash-kpi-label">${label}</span>${ico(icon, 34)}</div>
         <div class="dash-kpi-val">${value}</div>
         <div class="dash-kpi-sub">${sub}</div>
         <div class="dash-mini-bar"><span style="width:${pct}%"></span></div>
@@ -161,7 +168,7 @@
       } else if (target && daysUntil(target) >= 0) {
         const d = daysUntil(target);
         countdown = `
-          <div class="dash-target">
+          <div class="dash-target" data-i3d-host>
             <div class="dash-target__num">${d === 0 ? "Today" : `${num(d)}<small>${d === 1 ? "day" : "days"}</small>`}</div>
             <div class="dash-target__text">
               <strong>${d === 0 ? "Exam day. All the best!" : `to ${EXAM_NAME[track]}`}</strong>
@@ -172,7 +179,7 @@
       } else {
         countdown = `
           <button type="button" class="dash-target dash-target--set" data-target-edit>
-            <span class="dash-target__ico" aria-hidden="true">🎯</span>
+            ${ico("target", 40)}
             <span class="dash-target__text">
               <strong>${target ? "Set your next exam date" : "Set your exam date"}</strong>
               <span>${target ? "The last one has passed" : "See the days left, right here"}</span>
@@ -215,10 +222,10 @@
         Object.values(log).some((d) => d && typeof d === "object" && Object.keys(d).some((k) => k.startsWith(prefix)));
 
       const steps = [
-        { done: revised.size > 0 || everLogged("rev-"), icon: "📰", title: "Revise a current-affairs brief", why: "Builds your current-affairs score", href: "#affairs", cta: "Open briefs" },
-        { done: plannerDone.size > 0 || everLogged("plan-"), icon: "🗂", title: "Tick a task in today's plan", why: "A small daily habit keeps the streak alive", href: "#planner", cta: "Open planner" },
-        { done: hist.length > 0, icon: "⚡", title: "Take a 5-minute test", why: "Unlocks your accuracy score", start: 5, cta: "Start test" },
-        { done: sessions > 0, icon: "⏱", title: "Finish a 25-minute focus session", why: "Counts 3 points toward today's goal", href: "#tools", cta: "Open timer" }
+        { done: revised.size > 0 || everLogged("rev-"), icon: "affairs", title: "Revise a current-affairs brief", why: "Builds your current-affairs score", href: "#affairs", cta: "Open briefs" },
+        { done: plannerDone.size > 0 || everLogged("plan-"), icon: "planner", title: "Tick a task in today's plan", why: "A small daily habit keeps the streak alive", href: "#planner", cta: "Open planner" },
+        { done: hist.length > 0, icon: "bolt", title: "Take a 5-minute test", why: "Unlocks your accuracy score", start: 5, cta: "Start test" },
+        { done: sessions > 0, icon: "tools", title: "Finish a 25-minute focus session", why: "Counts 3 points toward today's goal", href: "#tools", cta: "Open timer" }
       ];
       const doneCount = steps.filter((s) => s.done).length;
 
@@ -241,8 +248,8 @@
                     : s.start
                       ? `<button type="button" class="edu-btn-sm${i === firstOpen ? " edu-btn-sm--ai" : ""}" data-start-timed="${s.start}">${s.cta} →</button>`
                       : `<a class="edu-btn-sm${i === firstOpen ? " edu-btn-sm--ai" : ""}" href="${s.href}">${s.cta} →</a>`;
-                  return `<li class="dash-step${s.done ? " is-done" : ""}${i === firstOpen ? " is-next" : ""}" style="--i:${i}">
-                    <span class="dash-step__ico" aria-hidden="true">${s.done ? "✓" : s.icon}</span>
+                  return `<li class="dash-step${s.done ? " is-done" : ""}${i === firstOpen ? " is-next" : ""}" data-i3d-host style="--i:${i}">
+                    ${ico(s.done ? "check" : s.icon, 36)}
                     <div class="dash-step__body"><strong>${s.title}</strong><small>${s.why}</small></div>
                     ${action}
                   </li>`;
@@ -262,24 +269,24 @@
       const weakest = pillars.reduce((a, b) => (b.pct < a.pct ? b : a));
       let tip;
       if (weakest.pct >= 100) {
-        tip = { icon: "🏆", title: "Everything is done for today", why: "Revisit past-year questions to stay sharp.", href: "#pyq", cta: "Open PYQs" };
+        tip = { icon: "trophy", title: "Everything is done for today", why: "Revisit past-year questions to stay sharp.", href: "#pyq", cta: "Open PYQs" };
       } else if (weakest.key === "rev" && nextBrief) {
-        tip = { icon: "📰", title: `Revise next: ${nextBrief.title}`, why: `Current affairs is your lowest area at ${revPct}%.`, href: "#affairs", cta: "Read" };
+        tip = { icon: "affairs", title: `Revise next: ${nextBrief.title}`, why: `Current affairs is your lowest area at ${revPct}%.`, href: "#affairs", cta: "Read" };
       } else if (weakest.key === "plan" && nextTask) {
-        tip = { icon: "🗂", title: `Next on today's plan: ${nextTask}`, why: `Today's plan is ${planPct}% done.`, href: "#planner", cta: "Planner" };
+        tip = { icon: "planner", title: `Next on today's plan: ${nextTask}`, why: `Today's plan is ${planPct}% done.`, href: "#planner", cta: "Planner" };
       } else if (weakest.key === "acc") {
         tip = trackHist.length
-          ? { icon: "🎯", title: "Take a 10-minute micro test", why: `Your average accuracy in this track is ${avgAcc}%. Short tests lift it fastest.`, start: 10, cta: "Start test" }
-          : { icon: "🎯", title: "Take your first test in this track", why: "Your accuracy here is still empty.", start: 5, cta: "Start 5m test" };
+          ? { icon: "target", title: "Take a 10-minute micro test", why: `Your average accuracy in this track is ${avgAcc}%. Short tests lift it fastest.`, start: 10, cta: "Start test" }
+          : { icon: "target", title: "Take your first test in this track", why: "Your accuracy here is still empty.", start: 5, cta: "Start 5m test" };
       } else {
-        tip = { icon: "⏱", title: "Start a 25-minute focus session", why: `${plural(sessions, "session", "sessions")} logged so far; 8 gives a full focus score.`, href: "#tools", cta: "Open timer" };
+        tip = { icon: "tools", title: "Start a 25-minute focus session", why: `${plural(sessions, "session", "sessions")} logged so far; 8 gives a full focus score.`, href: "#tools", cta: "Open timer" };
       }
       const action = tip.start
         ? `<button type="button" class="edu-btn-sm edu-btn-sm--ai" data-start-timed="${tip.start}">${tip.cta} →</button>`
         : `<a class="edu-btn-sm edu-btn-sm--ai" href="${tip.href}">${tip.cta} →</a>`;
       return `
-        <section class="dash-next" aria-label="Your next step">
-          <span class="dash-next__ico" aria-hidden="true">${tip.icon}</span>
+        <section class="dash-next" data-i3d-host aria-label="Your next step">
+          ${ico(tip.icon, 44)}
           <div class="dash-next__body">
             <span class="dash-next__kicker">Your next step</span>
             <strong>${esc(tip.title)}</strong>
@@ -384,14 +391,14 @@
       const { hist, streak, sessions, revDone, affairs, planDone, tasks, docsReady, docs } = ctx;
       const bestEver = hist.length ? Math.max(...hist.map((h) => h.acc)) : 0;
       const list = [
-        { icon: "⚡", name: "First test", goal: 1, have: Math.min(1, hist.length), note: "Take any timed test" },
-        { icon: "🎯", name: "Sharp shooter", goal: 80, have: Math.min(80, bestEver), note: "Score 80% in a test", unit: "%" },
-        { icon: "🔥", name: "3-day streak", goal: 3, have: Math.min(3, streak), note: "Study 3 days in a row" },
-        { icon: "🏆", name: "Week warrior", goal: 7, have: Math.min(7, streak), note: "Study 7 days in a row" },
-        { icon: "⏱", name: "Deep focus", goal: 5, have: Math.min(5, sessions), note: "Finish 5 focus sessions" },
-        { icon: "📰", name: "Affairs pro", goal: affairs.length, have: revDone, note: "Revise every brief in this track" },
-        { icon: "✅", name: "Perfect day", goal: tasks.length, have: planDone, note: "Finish all of today's plan" },
-        { icon: "📄", name: "Paperwork ready", goal: docs.length, have: Math.min(docs.length, docsReady.size), note: "Get every document ready" }
+        { icon: "bolt", name: "First test", goal: 1, have: Math.min(1, hist.length), note: "Take any timed test" },
+        { icon: "target", name: "Sharp shooter", goal: 80, have: Math.min(80, bestEver), note: "Score 80% in a test", unit: "%" },
+        { icon: "flame", name: "3-day streak", goal: 3, have: Math.min(3, streak), note: "Study 3 days in a row" },
+        { icon: "trophy", name: "Week warrior", goal: 7, have: Math.min(7, streak), note: "Study 7 days in a row" },
+        { icon: "focus", name: "Deep focus", goal: 5, have: Math.min(5, sessions), note: "Finish 5 focus sessions" },
+        { icon: "affairs", name: "Affairs pro", goal: affairs.length, have: revDone, note: "Revise every brief in this track" },
+        { icon: "check", name: "Perfect day", goal: tasks.length, have: planDone, note: "Finish all of today's plan" },
+        { icon: "doc", name: "Paperwork ready", goal: docs.length, have: Math.min(docs.length, docsReady.size), note: "Get every document ready" }
       ];
       const unlocked = list.filter((m) => m.have >= m.goal).length;
       return `
@@ -408,8 +415,8 @@
               .map((m, i) => {
                 const on = m.have >= m.goal;
                 const pct = Math.round((m.have / Math.max(1, m.goal)) * 100);
-                return `<li class="dash-badge${on ? " is-on" : ""}" style="--i:${i}" title="${esc(m.note)}">
-                  <span class="dash-badge__ico" aria-hidden="true">${m.icon}</span>
+                return `<li class="dash-badge${on ? " is-on" : ""}" data-i3d-host style="--i:${i}" title="${esc(m.note)}">
+                  ${ico(m.icon, 44, " i3d--round")}
                   <strong>${m.name}</strong>
                   <small>${on ? "Unlocked" : `${m.have}${m.unit || ""} / ${m.goal}${m.unit || ""}`}</small>
                   ${on ? "" : `<span class="dash-badge__bar" aria-hidden="true"><span style="width:${pct}%"></span></span>`}
@@ -500,10 +507,10 @@
         ${focusHtml({ log, revised, plannerDone, hist, trackHist, sessions, revPct, planPct, avgAcc, focusPct, nextBrief, nextTask })}
 
         <div class="edu-dash-kpis">
-          ${kpiCard(0, "#0ea5e9,#6366f1", "Exam Readiness", "🎯", `${num(readiness)}%`, esc(info.label), readiness)}
-          ${kpiCard(1, "#10b981,#38bdf8", "Current Affairs", "📰", `${num(revDone)}/${affairs.length}`, `${revPct}% revised in this track`, revPct)}
-          ${kpiCard(2, "#8b5cf6,#ec4899", "Test Accuracy", "🧠", trackHist.length ? `${num(bestAcc)}%` : "—", trackHist.length ? `Best across ${plural(trackHist.length, "attempt", "attempts")}` : "Submit your first test", bestAcc)}
-          ${kpiCard(3, "#f59e0b,#ef4444", "Streak &amp; Focus", "🔥", `${num(streak)}d · ${num(minutes)}m`, `${plural(sessions, "Pomodoro session", "Pomodoro sessions")} logged`, focusPct)}
+          ${kpiCard(0, "#0ea5e9,#6366f1", "Exam Readiness", "target", `${num(readiness)}%`, esc(info.label), readiness)}
+          ${kpiCard(1, "#10b981,#38bdf8", "Current Affairs", "affairs", `${num(revDone)}/${affairs.length}`, `${revPct}% revised in this track`, revPct)}
+          ${kpiCard(2, "#8b5cf6,#ec4899", "Test Accuracy", "brain", trackHist.length ? `${num(bestAcc)}%` : "—", trackHist.length ? `Best across ${plural(trackHist.length, "attempt", "attempts")}` : "Submit your first test", bestAcc)}
+          ${kpiCard(3, "#f59e0b,#ef4444", "Streak &amp; Focus", "flame", `${num(streak)}d · ${num(minutes)}m`, `${plural(sessions, "Pomodoro session", "Pomodoro sessions")} logged`, focusPct)}
         </div>
 
         <div class="edu-dash-charts">
@@ -608,12 +615,12 @@
               </div>
             </div>
             <div class="dash-actions-grid">
-              <a class="edu-btn-sm edu-btn-sm--ai" href="#quiz">🧠 Timed Test</a>
-              <a class="edu-btn-sm" href="#docs">📄 Upload Docs (${docsReady.size}/${docs.length})</a>
-              <a class="edu-btn-sm" href="#mains">✍️ Daily Mains</a>
-              <a class="edu-btn-sm" href="#pyq">📚 PYQs</a>
-              <button type="button" class="edu-btn-sm edu-btn-sm--pdf" id="dashPdfBtn">⤓ Daily PDF</button>
-              <a class="edu-btn-sm" href="#tools">⏱ Focus Timer</a>
+              <a class="edu-btn-sm edu-btn-sm--ai" href="#quiz">${gly("brain")} Timed Test</a>
+              <a class="edu-btn-sm" href="#docs">${gly("doc")} Upload Docs (${docsReady.size}/${docs.length})</a>
+              <a class="edu-btn-sm" href="#mains">${gly("pen")} Daily Mains</a>
+              <a class="edu-btn-sm" href="#pyq">${gly("pyq")} PYQs</a>
+              <button type="button" class="edu-btn-sm edu-btn-sm--pdf" id="dashPdfBtn">${gly("pdf")} Daily PDF</button>
+              <a class="edu-btn-sm" href="#tools">${gly("tools")} Focus Timer</a>
             </div>
           </div>
 
@@ -654,9 +661,9 @@
               <p class="dash-panel__sub">Launch any weekly test directly with its countdown timer armed</p>
             </div>
             <div class="dash-actions-grid">
-              <button type="button" class="edu-btn-sm edu-btn-sm--ai" data-start-timed="5">⚡ 5m Sprint</button>
-              <button type="button" class="edu-btn-sm" data-start-timed="10">⏱ 10m Micro</button>
-              <button type="button" class="edu-btn-sm" data-start-timed="30">🎯 30m Sectional</button>
+              <button type="button" class="edu-btn-sm edu-btn-sm--ai" data-start-timed="5">${gly("bolt")} 5m Sprint</button>
+              <button type="button" class="edu-btn-sm" data-start-timed="10">${gly("quiz")} 10m Micro</button>
+              <button type="button" class="edu-btn-sm" data-start-timed="30">${gly("target")} 30m Sectional</button>
             </div>
           </div>
           <div class="weekly-grid">

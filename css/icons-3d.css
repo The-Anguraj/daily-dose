@@ -1,0 +1,340 @@
+/* ==========================================================================
+   Daily Dose — interactive 3D icons (css/icons-3d.css)
+   Built by js/icons-3d.js. Each icon is a small 3D scene:
+     .i3d            perspective box (size --s)
+       .i3d__body    the object, rotated by --rx/--ry (pointer-driven)
+         .i3d__side  tile thickness (three stacked back layers)
+         .i3d__face  glossy front of the tile
+         .i3d__glyph--depth  dark copy of the glyph (extrusion)
+         .i3d__glyph         white glyph floating above the face
+         .i3d__shine highlight that follows the pointer
+   ========================================================================== */
+
+.i3d {
+  --s: 22px;
+  --a: var(--ia, #60a5fa);
+  --b: var(--ib, #4338ca);
+  --rx: 12deg;
+  --ry: -18deg;
+  --sx: 30%;
+  --sy: 22%;
+  --depth: calc(var(--s) * 0.16);
+  --gz: calc(var(--s) * 0.2);
+  --gc: #ffffff;
+  --radius: 30%;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--s);
+  height: var(--s);
+  perspective: calc(var(--s) * 5);
+  vertical-align: middle;
+  line-height: 1;
+  font-size: calc(var(--s) * 0.62); /* emoji fallback before the script runs */
+  text-align: center;
+  user-select: none;
+}
+
+/* Some containers clip or ellipsize every child span; that would flatten the 3D */
+.i3d,
+.i3d span {
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+}
+
+.i3d__body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 560ms cubic-bezier(0.2, 0.9, 0.25, 1.25);
+}
+
+.i3d__face,
+.i3d__side,
+.i3d__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.i3d--round {
+  --radius: 50%;
+}
+
+.i3d__face {
+  background:
+    radial-gradient(120% 95% at var(--sx) var(--sy), color-mix(in oklab, var(--a) 50%, #ffffff) 0%, transparent 58%),
+    linear-gradient(150deg, var(--a) 0%, var(--b) 100%);
+  box-shadow:
+    inset 0 calc(var(--s) * 0.045) 0 rgba(255, 255, 255, 0.45),
+    inset 0 calc(var(--s) * -0.07) calc(var(--s) * 0.12) rgba(0, 0, 0, 0.28);
+}
+
+.i3d__side {
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--depth) * -1));
+  background: color-mix(in oklab, var(--b) 65%, #000000);
+  box-shadow: 0 calc(var(--s) * 0.16) calc(var(--s) * 0.32) rgba(2, 6, 23, 0.36);
+  transition: box-shadow 300ms ease;
+}
+
+.i3d__side::before,
+.i3d__side::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--b) 78%, #000000);
+}
+
+.i3d__side::before {
+  transform: translateZ(calc(var(--depth) * 0.34));
+}
+
+.i3d__side::after {
+  transform: translateZ(calc(var(--depth) * 0.67));
+}
+
+html:not([data-theme="dark"]) .i3d__side {
+  box-shadow: 0 calc(var(--s) * 0.14) calc(var(--s) * 0.28) rgba(15, 23, 42, 0.22);
+}
+
+.i3d__glyph {
+  position: absolute;
+  left: 20%;
+  top: 20%;
+  width: 60%;
+  height: 60%;
+  overflow: visible;
+  color: var(--gc);
+  stroke-width: 2.1;
+  transform: translateZ(var(--gz));
+  transition: transform 560ms cubic-bezier(0.2, 0.9, 0.25, 1.25);
+  pointer-events: none;
+}
+
+.i3d__glyph--depth {
+  color: color-mix(in oklab, var(--b) 50%, #000000);
+  opacity: 0.6;
+  transform: translateZ(calc(var(--gz) * 0.35)) translateY(calc(var(--s) * 0.025));
+}
+
+.i3d__letter {
+  display: grid;
+  place-items: center;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  font-size: calc(var(--s) * 0.56);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.i3d__shine {
+  transform: translateZ(calc(var(--gz) * 0.15));
+  background: radial-gradient(circle at var(--sx) var(--sy), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 48%);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+/* ---------- Hover: tilt toward the pointer, lift the glyph -------------- */
+.i3d.is-hot .i3d__body {
+  transition-duration: 160ms;
+  transform: translateZ(calc(var(--s) * 0.14)) rotateX(var(--rx)) rotateY(var(--ry));
+}
+
+.i3d.is-hot .i3d__glyph {
+  transform: translateZ(calc(var(--gz) * 1.7)) scale(1.06);
+}
+
+/* The dark copy rises with the glyph, so detailed glyphs never look doubled */
+.i3d.is-hot .i3d__glyph--depth {
+  opacity: 0.42;
+  transform: translateZ(calc(var(--gz) * 1.15)) translateY(calc(var(--s) * 0.03)) scale(1.04);
+}
+
+.i3d.is-hot .i3d__shine {
+  opacity: 1;
+}
+
+.i3d.is-hot .i3d__side {
+  box-shadow: 0 calc(var(--s) * 0.26) calc(var(--s) * 0.42) rgba(2, 6, 23, 0.42);
+}
+
+/* Keyboard users get the same lift */
+:is(a, button, summary, [data-i3d-host]):focus-visible .i3d .i3d__glyph {
+  transform: translateZ(calc(var(--gz) * 1.9)) scale(1.06);
+}
+
+/* ---------- Click / tap: one springy spin ------------------------------- */
+.i3d.is-spin .i3d__body {
+  animation: i3d-spin 780ms cubic-bezier(0.3, 0.75, 0.25, 1) both;
+}
+
+@keyframes i3d-spin {
+  0% {
+    transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1);
+  }
+  16% {
+    transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(0.8);
+  }
+  100% {
+    transform: rotateX(var(--rx)) rotateY(calc(var(--ry) + 360deg)) scale(1);
+  }
+}
+
+/* ---------- First paint: icons flip up one after another ---------------- */
+.i3d.is-born .i3d__body {
+  animation: i3d-born 720ms cubic-bezier(0.2, 0.9, 0.25, 1.2) var(--born-delay, 0ms) both;
+}
+
+@keyframes i3d-born {
+  from {
+    opacity: 0;
+    transform: rotateX(-85deg) rotateY(var(--ry)) scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(1);
+  }
+}
+
+/* ---------- Glyph-only icons inside buttons and chips ------------------- */
+.i3d--glyph {
+  --s: 16px;
+  --gz: calc(var(--s) * 0.14);
+  --gc: var(--b);
+  --rx: 8deg;
+  --ry: -14deg;
+  margin-right: 0.08em;
+}
+
+html[data-theme="dark"] .i3d--glyph {
+  --gc: var(--a);
+}
+
+.i3d--glyph .i3d__glyph {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  stroke-width: 2.5;
+}
+
+.i3d--glyph .i3d__glyph--depth {
+  color: rgba(2, 6, 23, 0.42);
+  opacity: 1;
+  transform: translate3d(calc(var(--s) * 0.05), calc(var(--s) * 0.08), 0);
+}
+
+.i3d--glyph .i3d__shine {
+  display: none;
+}
+
+/* On coloured buttons the glyph takes the button's text colour */
+.edu-btn-sm--ai .i3d--glyph,
+.edu-btn-sm--pdf .i3d--glyph,
+.cu-btn--primary .i3d--glyph {
+  --gc: currentColor;
+}
+
+/* ---------- Dashboard placements ---------------------------------------- */
+
+/* Sidebar: small tiles need bigger, bolder glyphs */
+.cu-nav-item .i3d {
+  --s: 22px;
+}
+
+.cu-track-pill .i3d {
+  --s: 18px;
+}
+
+.cu-nav-item .i3d:not(.i3d--glyph) .i3d__glyph:not(.i3d__letter),
+.cu-track-pill .i3d:not(.i3d--glyph) .i3d__glyph:not(.i3d__letter) {
+  left: 17%;
+  top: 17%;
+  width: 66%;
+  height: 66%;
+}
+
+.cu-nav-item .i3d__glyph,
+.cu-track-pill .i3d__glyph {
+  stroke-width: 2.4;
+}
+
+/* Small chips: glyph follows the chip's own text colour */
+.vault-badge .i3d--glyph,
+.cu-streak-card .i3d--glyph {
+  --s: 13px;
+}
+
+.vault-badge .i3d--glyph {
+  --gc: currentColor;
+}
+
+/* The section you are on gently sways and gets a bright rim */
+.cu-nav-item.is-active .i3d:not(.is-hot):not(.is-spin):not(.is-born) .i3d__body {
+  animation: i3d-sway 5s ease-in-out infinite;
+}
+
+.cu-nav-item.is-active .i3d__face {
+  box-shadow:
+    inset 0 calc(var(--s) * 0.045) 0 rgba(255, 255, 255, 0.45),
+    inset 0 calc(var(--s) * -0.07) calc(var(--s) * 0.12) rgba(0, 0, 0, 0.28),
+    0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+
+@keyframes i3d-sway {
+  0%,
+  100% {
+    transform: rotateX(var(--rx)) rotateY(-26deg);
+  }
+  50% {
+    transform: rotateX(calc(var(--rx) * -0.4)) rotateY(22deg);
+  }
+}
+
+/* Milestones: locked badges are grey coins, unlocked ones glow */
+.dash-badge:not(.is-on) .i3d {
+  --a: #cbd5e1;
+  --b: #64748b;
+  opacity: 0.8;
+}
+
+html[data-theme="dark"] .dash-badge:not(.is-on) .i3d {
+  --a: #64748b;
+  --b: #334155;
+}
+
+.dash-badge.is-on .i3d__side {
+  box-shadow: 0 calc(var(--s) * 0.18) calc(var(--s) * 0.42) color-mix(in oklab, var(--a) 55%, transparent);
+}
+
+/* "Start here" steps: finished steps show a green check */
+.dash-step .i3d,
+.dash-next .i3d,
+.dash-target .i3d {
+  justify-self: center;
+}
+
+/* ---------- Reduced motion: keep the 3D look, drop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .i3d__body,
+  .i3d__glyph,
+  .i3d__side,
+  .i3d__shine {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+:root[data-reduce-motion="true"] .i3d__body,
+:root[data-reduce-motion="true"] .i3d__glyph {
+  transition: none !important;
+  animation: none !important;
+}

@@ -169,7 +169,9 @@
     const pct = total ? Math.round(((briefsDone + planDone) / total) * 100) : 0;
     if (el("cuCtxPlan")) el("cuCtxPlan").textContent = `Plan: ${planDone}/${tasks.length}`;
     if (el("cuCtxBriefs")) el("cuCtxBriefs").textContent = `Briefs: ${briefsDone}/${briefs.length}`;
-    if (el("cuCtxStreak")) el("cuCtxStreak").textContent = `🔥 ${streak}d`;
+    /* the chip holds a 3D flame icon, so only its number is rewritten */
+    if (el("cuCtxStreakN")) el("cuCtxStreakN").textContent = `${streak}d`;
+    else if (el("cuCtxStreak")) el("cuCtxStreak").textContent = `🔥 ${streak}d`;
     if (el("cuCtxMeterFill")) el("cuCtxMeterFill").style.width = `${pct}%`;
 
     if (el("studyOverview").hidden) return;

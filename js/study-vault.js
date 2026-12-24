@@ -111,7 +111,7 @@
       <div class="notes-studio">
         <aside class="notes-list-pane" aria-label="Your notes">
           <div class="notes-list-head">
-            <h3>📝 My Notes (<span id="mnCount"></span>)</h3>
+            <h3><span class="i3d" data-i3d="mynotes" style="--s:26px">📝</span> My Notes (<span id="mnCount"></span>)</h3>
             <button type="button" class="edu-btn-sm edu-btn-sm--ai" id="mnNewBtn">+ New</button>
           </div>
           <input type="search" class="notes-search" id="mnSearch" placeholder="Search notes or subject…" aria-label="Search notes" />
@@ -461,10 +461,10 @@
       <div class="vault-quota-card">
         <div class="vault-quota-top">
           <div>
-            <strong style="font-size:0.92rem">☁️ Personal Document Vault</strong>
+            <strong style="font-size:0.92rem"><span class="i3d" data-i3d="docs" style="--s:26px">☁️</span> Personal Document Vault</strong>
             <div class="edu-note" id="vaultQuotaText">Loading your files…</div>
           </div>
-          <span class="vault-badge">🔒 Stored only in this browser</span>
+          <span class="vault-badge"><span class="i3d i3d--glyph" data-i3d="lock">🔒</span> Stored only in this browser</span>
         </div>
         <div class="vault-meter"><span id="vaultQuotaBar" style="width:0%"></span></div>
         <p class="edu-note">Nothing is uploaded to the internet. Clearing browser data deletes these files, and some phones do that on their own when a site is not used for a while, so <strong>always keep your originals</strong>.</p>
@@ -529,7 +529,7 @@
       thumbUrls = [];
       const thumb = (f) => {
         const type = typeOf(f);
-        if (!type?.startsWith("image/")) return `<span aria-hidden="true">${type ? "📕" : "📄"}</span>`;
+        if (!type?.startsWith("image/")) return `<span class="i3d" data-i3d="${type === "application/pdf" ? "pdf" : "doc"}" style="--s:46px">${type ? "📕" : "📄"}</span>`;
         const url = URL.createObjectURL(f.blob);
         thumbUrls.push(url);
         return `<img src="${url}" alt="" />`;
