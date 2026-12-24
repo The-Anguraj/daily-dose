@@ -20,6 +20,10 @@
     0 0 0 4px var(--cu-fill, #6a57e3),
     0 0 0 200vmax rgba(15, 23, 42, 0.55);
   opacity: 0;
+  transition: opacity 0.2s ease;
+}
+/* Slides from one step to the next; while the page scrolls it follows exactly */
+.tour-spot.is-anim {
   transition: left 0.28s ease, top 0.28s ease, width 0.28s ease, height 0.28s ease, opacity 0.2s ease;
 }
 html[data-theme="dark"] .tour-spot {
@@ -42,8 +46,16 @@ html[data-theme="dark"] .tour-spot {
   box-shadow: var(--cu-shadow-pop, 0 12px 32px -12px rgba(15, 23, 42, 0.22));
   color: var(--cu-ink, #292d34);
   opacity: 0;
-  transition: left 0.28s ease, top 0.28s ease, opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
+.tour-card.is-anim { transition: left 0.28s ease, top 0.28s ease, opacity 0.2s ease; }
+.tour-card {
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tour-card:focus { outline: none; }
 .tour-card.is-center { width: min(420px, calc(100vw - 24px)); }
 body.tour-on .tour-spot,
 body.tour-on .tour-card { opacity: 1; }

@@ -37,7 +37,7 @@
       view: "dashboard",
       target: ".dash-goal",
       title: "Your daily goal",
-      body: "Earn points by revising, ticking plan tasks, taking tests and finishing focus sessions. Fill this ring every day to grow your streak."
+      body: "Earn points by revising, ticking plan tasks, taking tests and finishing focus sessions. Fill the ring to meet today's goal; any study at all keeps your streak going."
     },
     {
       view: "dashboard",
@@ -125,9 +125,36 @@
     card.setAttribute("aria-modal", "true");
     card.setAttribute("aria-labelledby", "tourTitle");
     card.setAttribute("aria-describedby", "tourBody");
+    card.tabIndex = -1; /* a click on the card's text keeps the keyboard in the tour */
+    /* Everything else on the page is out of reach while the tour is open */
+    const inerted = [...document.body.children].filter((c) => !c.inert && c.tagName !== "SCRIPT");
+    inerted.forEach((c) => { c.inert = true; });
     document.body.append(shield, spot, card);
     document.body.classList.add("tour-open");
-    return { shield, spot, card };
+    return { shield, spot, card, inerted };
+  }
+
+  /* Brings the target into sight: first any scrolling box it sits in (the sidebar
+     list on a short laptop screen), then the page, clear of the sticky top bar */
+  function reveal(target) {
+    const behavior = reducedMotion() ? "instant" : "smooth";
+    let moved = false;
+    for (let a = target.parentElement; a && a !== document.body; a = a.parentElement) {
+      if (a.scrollHeight <= a.clientHeight + 1 || !/(auto|scroll)/.test(getComputedStyle(a).overflowY)) continue;
+      const ar = a.getBoundingClientRect();
+      const tr = target.getBoundingClientRect();
+      if (tr.top < ar.top + 4 || tr.bottom > ar.bottom - 4) {
+        a.scrollBy({ top: tr.top + tr.height / 2 - (ar.top + ar.height / 2), behavior });
+        moved = true;
+      }
+    }
+    const r = target.getBoundingClientRect();
+    const top = document.querySelector(".cu-topbar")?.getBoundingClientRect().bottom || 0;
+    if (r.top < top + 8 || r.bottom > innerHeight - 8) {
+      target.scrollIntoView({ block: "center", behavior });
+      moved = true;
+    }
+    return moved;
   }
 
   /* ---------- One step ---------- */
@@ -180,27 +207,28 @@
                <button type="button" class="tour-btn tour-btn--primary" data-tour="next">Next</button>`}
       </div>`;
 
-    if (target) {
-      const r = target.getBoundingClientRect();
-      const top = document.querySelector(".cu-topbar")?.getBoundingClientRect().bottom || 0;
-      if (r.top < top + 8 || r.bottom > innerHeight - 8) {
-        target.scrollIntoView({ block: "center", behavior: reducedMotion() ? "instant" : "smooth" });
-      }
-    }
-    place();
+    /* Slide to the new spot, unless the page is about to scroll there: then follow it exactly */
+    const scrolling = target ? reveal(target) : false;
+    const { spot } = state.nodes;
+    [spot, card].forEach((n) => n.classList.toggle("is-anim", !scrolling && !reducedMotion()));
+    clearTimeout(state.animTimer);
+    state.animTimer = setTimeout(() => [spot, card].forEach((n) => n.classList.remove("is-anim")), 320);
+    place(true);
     card.querySelector(".tour-btn--primary")?.focus({ preventScroll: true });
   }
 
   /* ---------- Position the light and the card ---------- */
-  function place() {
+  /* fresh: a new step. Otherwise the page moved: keep the card on the same side if it still fits */
+  function place(fresh = false) {
     if (!state) return;
+    if (fresh) state.lastSide = "";
     const { spot, card } = state.nodes;
     const t = state.target;
     const M = 12; /* distance from the screen edge */
     const G = 14; /* gap between the light and the card */
     const vw = innerWidth;
     const vh = innerHeight;
-    if (!t || !t.isConnected) {
+    if (!visible(t)) {
       spot.style.cssText = `left:${vw / 2}px;top:${vh / 2}px;width:0;height:0;`;
       card.style.left = `${Math.max(M, (vw - card.offsetWidth) / 2)}px`;
       card.style.top = `${Math.max(M, (vh - card.offsetHeight) / 2)}px`;
@@ -213,8 +241,8 @@
 
     const cw = card.offsetWidth;
     const ch = card.offsetHeight;
-    const clampX = (x) => Math.min(Math.max(M, x), vw - cw - M);
-    const clampY = (y) => Math.min(Math.max(M, y), vh - ch - M);
+    const clampX = (x) => Math.max(M, Math.min(x, vw - cw - M));
+    const clampY = (y) => Math.max(M, Math.min(y, vh - ch - M));
     const midX = (box.left + box.right) / 2 - cw / 2;
     const midY = (box.top + box.bottom) / 2 - ch / 2;
     const options = {
@@ -223,8 +251,11 @@
       right: box.right + G + cw <= vw - M && { x: box.right + G, y: clampY(midY) },
       left: box.left - G - cw >= M && { x: box.left - G - cw, y: clampY(midY) }
     };
-    const order = state.side === "right" ? ["right", "below", "above", "left"] : ["below", "above", "right", "left"];
-    const pick = order.map((k) => options[k]).find(Boolean) || { x: clampX(midX), y: vh - ch - M };
+    let order = state.side === "right" ? ["right", "below", "above", "left"] : ["below", "above", "right", "left"];
+    if (state.lastSide) order = [state.lastSide, ...order.filter((k) => k !== state.lastSide)];
+    const side = order.find((k) => options[k]);
+    if (side) state.lastSide = side;
+    const pick = (side && options[side]) || { x: clampX(midX), y: clampY(vh - ch - M) };
     card.style.left = `${pick.x}px`;
     card.style.top = `${pick.y}px`;
   }
@@ -232,22 +263,30 @@
   let frame = 0;
   const follow = () => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(place);
+    frame = requestAnimationFrame(() => place());
   };
 
   /* ---------- Open and close ---------- */
   function start({ auto = false } = {}) {
     if (state) return;
-    /* On a phone the sidebar is a drawer: close it first */
+    const opener = auto ? null : document.activeElement;
+    /* Clear the way: focus mode, the phone drawer, AskAzmuth and a filtered sidebar */
+    if (document.body.classList.contains("edu-focus-mode")) window.DD_EDU_HUB?.setFocusMode?.(false);
     if (el("cuSidebar")?.classList.contains("is-open")) el("cuBackdrop")?.click();
-    if (document.body.classList.contains("edu-focus-mode")) return;
-    state = { i: 0, opener: auto ? null : document.activeElement, nodes: build(), target: null, side: "" };
+    if (el("geminiDrawer")?.getAttribute("aria-hidden") === "false") el("geminiCloseBtn")?.click();
+    const search = el("cuSideSearch");
+    if (search?.value) {
+      search.value = "";
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    state = { i: 0, opener, nodes: build(), target: null, side: "" };
     const { card, shield } = state.nodes;
     card.addEventListener("click", onClick);
-    card.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     shield.addEventListener("click", () => card.querySelector(".tour-btn--primary")?.focus());
     addEventListener("resize", follow);
     addEventListener("scroll", follow, true);
+    addEventListener("hashchange", follow);
     requestAnimationFrame(() => document.body.classList.add("tour-on"));
     show(0);
   }
@@ -257,11 +296,16 @@
     save({ seen: new Date().toISOString().slice(0, 10), step: state.i });
     const { nodes, opener } = state;
     state = null;
+    document.removeEventListener("keydown", onKey, true);
     removeEventListener("resize", follow);
     removeEventListener("scroll", follow, true);
+    removeEventListener("hashchange", follow);
     document.body.classList.remove("tour-on", "tour-open");
-    Object.values(nodes).forEach((n) => n.remove());
+    nodes.inerted.forEach((c) => { c.inert = false; });
+    [nodes.shield, nodes.spot, nodes.card].forEach((n) => n.remove());
+    /* Back to the button that opened the tour; if it is out of sight (phone menu), the page */
     if (opener && opener.isConnected && visible(opener)) opener.focus({ preventScroll: true });
+    else if (opener) el("main-content")?.focus({ preventScroll: true });
   }
 
   function onClick(e) {
@@ -296,8 +340,10 @@
       const items = [...state.nodes.card.querySelectorAll("button, a[href]")];
       const firstItem = items[0];
       const lastItem = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === firstItem) { e.preventDefault(); lastItem.focus(); }
-      else if (!e.shiftKey && document.activeElement === lastItem) { e.preventDefault(); firstItem.focus(); }
+      const at = document.activeElement;
+      const outside = !items.includes(at);
+      if (e.shiftKey && (at === firstItem || outside)) { e.preventDefault(); lastItem.focus(); }
+      else if (!e.shiftKey && (at === lastItem || outside)) { e.preventDefault(); firstItem.focus(); }
     }
   }
 
@@ -316,10 +362,23 @@
 
   /* First visit to the Overview, or dashboard.html?tour=1 */
   function maybeAutoStart() {
-    const asked = new URLSearchParams(location.search).get("tour") === "1";
-    const onOverview = (location.hash.slice(1) || "dashboard") === "dashboard";
-    if (asked || (onOverview && !seen())) setTimeout(() => {
-      if (document.visibilityState === "visible") start({ auto: true });
+    const params = new URLSearchParams(location.search);
+    const asked = params.get("tour") === "1";
+    if (asked) {
+      /* Only for this visit: a reload or a bookmark of the page should not start it again */
+      params.delete("tour");
+      const q = params.toString();
+      history.replaceState(history.state, "", `${location.pathname}${q ? `?${q}` : ""}${location.hash}`);
+    }
+    if (!asked && seen()) return;
+    setTimeout(() => {
+      /* Check again: the student may have moved on, started a test or opened AskAzmuth */
+      if (document.visibilityState !== "visible") return;
+      if (document.body.classList.contains("edu-focus-mode") || window.DD_EDU_HUB?.busy?.()) return;
+      if (el("geminiDrawer")?.getAttribute("aria-hidden") === "false") return;
+      const onOverview = (location.hash.slice(1) || "dashboard") === "dashboard";
+      if (!asked && (!onOverview || seen())) return;
+      start({ auto: true });
     }, 1200);
   }
   if (document.readyState === "complete") maybeAutoStart();
