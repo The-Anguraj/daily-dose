@@ -51,6 +51,8 @@
     pen: ["#f9a8d4", "#be185d", `<g ${S}><path d="M4 20l1.2-4.6L15.6 5a2.1 2.1 0 0 1 3 3L8.2 18.4z"/><path d="m13.8 6.8 3 3M12.5 20H20"/></g>`],
     lock: ["#86efac", "#15803d", `<g ${S}><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g><circle ${F} cx="12" cy="15.5" r="1.5"/>`],
     user: ["#93c5fd", "#4338ca", `<g ${S}><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.9-3.9 3.9-6 7.5-6s6.6 2.1 7.5 6"/></g>`],
+    mail: ["#93c5fd", "#1d4ed8", `<g ${S}><rect x="3.5" y="5.5" width="17" height="13" rx="2.2"/><path d="m4.5 7 7.5 5.6L19.5 7"/></g>`],
+    cloud: ["#7dd3fc", "#0369a1", `<path ${S} d="M7.5 19a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18.4 9.3 4.85 4.85 0 0 1 17.5 19z"/><path ${S} d="m9.4 14.2 1.9 1.9 3.5-3.6"/>`],
     /* Letter tiles: the text inside the element becomes the face (exam tracks, student avatars) */
     avatar: ["#8b7cf6", "#4338ca", ""],
     "track-upsc": ["#8b7cf6", "#4338ca", ""],

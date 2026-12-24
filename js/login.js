@@ -8,11 +8,19 @@
      done      profile ready, open the dashboard
      edit      login.html#edit, reached from the dashboard's profile menu
      remove    confirm before deleting a profile
+   With student accounts on (js/firebase-config.js filled in; js/cloud.js):
+     welcome   also "Continue with Google" and "Continue with email"
+     email     sign in, or create an account, with email and password
+     reset     send a password reset link
+     account   sign back in to an account profile on this device
+     delete    delete the account and everything saved in it
    The data itself is handled by js/profile.js (window.DD_PROFILE).
    ========================================================================== */
 (() => {
   const P = window.DD_PROFILE;
   const I = window.DD_I3D;
+  const C = window.DD_CLOUD;
+  const cloudOn = !!(C && C.enabled);
   const view = document.getElementById("lgView");
   const fileInput = document.getElementById("lgRestoreFile");
   if (!P || !I || !view) return;
@@ -66,6 +74,31 @@
     return days <= 0 ? "Active today" : days === 1 ? "Active yesterday" : `Active ${days} days ago`;
   };
 
+  /* Google's "G", as Google's sign-in button guidelines ask for */
+  const G_LOGO = `<svg class="lg-g" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+
+  /* While something loads: the button says so and can't be pressed twice */
+  const busy = (btn, label) => {
+    if (!btn) return () => {};
+    const html = btn.innerHTML;
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    if (label) btn.innerHTML = `<span class="lg-spin" aria-hidden="true"></span>${esc(label)}`;
+    return () => {
+      if (!btn.isConnected) return;
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+      btn.innerHTML = html;
+    };
+  };
+
+  /* What an account sign-in is for. mode: "in" or "up" (create an account);
+     expect: the profile on this device it must match; link: the device
+     profile to save to the new account */
+  let authCtx = {};
+  const resetAuth = () => (authCtx = { mode: "in", expect: null, link: null, email: "" });
+  resetAuth();
+
   /* ---------- drawing a view ---------- */
   let first = true;
   const show = (html, focusSel = ".lg-title") => {
@@ -99,7 +132,36 @@
   };
 
   /* ---------- welcome: first visit on this device ---------- */
-  const welcomeView = () => `
+  /* back: shown from "Add a profile" when the device already has profiles */
+  const accountWelcome = (back) => `
+    ${back ? '<button type="button" class="lg-back" data-act="home">← All profiles</button>' : ""}
+    <header class="lg-head">
+      <p class="lg-eyebrow">Welcome to your Study Space</p>
+      <h2 class="lg-title" tabindex="-1">${back ? "Add a profile" : "Sign in to start studying"}</h2>
+      <p class="lg-sub">Sign in to keep your plan, tests, notes and streak safe, and to open them on any phone or laptop.</p>
+    </header>
+    <p class="lg-banner" id="lgBanner" role="alert"></p>
+    <div class="lg-welcome">
+      <button type="button" class="lg-btn lg-btn--google lg-btn--wide" data-act="google">${G_LOGO} Continue with Google</button>
+      <button type="button" class="lg-btn lg-btn--wide" data-act="email" data-mode="in">${I.html("mail", { glyph: true })} Continue with email</button>
+      <div class="lg-or">or</div>
+      <button type="button" class="lg-btn lg-btn--wide" data-act="new">${I.html("user", { glyph: true })} Use a profile on this device only</button>
+    </div>
+    <ul class="lg-asks">
+      <li>${I.html("check", { size: 22 })}<span><b>With an account</b> we keep your email address and your study progress, so you can sign in on any device.</span></li>
+      <li>${I.html("lock", { size: 22 })}<span><b>We never ask for</b> your phone number, date of birth or address, and other students never see your email.</span></li>
+    </ul>
+    <p class="lg-consent">Under 18? Ask a parent or guardian before you create an account.
+      <a href="privacy.html#accounts">How we use your data</a></p>
+    <div class="lg-alt">
+      <button type="button" class="lg-link" data-act="restore">Restore from a backup file</button>
+      ${back ? "" : '<button type="button" class="lg-link" data-act="guest">Continue without a profile</button>'}
+    </div>`;
+
+  const welcomeView = (back = false) =>
+    cloudOn
+      ? accountWelcome(back)
+      : `
     <header class="lg-head">
       <p class="lg-eyebrow">Welcome to your Study Space</p>
       <h2 class="lg-title" tabindex="-1">Create your study profile</h2>
@@ -130,16 +192,22 @@
           ${avatar(p, 52)}
           <span class="lg-prof__txt"><strong>${esc(p.name)}</strong><small>${esc(P.TRACKS[p.track]?.short || "")} · ${ago(p.lastActive)}</small></span>
           <span class="lg-prof__end">${p.id === act ? '<span class="lg-pill">Signed in</span>' : ""}${
-            p.pinHash ? `${I.html("lock", { glyph: true })}<span class="lg-visually-hidden">, PIN protected</span>` : ""
+            p.uid && cloudOn
+              ? `<span class="lg-cloud" title="${esc(p.email)}">${I.html("cloud", { glyph: true })}</span><span class="lg-visually-hidden">, saved to the account ${esc(p.email)}</span>`
+              : p.pinHash
+                ? `${I.html("lock", { glyph: true })}<span class="lg-visually-hidden">, PIN protected</span>`
+                : ""
           }</span>
         </button></li>`
       )
       .join("");
     const add =
       all.length < P.MAX_PROFILES
-        ? `<li><button type="button" class="lg-prof lg-prof--add" data-act="new">
+        ? `<li><button type="button" class="lg-prof lg-prof--add" data-act="${cloudOn ? "add" : "new"}">
             <span class="lg-plus" aria-hidden="true">+</span>
-            <span class="lg-prof__txt"><strong>Add a profile</strong><small>For another student on this device</small></span>
+            <span class="lg-prof__txt"><strong>Add a profile</strong><small>${
+              cloudOn ? "Sign in with another account, or add a student on this device" : "For another student on this device"
+            }</small></span>
           </button></li>`
         : "";
     return `
@@ -155,7 +223,10 @@
         <button type="button" class="lg-link" data-act="guest">Continue without a profile</button>
       </div>`;
   };
-  const home = () => show(P.list().length ? pickView() : welcomeView());
+  const home = () => {
+    resetAuth();
+    show(P.list().length ? pickView() : welcomeView());
+  };
 
   /* ---------- pin ---------- */
   let pinFor = null;
@@ -182,15 +253,31 @@
       <button type="button" class="lg-btn lg-btn--danger" data-act="remove-ask" data-id="${esc(p.id)}">Remove ${esc(p.name)}'s profile</button>
     </details>`;
 
-  const pick = (id) => {
+  const pick = async (id, btn) => {
     const p = P.get(id);
     if (!p) return home();
+    /* An account profile opens only for the account that owns it */
+    if (p.uid && cloudOn) {
+      const done = busy(btn);
+      let u = null;
+      try {
+        u = await C.currentUser();
+      } catch (err) {
+        done();
+        return banner(C.friendly(err));
+      }
+      if (u && u.uid === p.uid) return openAccount(p, btn);
+      done();
+      authCtx = { mode: "in", expect: p, link: null, email: p.email || "" };
+      return show(accountView(p), p.provider === "google.com" ? '[data-act="google"]' : "#lgPw");
+    }
     if (P.needsPin(id)) {
       pinFor = id;
       show(pinView(p), "#lgPin");
       return;
     }
     try {
+      await leaveAccount(id);
       P.signIn(id);
       leave();
     } catch (err) {
@@ -275,6 +362,8 @@
   const fieldsStudy = (d, creating) => {
     const summary = creating && !P.activeId() ? P.progressSummary() : "";
     const hadPin = !!(editing && editing.pinHash);
+    /* An account profile is protected by its sign-in, so it has no PIN */
+    const account = creating ? d.account : editing && editing.uid && cloudOn ? editing : null;
     return `
     <fieldset class="lg-fieldset">
       <legend class="lg-legend">Study language</legend>
@@ -297,7 +386,7 @@
         .join("")}</div>
       <p class="lg-hint" style="margin-top:0.5rem">Points a day: revision 1 · test 2 · focus session 3.</p>
     </fieldset>
-    <label class="lg-check">
+    ${account ? "" : `<label class="lg-check">
       <input type="checkbox" name="pinOn"${d.pinOn ? " checked" : ""}${P.pinSupported() ? "" : " disabled"} />
       <span><strong>Lock my profile with a PIN</strong><small>${
         P.pinSupported()
@@ -318,7 +407,7 @@
       </div>
       ${hadPin ? '<p class="lg-hint" id="lgPinKeep" style="grid-column:1/-1">Leave both empty to keep your current PIN.</p>' : ""}
       <p class="lg-msg" id="lgPinErr" role="alert"></p>
-    </div>
+    </div>`}
     ${
       summary
         ? `<label class="lg-check">
@@ -327,7 +416,21 @@
           </label>`
         : ""
     }
-    <p class="lg-privacy">${I.html("lock", { glyph: true })} Saved only on this device. We never ask for your email, phone number or a password.</p>`;
+    ${
+      account && creating
+        ? `<label class="lg-check">
+            <input type="checkbox" name="consent"${d.consent ? " checked" : ""} aria-describedby="lgConsentMsg" />
+            <span><strong>I'm 18 or older, or my parent or guardian agrees</strong><small>to me creating a Daily Dose account.
+              <a href="privacy.html#accounts" target="_blank" rel="noopener">How we use your data</a></small></span>
+          </label>
+          <p class="lg-msg lg-msg--block" id="lgConsentMsg" role="alert"></p>`
+        : ""
+    }
+    <p class="lg-privacy">${I.html(account ? "cloud" : "lock", { glyph: true })} ${
+      account
+        ? `Saved to your account, ${esc(account.email)}. Only you can see your progress.`
+        : "Saved only on this device. We never ask for your email, phone number or a password."
+    }</p>`;
   };
 
   /* ---------- create: three steps ---------- */
@@ -343,8 +446,9 @@
       <span class="lg-steps__label">Step ${step} of 3</span>
     </div>
     <header class="lg-head">
+      ${draft.account ? `<p class="lg-eyebrow lg-eyebrow--plain">Signed in as ${esc(draft.account.email)}</p>` : ""}
       <h2 class="lg-title" tabindex="-1">${STEPS[step - 1][0]}</h2>
-      <p class="lg-sub">${STEPS[step - 1][1]}</p>
+      <p class="lg-sub">${step === 1 && draft.account ? "This is how your profile looks on every device you sign in on." : STEPS[step - 1][1]}</p>
     </header>
     <p class="lg-banner" id="lgBanner" role="alert"></p>
     <form data-form="create" novalidate>
@@ -352,15 +456,17 @@
       <div class="lg-actions">
         ${
           step === 1
-            ? `<button type="button" class="lg-btn" data-act="home">Cancel</button>`
+            ? `<button type="button" class="lg-btn" data-act="cancel-create">Cancel</button>`
             : `<button type="button" class="lg-btn" data-act="prev">← Back</button>`
         }
-        <button type="submit" class="lg-btn lg-btn--primary">${step < 3 ? "Continue →" : "Create my profile"}</button>
+        <button type="submit" class="lg-btn lg-btn--primary">${step < 3 ? "Continue →" : draft.account ? "Finish and save" : "Create my profile"}</button>
       </div>
     </form>`;
 
-  const startCreate = () => {
+  /* account: the signed-in account this profile is for (null: this device only) */
+  const startCreate = (account = null) => {
     if (P.list().length >= P.MAX_PROFILES) {
+      if (account) C.discardNewUser().catch(() => {});
       home();
       banner(`This device already has ${P.MAX_PROFILES} profiles. Remove one to add another.`);
       return;
@@ -369,7 +475,7 @@
     const used = new Set(P.list().map((p) => p.color));
     const lang = localStorage.getItem("dd-site-lang-v1");
     draft = {
-      name: "",
+      name: account ? P.cleanName(String(account.displayName || "").split(" ")[0]).slice(0, 24) : "",
       color: Object.keys(P.COLORS).find((c) => !used.has(c)) || "indigo",
       icon: "",
       stage: "",
@@ -380,7 +486,9 @@
       pinOn: false,
       pin: "",
       pin2: "",
-      keep: true
+      keep: true,
+      account,
+      consent: false
     };
     step = 1;
     show(createView(), "#lgName");
@@ -433,6 +541,12 @@
     setMsg("lgPinErr", "", p2);
     return null;
   };
+  const checkConsent = () => {
+    const box = view.querySelector('input[name="consent"]');
+    if (!box) return null;
+    setMsg("lgConsentMsg", draft.consent ? "" : "Tick this box to create your account.", box);
+    return draft.consent ? null : box;
+  };
 
   const profileData = () => ({
     name: draft.name,
@@ -446,23 +560,40 @@
   });
 
   /* ---------- done ---------- */
-  const doneView = (p, isNew) => {
+  /* kind: "new" (device profile), "restored" (from a backup), "account" (new account), "returning" (account, new device) */
+  const doneView = (p, kind) => {
     const date = P.examDate(p.track);
+    const isNew = kind === "new" || kind === "account";
+    const sub = {
+      new: "Your profile is ready.",
+      restored: "Your profile and its progress are restored on this device.",
+      account: "Your account is ready. Your progress saves to it as you study.",
+      returning: "Your progress from your account is now on this device."
+    }[kind];
+    const tip = p.uid
+      ? `<strong>Studying on another phone or laptop?</strong> Open Daily Dose there and sign in with ${esc(p.email)}.${
+          kind === "account" && p.provider === "password"
+            ? ` We've also sent a link to ${esc(p.email)} to confirm your email address.`
+            : kind === "returning"
+              ? " Document Vault files stay on the device they were added on."
+              : ""
+        }`
+      : `<strong>Studying on another phone or laptop?</strong> Choose “Download backup” in your profile
+        menu, then “Restore from a backup file” on the other device.${isNew ? "" : " Document Vault files aren't part of a backup, so upload them again there."}`;
     return `
     <div class="lg-done">
       <div class="lg-done__ring">${avatar(p, 96)}</div>
       <h2 class="lg-title" tabindex="-1">${isNew ? "Welcome" : "Welcome back"}, ${esc(p.name)}!</h2>
-      <p class="lg-sub">${isNew ? "Your profile is ready." : "Your profile and its progress are restored on this device."}</p>
+      <p class="lg-sub">${sub}</p>
       <ul class="lg-summary">
         <li>${esc(P.TRACKS[p.track].short)}</li>
         ${date ? `<li>Exam ${esc(fmtDate(date))}</li>` : ""}
         <li lang="${p.lang}">${P.LANGS[p.lang]}</li>
         <li>${P.GOALS[p.goal].name} goal · ${p.goal} pts a day</li>
-        ${p.pinHash ? "<li>PIN on</li>" : ""}
+        ${p.uid ? "<li>Saved to your account</li>" : p.pinHash ? "<li>PIN on</li>" : ""}
       </ul>
       <button type="button" class="lg-btn lg-btn--primary lg-btn--wide" data-act="leave">Open my dashboard →</button>
-      <p class="lg-tip"><strong>Studying on another phone or laptop?</strong> Choose “Download backup” in your profile
-        menu, then “Restore from a backup file” on the other device.${isNew ? "" : " Document Vault files aren't part of a backup, so upload them again there."}</p>
+      <p class="lg-tip">${tip}</p>
     </div>`;
   };
 
@@ -481,16 +612,19 @@
       pinOn: !!p.pinHash,
       pin: "",
       pin2: "",
-      keep: false
+      keep: false,
+      linkConsent: false
     };
+    const acct = !!(p.uid && cloudOn);
     return `
     <a class="lg-back" href="${esc(next)}">← Back to dashboard</a>
     <header class="lg-head">
       <p class="lg-eyebrow">Your profile</p>
       <h2 class="lg-title" tabindex="-1">Edit profile</h2>
-      <p class="lg-sub">Changes are saved on this device.</p>
+      <p class="lg-sub">${acct ? "Changes save to your account and reach your other devices." : "Changes are saved on this device."}</p>
     </header>
     <p class="lg-banner" id="lgBanner" role="alert"></p>
+    ${cloudOn && !p.uid ? linkSection() : ""}
     <form data-form="edit" novalidate>
       <h3 class="lg-section-title">About you</h3>
       ${fieldsAbout(draft)}
@@ -503,7 +637,20 @@
         <button type="submit" class="lg-btn lg-btn--primary">Save changes</button>
       </div>
     </form>
-    <section class="lg-danger" aria-labelledby="lgDataTitle">
+    ${
+      acct
+        ? `<section class="lg-danger" aria-labelledby="lgAcctTitle">
+      <strong id="lgAcctTitle">Your account</strong>
+      <p>Signed in as <b>${esc(p.email)}</b> with ${p.provider === "google.com" ? "Google" : "email and password"}. Your
+        progress saves to this account. Removing the profile from this device keeps it in the account.</p>
+      <div class="lg-row">
+        <button type="button" class="lg-btn" data-act="signout">Sign out</button>
+        <button type="button" class="lg-btn" data-act="backup">${I.html("doc", { glyph: true })} Download backup</button>
+        <button type="button" class="lg-btn lg-btn--danger" data-act="remove-ask" data-id="${esc(p.id)}">Remove from this device</button>
+        <button type="button" class="lg-btn lg-btn--danger" data-act="delete-ask">Delete account</button>
+      </div>
+    </section>`
+        : `<section class="lg-danger" aria-labelledby="lgDataTitle">
       <strong id="lgDataTitle">Your data</strong>
       <p>Download a backup to move this profile to another device. Removing the profile deletes its progress from this device.</p>
       <div class="lg-row">
@@ -511,12 +658,25 @@
         <button type="button" class="lg-btn" data-act="signout">Sign out</button>
         <button type="button" class="lg-btn lg-btn--danger" data-act="remove-ask" data-id="${esc(p.id)}">Remove profile</button>
       </div>
-    </section>`;
+    </section>`
+    }`;
   };
 
   /* ---------- remove ---------- */
   let removeBack = null;
-  const removeView = (p) => `
+  const removeView = (p) =>
+    p.uid && cloudOn
+      ? `
+    <header class="lg-head">
+      <h2 class="lg-title" tabindex="-1">Remove ${esc(p.name)}'s profile from this device?</h2>
+      <p class="lg-sub">Its progress stays saved in the account ${esc(p.email)}: sign in again on any device to get it back.
+        Document Vault files added on this device are deleted.</p>
+    </header>
+    <div class="lg-actions">
+      <button type="button" class="lg-btn" data-act="remove-cancel">Cancel</button>
+      <button type="button" class="lg-btn lg-btn--danger-solid" data-act="remove" data-id="${esc(p.id)}">Remove from this device</button>
+    </div>`
+      : `
     <header class="lg-head">
       <h2 class="lg-title" tabindex="-1">Remove ${esc(p.name)}'s profile?</h2>
       <p class="lg-sub">This deletes the profile with its study progress, notes, AskAzmuth chats and Document Vault files from
@@ -526,6 +686,252 @@
       <button type="button" class="lg-btn" data-act="remove-cancel">Cancel</button>
       <button type="button" class="lg-btn lg-btn--danger-solid" data-act="remove" data-id="${esc(p.id)}">Remove profile</button>
     </div>`;
+
+  /* ======================= student accounts ======================= */
+
+  /* Before another profile takes over this device: send the account's
+     last changes, then sign the account out */
+  const leaveAccount = async (nextId) => {
+    const a = P.active();
+    if (!cloudOn || !a || !a.uid || a.id === nextId) return;
+    try {
+      const u = await C.currentUser();
+      if (u && u.uid === a.uid) await C.pushChanges(a.uid, a.id);
+    } catch (_) {}
+    await C.signOut().catch(() => {});
+  };
+  const signOutIf = async (uid) => {
+    try {
+      const u = await C.currentUser();
+      if (u && u.uid === uid) await C.signOut();
+    } catch (_) {}
+  };
+
+  /* An account profile already on this device: bring it up to date and go */
+  const openAccount = async (p, btn) => {
+    busy(btn, "Getting your progress…");
+    P.signIn(p.id);
+    try {
+      const remote = await C.getProfile(p.uid);
+      if (remote && Number(remote.updatedAt) > (Number(P.get(p.id).updatedAt) || 0)) P.applyRemote(p.id, remote);
+      await C.syncNow(p.uid, p.id);
+    } catch (_) {} // the dashboard tries again
+    leave();
+  };
+
+  /* After Google or email sign-in */
+  const afterAuth = async (user, btn) => {
+    const ctx = authCtx;
+    if (ctx.expect && user.uid !== ctx.expect.uid) {
+      throw new Error(`That's a different account. Sign in as ${ctx.expect.email || "the account this profile uses"}.`);
+    }
+    if (ctx.link) return linkTo(ctx.link, user, btn);
+    const local = P.findByUid(user.uid);
+    if (local) return openAccount(local, btn);
+    busy(btn, "Checking your account…");
+    const remote = await C.getProfile(user.uid);
+    if (!remote) return startCreate(user);
+    /* Signing in on a new device: the account's profile and progress come here */
+    if (P.list().length >= P.MAX_PROFILES) throw new Error(`This device already has ${P.MAX_PROFILES} profiles. Remove one to add another.`);
+    busy(btn, "Getting your progress…");
+    const p = await P.create(remote, { account: user });
+    P.applyRemote(p.id, remote);
+    try {
+      await C.syncNow(user.uid, p.id);
+    } catch (_) {}
+    show(doneView(P.get(p.id), "returning"), ".lg-title");
+    spinIn(".lg-done .i3d");
+  };
+
+  const authError = (err) => {
+    const msg = err.code ? C.friendly(err) : err.message || "Something went wrong. Please try again.";
+    const code = err.code || "";
+    const field =
+      /invalid-email/.test(code)
+        ? ["lgEmailMsg", "#lgEmail"]
+        : /weak-password|missing-password|does-not-meet/.test(code)
+          ? ["lgPwMsg", "#lgPw"]
+          : null;
+    const input = field && view.querySelector(field[1]);
+    if (input) {
+      setMsg(field[0], msg, input);
+      input.focus();
+    } else banner(msg);
+  };
+
+  /* signIn: the Google or email call; errors after it sign the account out again */
+  const runAuth = async (btn, label, signIn) => {
+    const done = busy(btn, label);
+    let user;
+    try {
+      user = await signIn();
+    } catch (err) {
+      done();
+      return authError(err);
+    }
+    try {
+      await afterAuth(user, btn);
+    } catch (err) {
+      await C.signOut().catch(() => {});
+      done();
+      authError(err);
+    }
+  };
+
+  /* A device profile becomes an account profile */
+  const linkTo = async (id, user, btn) => {
+    const p = P.get(id);
+    if (!p) {
+      await C.signOut().catch(() => {});
+      return home();
+    }
+    const other = P.findByUid(user.uid);
+    if (other && other.id !== id) throw new Error(`${other.name}'s profile on this device already uses that account.`);
+    busy(btn, "Saving to your account…");
+    if (await C.getProfile(user.uid)) {
+      throw new Error("That account already has its own Daily Dose progress. To use it, sign out of this profile, then sign in with the account.");
+    }
+    P.linkAccount(id, user);
+    try {
+      await C.putProfile(user.uid, P.get(id));
+      await C.syncNow(user.uid, id);
+    } catch (_) {} // the dashboard finishes it
+    if (user.provider === "password" && !user.emailVerified) C.verifyEmail().catch(() => {});
+    resetAuth();
+    show(editView(P.get(id)));
+    banner(`Done. This profile now saves to ${user.email}, so you can sign in with it on any device.`, true);
+  };
+
+  const linkSection = () => `
+    <section class="lg-linkacct" aria-labelledby="lgLinkTitle">
+      <div class="lg-linkacct__head">${I.html("cloud", { size: 40 })}
+        <div><strong id="lgLinkTitle">Keep your progress safe with an account</strong>
+          <p>This profile is saved only on this device. Sign in to save it to an account, so it's safe if this device is lost
+            and opens on any phone or laptop. Your PIN is replaced by the sign-in.</p></div>
+      </div>
+      <label class="lg-check">
+        <input type="checkbox" name="linkConsent" aria-describedby="lgLinkMsg" />
+        <span><strong>I'm 18 or older, or my parent or guardian agrees</strong><small>to me creating a Daily Dose account.
+          <a href="privacy.html#accounts" target="_blank" rel="noopener">How we use your data</a></small></span>
+      </label>
+      <p class="lg-msg lg-msg--block" id="lgLinkMsg" role="alert"></p>
+      <div class="lg-row">
+        <button type="button" class="lg-btn lg-btn--google" data-act="link-google">${G_LOGO} Continue with Google</button>
+        <button type="button" class="lg-btn" data-act="link-email">${I.html("mail", { glyph: true })} Use email</button>
+      </div>
+    </section>`;
+
+  /* ---------- email and password ---------- */
+  const emailField = (value = "", locked = false) => `
+      <div class="lg-field">
+        <label for="lgEmail">Email</label>
+        <input class="lg-input" id="lgEmail" name="email" type="email" inputmode="email" maxlength="254" spellcheck="false"
+          autocapitalize="none" autocomplete="${locked ? "username" : "email"}" value="${esc(value)}"${locked ? " readonly" : ""}
+          aria-describedby="lgEmailMsg" required />
+        <p class="lg-msg" id="lgEmailMsg" role="alert"></p>
+      </div>`;
+  const pwField = (mode, label) => `
+      <div class="lg-field">
+        <label for="lgPw">${label || (mode === "up" ? "Choose a password" : "Password")}</label>
+        <div class="lg-pw">
+          <input class="lg-input" id="lgPw" name="password" type="password" maxlength="128" required
+            autocomplete="${mode === "up" ? "new-password" : "current-password"}" aria-describedby="${mode === "up" ? "lgPwHint " : ""}lgPwMsg" />
+          <button type="button" class="lg-pw__eye" data-act="pw-eye" aria-controls="lgPw" aria-pressed="false" aria-label="Show password">Show</button>
+        </div>
+        ${mode === "up" ? `<p class="lg-hint" id="lgPwHint">At least 8 characters. Don't reuse a password from another site.</p>` : ""}
+        <p class="lg-msg" id="lgPwMsg" role="alert"></p>
+      </div>`;
+
+  const emailView = () => {
+    const up = authCtx.mode === "up";
+    return `
+    <button type="button" class="lg-back" data-act="auth-back">← Back</button>
+    <header class="lg-head">
+      <p class="lg-eyebrow">${authCtx.link ? "Save your profile to an account" : "Email"}</p>
+      <h2 class="lg-title" tabindex="-1">${up ? "Create an account" : "Sign in with email"}</h2>
+      <p class="lg-sub">${
+        up ? "Your progress will save to this account, so you can sign in on any phone or laptop." : "Use the email and password of your Daily Dose account."
+      }</p>
+    </header>
+    <p class="lg-banner" id="lgBanner" role="alert"></p>
+    <form class="lg-auth" data-form="email" novalidate>
+      ${emailField(authCtx.email)}
+      ${pwField(authCtx.mode)}
+      ${up ? "" : '<button type="button" class="lg-link lg-forgot-pw" data-act="forgot">Forgot password?</button>'}
+      <button type="submit" class="lg-btn lg-btn--primary lg-btn--wide">${up ? "Create account" : "Sign in"}</button>
+    </form>
+    <p class="lg-switch">${up ? "Already have an account?" : "New to Daily Dose?"}
+      <button type="button" class="lg-link" data-act="email" data-mode="${up ? "in" : "up"}">${up ? "Sign in" : "Create an account"}</button></p>`;
+  };
+
+  const resetView = () => `
+    <button type="button" class="lg-back" data-act="reset-back">← Back to sign in</button>
+    <header class="lg-head">
+      <p class="lg-eyebrow">Email</p>
+      <h2 class="lg-title" tabindex="-1">Reset your password</h2>
+      <p class="lg-sub">Enter your account's email address. We'll send you a link to choose a new password.</p>
+    </header>
+    <p class="lg-banner" id="lgBanner" role="alert"></p>
+    <form class="lg-auth" data-form="reset" novalidate>
+      ${emailField(authCtx.email, !!authCtx.expect)}
+      <button type="submit" class="lg-btn lg-btn--primary lg-btn--wide">Send reset link</button>
+    </form>`;
+
+  /* An account profile on this device whose account isn't signed in */
+  const accountView = (p) => `
+    <button type="button" class="lg-back" data-act="home">← All profiles</button>
+    <div class="lg-pinhead">
+      ${avatar(p, 84)}
+      <div>
+        <h2 class="lg-title" tabindex="-1">Hi ${esc(p.name)}</h2>
+        <p class="lg-sub">Sign in to your account to open your dashboard.</p>
+      </div>
+    </div>
+    <p class="lg-banner" id="lgBanner" role="alert"></p>
+    ${
+      p.provider === "google.com"
+        ? `<div class="lg-welcome"><button type="button" class="lg-btn lg-btn--google lg-btn--wide" data-act="google">${G_LOGO} Continue with Google</button></div>
+           <p class="lg-hint lg-center">Choose ${esc(p.email)} in the Google window.</p>`
+        : `<form class="lg-auth" data-form="email" novalidate>
+            ${emailField(p.email, true)}
+            ${pwField("in")}
+            <button type="button" class="lg-link lg-forgot-pw" data-act="forgot">Forgot password?</button>
+            <button type="submit" class="lg-btn lg-btn--primary lg-btn--wide">Sign in</button>
+          </form>`
+    }
+    <details class="lg-forgot">
+      <summary>Not your profile any more?</summary>
+      <p>You can remove it from this device. Its progress stays in the account, so signing in again brings it back.</p>
+      <button type="button" class="lg-btn lg-btn--danger" data-act="remove-ask" data-id="${esc(p.id)}">Remove from this device</button>
+    </details>`;
+
+  /* Back from the email or reset screens */
+  const authBack = () => {
+    if (authCtx.link) {
+      const p = P.get(authCtx.link);
+      resetAuth();
+      return p ? show(editView(p)) : home();
+    }
+    if (authCtx.expect) return show(accountView(authCtx.expect));
+    if (!P.list().length) return show(welcomeView());
+    show(welcomeView(true));
+  };
+
+  /* ---------- delete the account ---------- */
+  const deleteView = (p) => `
+    <header class="lg-head">
+      <h2 class="lg-title" tabindex="-1">Delete your account?</h2>
+      <p class="lg-sub">This permanently deletes the account ${esc(p.email)} and all the progress saved in it, on every device.
+        It can't be undone. To keep a copy, download a backup first.</p>
+    </header>
+    <p class="lg-banner" id="lgBanner" role="alert"></p>
+    <form data-form="delete" novalidate>
+      ${p.provider === "google.com" ? '<p class="lg-hint">Google will ask you to confirm it\'s you.</p>' : pwField("in", "Enter your password to confirm")}
+      <div class="lg-actions">
+        <button type="button" class="lg-btn" data-act="delete-cancel">Cancel</button>
+        <button type="submit" class="lg-btn lg-btn--danger-solid">Delete my account</button>
+      </div>
+    </form>`;
 
   /* ---------- live updates while filling the form ---------- */
   const refreshAvatar = (spin) => {
@@ -543,6 +949,10 @@
   let initialsTimer = 0;
   view.addEventListener("input", (e) => {
     const t = e.target;
+    /* A corrected email or password clears its message */
+    if ((t.name === "email" || t.name === "password") && t.getAttribute("aria-invalid") === "true") {
+      setMsg(t.name === "email" ? "lgEmailMsg" : "lgPwMsg", "", t);
+    }
     /* PIN entry: digits only, and it signs in as soon as the 4th digit is typed */
     if (t.name === "pinEntry") {
       t.value = t.value.replace(/\D/g, "").slice(0, 4);
@@ -574,6 +984,8 @@
       if (t.name === "track") setMsg("lgTrackMsg", "");
     } else if (t.type === "checkbox") {
       draft[t.name] = t.checked;
+      if (t.checked && t.name === "consent") setMsg("lgConsentMsg", "", t);
+      if (t.checked && t.name === "linkConsent") setMsg("lgLinkMsg", "", t);
       if (t.name === "pinOn") {
         const f = view.querySelector("#lgPinFields");
         if (f) f.hidden = !t.checked;
@@ -602,6 +1014,7 @@
       }
       const ok = await P.checkPin(pinFor, input.value);
       if (ok) {
+        await leaveAccount(pinFor);
         P.signIn(pinFor);
         leave();
         return;
@@ -617,7 +1030,7 @@
     }
 
     if (kind === "create") {
-      const bad = step === 1 ? checkAbout() : step === 2 ? checkExam() : checkPin();
+      const bad = step === 1 ? checkAbout() : step === 2 ? checkExam() : checkPin() || checkConsent();
       if (bad) {
         bad.focus();
         return;
@@ -628,16 +1041,99 @@
         show(createView(), ".lg-title");
         return;
       }
-      const btn = form.querySelector('[type="submit"]');
-      btn.disabled = true;
+      const account = draft.account;
+      const done = busy(form.querySelector('[type="submit"]'), account ? "Saving to your account…" : "");
       try {
         const keepCurrent = !!(view.querySelector('input[name="keep"]') && draft.keep);
-        const p = await P.create(profileData(), { keepCurrent, pin: draft.pinOn ? draft.pin : "" });
-        show(doneView(p, true), ".lg-title");
+        if (!account) await leaveAccount(null);
+        const p = await P.create(profileData(), { keepCurrent, pin: !account && draft.pinOn ? draft.pin : "", account });
+        if (account) {
+          try {
+            await C.putProfile(account.uid, p);
+            await C.syncNow(account.uid, p.id);
+          } catch (_) {} // the dashboard finishes it
+          if (account.provider === "password" && !account.emailVerified) C.verifyEmail().catch(() => {});
+        }
+        resetAuth();
+        show(doneView(P.get(p.id), account ? "account" : "new"), ".lg-title");
         spinIn(".lg-done .i3d");
       } catch (err) {
-        btn.disabled = false;
+        done();
         banner(err.message || "Something went wrong. Please try again.");
+      }
+      return;
+    }
+
+    if (kind === "email") {
+      const emailIn = form.querySelector("#lgEmail");
+      const pwIn = form.querySelector("#lgPw");
+      const email = emailIn.value.trim();
+      const up = authCtx.mode === "up";
+      authCtx.email = email;
+      banner("");
+      setMsg("lgEmailMsg", "", emailIn);
+      setMsg("lgPwMsg", "", pwIn);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setMsg("lgEmailMsg", "Enter a valid email address, like name@example.com.", emailIn);
+        return emailIn.focus();
+      }
+      if (!pwIn.value) {
+        setMsg("lgPwMsg", "Enter your password.", pwIn);
+        return pwIn.focus();
+      }
+      if (up && pwIn.value.length < 8) {
+        setMsg("lgPwMsg", "Choose a password with at least 8 characters.", pwIn);
+        return pwIn.focus();
+      }
+      const pw = pwIn.value;
+      runAuth(form.querySelector('[type="submit"]'), up ? "Creating your account…" : "Signing in…", () =>
+        up ? C.signUpEmail(email, pw) : C.signInEmail(email, pw)
+      );
+      return;
+    }
+
+    if (kind === "reset") {
+      const emailIn = form.querySelector("#lgEmail");
+      const email = emailIn.value.trim();
+      authCtx.email = email;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setMsg("lgEmailMsg", "Enter a valid email address, like name@example.com.", emailIn);
+        return emailIn.focus();
+      }
+      setMsg("lgEmailMsg", "", emailIn);
+      const done = busy(form.querySelector('[type="submit"]'), "Sending…");
+      try {
+        await C.resetPassword(email);
+      } catch (err) {
+        /* Don't reveal whether an account uses this email */
+        if (!/user-not-found|invalid-email/.test(err.code || "")) {
+          done();
+          return banner(C.friendly(err));
+        }
+      }
+      done();
+      banner("If an account uses that email, a reset link is on its way. Check your inbox and spam folder, then sign in with your new password.", true);
+      return;
+    }
+
+    if (kind === "delete") {
+      const p = editing;
+      const pwIn = form.querySelector("#lgPw");
+      if (pwIn && !pwIn.value) {
+        setMsg("lgPwMsg", "Enter your password.", pwIn);
+        return pwIn.focus();
+      }
+      const done = busy(form.querySelector('[type="submit"]'), "Deleting…");
+      try {
+        await C.deleteAccount({ password: pwIn ? pwIn.value : "", uid: p.uid });
+        P.remove(p.id);
+        history.replaceState(null, "", "login.html");
+        home();
+        banner("Your account and the progress saved in it were deleted.", true);
+      } catch (err) {
+        done();
+        if (err.code === "dd/signed-out") banner("For your safety, sign out, sign in again, then delete the account.");
+        else authError(err);
       }
       return;
     }
@@ -649,28 +1145,36 @@
         return;
       }
       const pin = !draft.pinOn ? null : draft.pin ? draft.pin : undefined;
+      const done = busy(form.querySelector('[type="submit"]'));
       try {
-        await P.update(editing.id, profileData(), { pin });
+        const p = await P.update(editing.id, profileData(), { pin });
+        if (p.uid && cloudOn) await C.putProfile(p.uid, p).catch(() => {}); // the dashboard retries
         leave();
       } catch (err) {
+        done();
         banner(err.message || "Something went wrong. Please try again.");
       }
     }
   });
 
   /* ---------- buttons ---------- */
-  view.addEventListener("click", (e) => {
+  view.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]");
-    if (!b) return;
+    if (!b || b.disabled) return;
     const act = b.dataset.act;
     if (act === "new") startCreate();
     else if (act === "home") home();
-    else if (act === "prev") {
+    else if (act === "cancel-create") {
+      if (draft && draft.account) C.discardNewUser().catch(() => {}); // an account with no profile isn't kept
+      home();
+    } else if (act === "prev") {
       step = Math.max(1, step - 1);
       show(createView(), ".lg-title");
-    } else if (act === "pick") pick(b.dataset.id);
+    } else if (act === "pick") pick(b.dataset.id, b);
     else if (act === "leave") leave();
     else if (act === "guest") {
+      busy(b);
+      await leaveAccount(null);
       P.continueAsGuest();
       leave();
     } else if (act === "restore") {
@@ -680,22 +1184,74 @@
       P.downloadBackup(P.activeId());
       banner("Backup downloaded. Keep the file somewhere safe: it holds your progress, not your Vault files.", true);
     } else if (act === "signout") {
+      const done = busy(b, "Signing out…");
+      await leaveAccount(null);
+      done();
       P.signOut();
       history.replaceState(null, "", "login.html");
       home();
     } else if (act === "remove-ask") {
       const p = P.get(b.dataset.id);
       if (!p) return home();
-      const from = view.innerHTML.includes('data-form="edit"') ? "edit" : "pin";
-      removeBack = () => (from === "edit" ? show(editView(p)) : show(pinView(p), "#lgPin"));
+      const from = view.querySelector('[data-form="edit"]') ? "edit" : view.querySelector("#lgPin") ? "pin" : "account";
+      removeBack = () =>
+        from === "edit" ? show(editView(p)) : from === "pin" ? show(pinView(p), "#lgPin") : show(accountView(p));
       show(removeView(p));
     } else if (act === "remove-cancel") {
       if (removeBack) removeBack();
       else home();
     } else if (act === "remove") {
+      const p = P.get(b.dataset.id);
+      if (p && p.uid && cloudOn) {
+        busy(b, "Removing…");
+        if (p.id === P.activeId()) await leaveAccount(null);
+        else await signOutIf(p.uid);
+      }
       P.remove(b.dataset.id);
       history.replaceState(null, "", "login.html");
       home();
+    } else if (act === "add") {
+      resetAuth();
+      show(welcomeView(true));
+    } else if (act === "google") {
+      runAuth(b, "Waiting for Google…", () => C.signInGoogle());
+    } else if (act === "email") {
+      authCtx.email = view.querySelector("#lgEmail")?.value.trim() || authCtx.email || "";
+      authCtx.mode = b.dataset.mode === "up" ? "up" : "in";
+      show(emailView(), authCtx.email ? "#lgPw" : "#lgEmail");
+    } else if (act === "forgot") {
+      authCtx.email = view.querySelector("#lgEmail")?.value.trim() || authCtx.email || "";
+      show(resetView(), authCtx.expect ? ".lg-title" : "#lgEmail");
+    } else if (act === "reset-back") {
+      if (authCtx.expect) show(accountView(authCtx.expect), "#lgPw");
+      else {
+        authCtx.mode = "in";
+        show(emailView(), "#lgPw");
+      }
+    } else if (act === "auth-back") authBack();
+    else if (act === "pw-eye") {
+      const pw = view.querySelector("#lgPw");
+      if (!pw) return;
+      const reveal = pw.type === "password";
+      pw.type = reveal ? "text" : "password";
+      b.textContent = reveal ? "Hide" : "Show";
+      b.setAttribute("aria-pressed", String(reveal));
+      b.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+      pw.focus();
+    } else if (act === "link-google" || act === "link-email") {
+      const box = view.querySelector('input[name="linkConsent"]');
+      if (!draft || !draft.linkConsent) {
+        setMsg("lgLinkMsg", "Tick this box first.", box);
+        return box && box.focus();
+      }
+      authCtx = { mode: "up", expect: null, link: editing.id, email: "" };
+      if (act === "link-google") runAuth(b, "Waiting for Google…", () => C.signInGoogle());
+      else show(emailView(), "#lgEmail");
+    } else if (act === "delete-ask") {
+      if (editing && editing.uid) show(deleteView(editing), editing.provider === "google.com" ? ".lg-title" : "#lgPw");
+    } else if (act === "delete-cancel") {
+      if (editing) show(editView(P.get(editing.id) || editing));
+      else home();
     }
   });
 
@@ -708,8 +1264,14 @@
       return;
     }
     try {
-      const p = P.restore(await f.text());
-      show(doneView(p, false), ".lg-title");
+      const text = await f.text();
+      let looksRight = false;
+      try {
+        looksRight = JSON.parse(text)?.kind === "daily-dose-profile";
+      } catch (_) {}
+      if (looksRight) await leaveAccount(null); // the restored profile takes over this device
+      const p = P.restore(text);
+      show(doneView(p, "restored"), ".lg-title");
       spinIn(".lg-done .i3d");
     } catch (err) {
       banner(err.message || "That backup couldn't be read.");
@@ -758,13 +1320,24 @@
   /* ---------- first view ---------- */
   const route = () => {
     first = true;
+    resetAuth();
     const all = P.list();
     const act = P.active();
     if (location.hash === "#edit" && act && !P.needsPin(act.id)) return show(editView(act));
     if (location.hash === "#new") return startCreate();
-    if (!all.length) return show(welcomeView());
-    return show(pickView());
+    show(all.length ? pickView() : welcomeView());
+    if (params.get("reason") === "session") banner("Please sign in again to keep your progress in sync.");
   };
+  if (cloudOn) {
+    C.preload(); // so the Google window opens straight away when asked
+    const note = document.getElementById("lgPrivacyNote");
+    const link = document.getElementById("lgPrivacyLink");
+    if (note) note.textContent = "Only you can see your progress. We never ask for your phone number or address.";
+    if (link) {
+      link.href = "privacy.html#accounts";
+      link.textContent = "How your data is stored";
+    }
+  }
   route();
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) route();

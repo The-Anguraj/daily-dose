@@ -2,6 +2,7 @@
    Daily Dose — profile button in the Study Space top bar (js/profile-menu.js)
    Signed in: the student's 3D avatar opens a small menu (edit, switch,
    backup, sign out). Studying without a profile: a "Sign in" button.
+   Account profiles also show their email and whether progress is synced.
    ========================================================================== */
 (() => {
   const P = window.DD_PROFILE;
@@ -32,6 +33,15 @@
       ? `<span class="i3d i3d--round" data-i3d="${p.icon}" style="--s:${size}px;--a:${a};--b:${b}"></span>`
       : `<span class="i3d i3d--round" data-i3d="avatar" style="--s:${size}px;--a:${a};--b:${b}">${esc(P.initials(p.name))}</span>`;
   const track = P.TRACKS[p.track]?.short || "";
+  const C = window.DD_CLOUD;
+  const acct = !!(p.uid && C && C.enabled);
+  const SYNC = {
+    idle: "Saved to your account",
+    synced: "Saved to your account",
+    saving: "Saving to your account…",
+    offline: "Offline: your progress saves when you're back online",
+    error: "Couldn't reach your account. Trying again soon"
+  };
 
   wrap.innerHTML = `
     <button type="button" class="cu-profile__btn" id="cuProfileBtn" aria-expanded="false" aria-controls="cuProfileMenu"
@@ -43,6 +53,12 @@
         ${avatar(44)}
         <span><strong>${esc(p.name)}</strong><small>${esc(track)} · ${p.goal} pts a day</small></span>
       </div>
+      ${
+        acct
+          ? `<p class="cu-profile__acct"><span class="cu-profile__email">${esc(p.email)}</span>
+        <span class="cu-profile__sync" id="cuProfileSync" data-state="idle" role="status">${I.html("cloud", { glyph: true })}<span>${SYNC.idle}</span></span></p>`
+          : ""
+      }
       <a class="cu-profile__item" data-pf="edit" href="login.html#edit">${I.html("pen", { glyph: true })} Edit profile</a>
       <a class="cu-profile__item" data-pf="switch" href="login.html?switch=1">${I.html("user", { glyph: true })} Switch profile</a>
       <button type="button" class="cu-profile__item" data-pf="backup">${I.html("doc", { glyph: true })} <span>Download backup</span></button>
@@ -51,6 +67,14 @@
   bar.append(wrap);
 
   const btn = wrap.querySelector("#cuProfileBtn");
+  const sync = wrap.querySelector("#cuProfileSync");
+  if (sync) {
+    window.addEventListener("dd-sync", (e) => {
+      const s = SYNC[e.detail.state] ? e.detail.state : "idle";
+      sync.dataset.state = s;
+      sync.lastElementChild.textContent = SYNC[s];
+    });
+  }
   const menu = wrap.querySelector("#cuProfileMenu");
 
   const open = (focusFirst) => {
@@ -87,7 +111,7 @@
     if (e.relatedTarget && !wrap.contains(e.relatedTarget)) close(false);
   });
 
-  menu.addEventListener("click", (e) => {
+  menu.addEventListener("click", async (e) => {
     const item = e.target.closest("[data-pf]");
     if (!item) return;
     if (item.dataset.pf === "backup") {
@@ -96,6 +120,11 @@
       label.textContent = "Backup downloaded";
       setTimeout(() => (label.textContent = "Download backup"), 2400);
     } else if (item.dataset.pf === "signout") {
+      if (acct) {
+        item.disabled = true;
+        await C.flush(); // the last changes reach the account first
+        await C.signOut().catch(() => {});
+      }
       P.signOut();
       location.href = "login.html";
     }

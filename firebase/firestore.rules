@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// Daily Dose: Cloud Firestore security rules.
+// Publish these in Firebase console → Firestore Database → Rules.
+//
+// users/{uid}             a student's profile (name, avatar, exam, goal …)
+// users/{uid}/keys/{key}  one document per study key, { v: text or null, t: time }
+//
+// Each student can read and write only their own documents. Nobody can list
+// other students, and everything not matched here is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function shortText(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function validProfile(d) {
+      return d.keys().hasOnly(['name', 'color', 'icon', 'stage', 'track', 'lang', 'goal', 'updatedAt'])
+        && d.keys().hasAll(['name', 'track', 'updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 24
+        && d.track in ['upsc', 'tnpsc', 'entrance']
+        && (!('color' in d) || d.color in ['indigo', 'sky', 'emerald', 'amber', 'rose', 'pink', 'violet', 'teal'])
+        && (!('icon' in d) || d.icon in ['', 'focus', 'bolt', 'flame', 'trophy', 'brain', 'target', 'ai', 'pyq'])
+        && (!('stage' in d) || d.stage in ['', 'c11', 'c12', 'drop', 'college', 'grad', 'work'])
+        && (!('lang' in d) || d.lang in ['en', 'ta', 'hi', 'te', 'kn', 'ml'])
+        && (!('goal' in d) || d.goal in [3, 6, 10])
+        && d.updatedAt is int;
+    }
+
+    function validKey(key, d) {
+      return key.size() <= 80
+        && key.matches('dd-(edu|gemini-history)-[a-z0-9-]+')
+        && d.keys().hasOnly(['v', 't'])
+        && d.keys().hasAll(['v', 't'])
+        && (d.v == null || shortText(d.v, 300000))
+        && d.t is int;
+    }
+
+    match /users/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+
+      match /keys/{key} {
+        allow get, list, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validKey(key, request.resource.data);
+      }
+    }
+  }
+}

@@ -9,6 +9,8 @@
 (() => {
   /* Study points a day, chosen in the student's profile (default 6: a revision 1 + a test 2 + a focus session 3) */
   const goalPoints = () => window.DD_PROFILE?.dailyGoal?.() || 6;
+  /* Account profiles (js/cloud.js) save to the student's account, others stay in this browser */
+  const savedWhere = () => (window.DD_CLOUD?.enabled && window.DD_PROFILE?.active()?.uid ? "saved to your account" : "saved in this browser");
   const TARGET_KEY = "dd-edu-target-date-v1"; // { upsc: "2027-05-24", ... } chosen by the student
   const HEAT_WEEKS = 20;
   const EXAM_NAME = { upsc: "your UPSC exam", tnpsc: "your TNPSC exam", entrance: "your entrance exam" };
@@ -194,7 +196,7 @@
         <div class="dash-hero__main">
           <span class="edu-hub__kicker">● ${greeting}${student ? `, ${esc(student.name)}` : ""} · ${esc(dateStr)}</span>
           <h1 id="dashPageTitle">My Study Dashboard</h1>
-          <p id="dashTrackSub">${esc(info.label)} · saved in this browser</p>
+          <p id="dashTrackSub">${esc(info.label)} · ${savedWhere()}</p>
           <blockquote class="dash-hero__quote">“${esc(quote)}” <cite>— Dr. A.P.J. Abdul Kalam</cite></blockquote>
         </div>
         <div class="dash-hero__side">
@@ -631,7 +633,7 @@
             <div class="dash-panel__head">
               <div>
                 <h2 class="dash-panel__title">Recent Test Attempts</h2>
-                <p class="dash-panel__sub">Saved locally in this browser across UPSC, TNPSC &amp; Entrance</p>
+                <p class="dash-panel__sub">${savedWhere() === "saved to your account" ? "Saved to your account" : "Saved locally in this browser"} across UPSC, TNPSC &amp; Entrance</p>
               </div>
               <a class="edu-btn-sm" href="#quiz">Take Test →</a>
             </div>

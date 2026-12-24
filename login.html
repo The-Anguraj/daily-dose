@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="css/tokens.css?v=20261222d" />
   <link rel="stylesheet" href="css/brand.css?v=20261223a" />
   <link rel="stylesheet" href="css/icons-3d.css?v=20261224a" />
-  <link rel="stylesheet" href="css/login.css?v=20261224a" />
+  <link rel="stylesheet" href="css/login.css?v=20261224d" />
 
   <!-- Same theme and motion choices as the rest of the site, applied before anything is drawn -->
   <script>
@@ -69,7 +69,7 @@
             <span><strong>Practise like the real exam</strong><small>Timed tests with accuracy you can track</small></span>
           </li>
           <li><span class="i3d" data-i3d="lock" style="--s:34px">🔒</span>
-            <span><strong>Private by design</strong><small>Your profile stays on this device. No email or password.</small></span>
+            <span><strong>Private by design</strong><small id="lgPrivacyNote">Your profile stays on this device. No email or password.</small></span>
           </li>
         </ul>
       </div>
@@ -91,16 +91,18 @@
       <p class="lg-foot">
         <a href="index.html">← Back to Daily Dose</a>
         <span aria-hidden="true">·</span>
-        <a href="privacy.html#profiles">How profiles are stored</a>
+        <a href="privacy.html#profiles" id="lgPrivacyLink">How profiles are stored</a>
       </p>
     </main>
   </div>
 
   <input type="file" id="lgRestoreFile" accept="application/json,.json" hidden />
 
-  <script src="js/icons-3d.js?v=20261224b" defer></script>
-  <script src="js/profile.js?v=20261224a" defer></script>
-  <script src="js/login.js?v=20261224a" defer></script>
+  <script src="js/icons-3d.js?v=20261224d" defer></script>
+  <script src="js/profile.js?v=20261224d" defer></script>
+  <script src="js/firebase-config.js?v=20261224d" defer></script>
+  <script src="js/cloud.js?v=20261224d" defer></script>
+  <script src="js/login.js?v=20261224d" defer></script>
 </body>
 
 </html>

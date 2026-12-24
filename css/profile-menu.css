@@ -154,3 +154,102 @@ html[data-theme="dark"] .cu-profile__item--out {
     animation: none;
   }
 }
+
+/* ---------- Account profiles: email and sync status (js/cloud.js) ---------- */
+.cu-profile__acct {
+  margin: -0.1rem 0 0.35rem;
+  padding: 0 0.65rem 0.65rem;
+  border-bottom: 1px solid var(--cu-border);
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+}
+
+.cu-profile__email {
+  color: var(--cu-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cu-profile__sync {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: #047857;
+}
+
+.cu-profile__sync .i3d--glyph {
+  --gc: currentColor;
+  --s: 16px;
+}
+
+.cu-profile__sync[data-state="saving"] {
+  color: var(--cu-muted);
+}
+
+.cu-profile__sync[data-state="offline"] {
+  color: #92400e;
+}
+
+.cu-profile__sync[data-state="error"] {
+  color: #b91c1c;
+}
+
+html[data-theme="dark"] .cu-profile__sync {
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .cu-profile__sync[data-state="saving"] {
+  color: var(--cu-muted);
+}
+
+html[data-theme="dark"] .cu-profile__sync[data-state="offline"] {
+  color: #fcd34d;
+}
+
+html[data-theme="dark"] .cu-profile__sync[data-state="error"] {
+  color: #fca5a5;
+}
+
+/* "Your progress was updated from another device" */
+.dd-sync-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 1200;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--cu-border);
+  background: var(--cu-card);
+  color: var(--cu-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 22px 48px -18px rgba(15, 23, 42, 0.45);
+  animation: cu-profile-in 220ms ease-out;
+}
+
+.dd-sync-toast button {
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6c5ce7, #4f46e5);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-sync-toast {
+    animation: none;
+  }
+}

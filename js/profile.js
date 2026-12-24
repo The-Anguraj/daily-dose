@@ -13,8 +13,9 @@
    signed in counts as the "guest" occupant. Document Vault files sit in
    IndexedDB, so each profile gets its own database name instead.
 
-   A later cloud sign-in (Google, email) can plug in here: it would sync
-   a profile record and its bucket; the screens and the tools stay the same.
+   Accounts (js/cloud.js): a profile can be linked to a Google or email
+   account (uid, email, provider on the record). The study keys then sync
+   to the cloud, so the same progress opens on every device.
    ========================================================================== */
 (() => {
   const LIST = "dd-profiles-v1";
@@ -222,6 +223,40 @@
     return !!(p && p.pinHash && ss.getItem(UNLOCKED) !== id);
   };
 
+  /* ---------- accounts (filled in by js/cloud.js) ---------- */
+  const accountFields = (a) => ({
+    uid: String(a.uid || ""),
+    email: String(a.email || "").slice(0, 254),
+    provider: a.provider === "google.com" ? "google.com" : "password"
+  });
+  const findByUid = (uid) => list().find((p) => p.uid && p.uid === uid) || null;
+  /* Turns a device profile into an account profile; an account replaces the PIN */
+  const linkAccount = (id, account) => {
+    saveList(
+      list().map((p) => {
+        if (p.id !== id) return p;
+        const { pinHash, pinSalt, ...rest } = p;
+        return { ...rest, ...accountFields(account) };
+      })
+    );
+    if (id === activeId()) ss.setItem(UNLOCKED, id);
+    return get(id);
+  };
+  /* Settings that came from the account on another device */
+  const applyRemote = (id, data) => {
+    const all = list();
+    const i = all.findIndex((p) => p.id === id);
+    if (i < 0) return null;
+    const before = all[i];
+    all[i] = { ...clean(data, before), updatedAt: Number(data.updatedAt) || before.updatedAt || 0 };
+    saveList(all);
+    if (id === activeId()) {
+      if (all[i].lang !== before.lang && LANGS[all[i].lang]) ls.setItem("dd-site-lang-v1", all[i].lang);
+      if (all[i].track !== before.track) ls.setItem("dd-edu-track-mode-v2", all[i].track);
+    }
+    return all[i];
+  };
+
   /* ---------- the actions ---------- */
   const switchTo = (id) => {
     const from = occupant();
@@ -231,7 +266,7 @@
   };
 
   /* Creates a profile and signs it in. keepCurrent: adopt the progress already here */
-  const create = async (data, { keepCurrent = false, pin = "" } = {}) => {
+  const create = async (data, { keepCurrent = false, pin = "", account = null } = {}) => {
     const all = list();
     if (all.length >= MAX_PROFILES) throw new Error(`This device already has ${MAX_PROFILES} profiles. Remove one to add another.`);
     const id = newId();
@@ -242,8 +277,9 @@
       vault = guestVault();
       ls.setItem(GUEST_VAULT, `${VAULT_BASE}--guest-${id}`); // the next guest starts with an empty vault
     } else stash(occupant());
-    const p = { ...clean(data), id, vault, created: Date.now(), lastActive: Date.now() };
-    if (pin && pinSupported()) Object.assign(p, await makePin(pin));
+    const p = { ...clean(data), id, vault, created: Date.now(), lastActive: Date.now(), updatedAt: Date.now() };
+    if (account) Object.assign(p, accountFields(account));
+    else if (pin && pinSupported()) Object.assign(p, await makePin(pin));
     saveList([...all, p]);
     ls.setItem(ACTIVE, id);
     ls.removeItem(GUEST);
@@ -258,7 +294,7 @@
     const i = all.findIndex((p) => p.id === id);
     if (i < 0) throw new Error("That profile is no longer on this device.");
     const before = all[i];
-    const p = clean(data, before);
+    const p = { ...clean(data, before), updatedAt: Date.now() };
     if (pin === null) {
       delete p.pinHash;
       delete p.pinSalt;
@@ -311,6 +347,7 @@
       ss.removeItem(UNLOCKED);
     }
     ls.removeItem(bucketKey(id));
+    if (p.uid) ls.removeItem(`dd-sync-meta-${p.uid}`);
     if (p.vault && p.vault !== guestVault()) {
       try {
         indexedDB.deleteDatabase(p.vault);
@@ -324,7 +361,7 @@
     const p = get(id);
     if (!p) return null;
     const data = id === activeId() ? snapshot() : readJSON(ls, bucketKey(id), {}) || {};
-    const { pinHash, pinSalt, vault, ...profile } = p;
+    const { pinHash, pinSalt, vault, uid, email, provider, ...profile } = p;
     return { kind: "daily-dose-profile", version: 1, exportedAt: new Date().toISOString(), profile, data };
   };
   const downloadBackup = (id) => {
@@ -393,6 +430,11 @@
     dailyGoal: () => active()?.goal || 6,
     downloadBackup,
     restore,
-    isGuest: () => !activeId() && ls.getItem(GUEST) === "1"
+    isGuest: () => !activeId() && ls.getItem(GUEST) === "1",
+    findByUid,
+    linkAccount,
+    applyRemote,
+    isOwnedKey: owned,
+    snapshotKeys: snapshot
   };
 })();
