@@ -658,6 +658,9 @@
     document.getElementById("weatherMainIcon").innerHTML = WEATHER_SVGS[day.icon] || WEATHER_SVGS.partly;
     document.getElementById("weatherTemp").textContent = formatTemp(day.temp);
     document.querySelector(".climate-temp__unit").textContent = unitLabel;
+    /* The card's live sky follows the chosen day (js/weather-fx.js) */
+    window.DD_WEATHER_STATE = { day, city: state.city };
+    window.DD_WEATHER_FX?.setSky?.(day, state.city);
     document.getElementById("weatherCondition").textContent = `${day.day} · ${day.condition}`;
     document.getElementById("weatherHigh").textContent = `${formatTemp(day.high)}°`;
     document.getElementById("weatherLow").textContent = `${formatTemp(day.low)}°`;
@@ -673,7 +676,7 @@
     if (container.dataset.sig !== sig || container.children.length !== cityData.days.length) {
       container.dataset.sig = sig;
       container.innerHTML = cityData.days.map((d, idx) => `
-        <button class="day-tile" type="button" data-day-index="${idx}" aria-pressed="${idx === state.selectedDayIdx ? "true" : "false"}" title="Touch to play ${d.condition} effect">
+        <button class="day-tile" type="button" data-day-index="${idx}" aria-pressed="${idx === state.selectedDayIdx ? "true" : "false"}" aria-label="${d.day}: ${escapeHtml(d.condition)}, ${formatTemp(d.temp)}°" title="${escapeHtml(d.condition)} — tap to play it across the page">
           <span>${d.day}</span>
           <span class="day-tile__icon" aria-hidden="true">${WEATHER_SVGS[d.icon]}</span>
           <span>${formatTemp(d.temp)}°</span>
@@ -688,38 +691,42 @@
 
   function initWeather() {
     renderWeatherUI();
-    const triggerDay = (idx, withSound = true) => {
+    const dayAt = (idx) => (CITY_WEATHER[state.city] || CITY_WEATHER.Chennai).days[idx];
+    /* Tapping a day selects it and plays its weather across the page */
+    const triggerDay = (idx) => {
       state.selectedDayIdx = idx;
       renderWeatherUI();
-      const cityData = CITY_WEATHER[state.city] || CITY_WEATHER.Chennai;
-      const day = cityData.days[idx];
-      if (day) window.DD_WEATHER_FX?.triggerFromDay?.(day, state.city, withSound);
+      const day = dayAt(idx);
+      if (day) window.DD_WEATHER_FX?.play?.(day, state.city);
     };
 
     const daysWrap = document.getElementById("weatherDays");
     daysWrap.addEventListener("click", (e) => {
       const btn = e.target.closest(".day-tile");
       if (!btn) return;
-      triggerDay(Number(btn.dataset.dayIndex), true);
+      triggerDay(Number(btn.dataset.dayIndex));
     });
 
-    /* Also preview weather effect while hovering / touching across day tiles */
-    let lastHoverIdx = -1;
-    daysWrap.addEventListener("pointerenter", (e) => {
+    /* Hovering or tabbing across the days previews each sky inside the card
+       only; it does not change the chosen day or play anything on the page */
+    const previewTile = (btn) => window.DD_WEATHER_FX?.preview?.(btn ? dayAt(Number(btn.dataset.dayIndex)) : null);
+    daysWrap.addEventListener("pointerover", (e) => {
+      if (e.pointerType === "touch") return;
       const btn = e.target.closest?.(".day-tile");
-      if (!btn) return;
-      const idx = Number(btn.dataset.dayIndex);
-      if (idx === lastHoverIdx) return;
-      lastHoverIdx = idx;
-      triggerDay(idx, false);
-    }, true);
-    daysWrap.addEventListener("pointerleave", () => {
-      lastHoverIdx = -1;
+      if (btn) previewTile(btn);
+    });
+    daysWrap.addEventListener("pointerleave", () => previewTile(null));
+    daysWrap.addEventListener("focusin", (e) => {
+      const btn = e.target.closest?.(".day-tile");
+      if (btn) previewTile(btn);
+    });
+    daysWrap.addEventListener("focusout", (e) => {
+      if (!daysWrap.contains(e.relatedTarget)) previewTile(null);
     });
 
     /* Clicking the main weather icon replays the current day's effect with sound */
     document.getElementById("weatherMainIcon")?.addEventListener("click", () => {
-      triggerDay(state.selectedDayIdx, true);
+      triggerDay(state.selectedDayIdx);
     });
 
     document.getElementById("weatherCitySelect").addEventListener("change", (e) => {

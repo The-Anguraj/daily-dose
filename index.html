@@ -34,7 +34,8 @@
   <link rel="stylesheet" href="css/tokens.css?v=20261224a" />
   <link rel="stylesheet" href="css/brand.css?v=20261223a" />
   <link rel="stylesheet" href="css/styles.css?v=20261222d" />
-  <link rel="stylesheet" href="css/ui-2027.css?v=20261219w" />
+  <link rel="stylesheet" href="css/ui-2027.css?v=20261224w" />
+  <link rel="stylesheet" href="css/weather-fx.css?v=20261224a" />
   <link rel="stylesheet" href="css/trending-intro.css?v=20261219z" />
   <link rel="stylesheet" href="css/kalam-intro.css?v=20261224b" />
   <link rel="stylesheet" href="css/language.css?v=20261223b" />
@@ -162,13 +163,14 @@
             </svg>
             <span id="subbarCityLabel">Chennai</span>
           </button>
-          <span class="subbar__chip">
+          <button class="subbar__chip subbar__chip--btn" type="button" id="subbarCondBtn"
+            title="Play this weather across the page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M7 15a4 4 0 01-.5-7.97A5.5 5.5 0 0117 9a3.5 3.5 0 01.5 6.96H7z" />
               <path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2" />
             </svg>
             <span id="subbarCondLabel">Heavy Rain</span>
-          </span>
+          </button>
           <button class="subbar__chip subbar__chip--btn" type="button" id="editionToggleBtn"
             title="Click to switch between Archive & Live date">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -308,21 +310,7 @@
                   <span class="climate-temp__value" id="weatherTemp">19</span>
                   <span class="climate-temp__unit">°c</span>
                 </div>
-                <div class="climate-hero__icon" aria-hidden="true">
-                  <svg viewBox="0 0 80 80" fill="none">
-                    <circle cx="40" cy="40" r="18" fill="#FBBF24" />
-                    <g stroke="#F59E0B" stroke-width="4" stroke-linecap="round">
-                      <line x1="40" y1="8" x2="40" y2="16" />
-                      <line x1="40" y1="64" x2="40" y2="72" />
-                      <line x1="8" y1="40" x2="16" y2="40" />
-                      <line x1="64" y1="40" x2="72" y2="40" />
-                      <line x1="17" y1="17" x2="23" y2="23" />
-                      <line x1="57" y1="57" x2="63" y2="63" />
-                      <line x1="63" y1="17" x2="57" y2="23" />
-                      <line x1="23" y1="57" x2="17" y2="63" />
-                    </g>
-                  </svg>
-                </div>
+                <div class="climate-hero__icon climate-hero__sky" id="weatherSkyAnchor" aria-hidden="true"></div>
               </div>
 
               <div class="climate-details">
@@ -1142,11 +1130,11 @@
   <script src="js/kalam-intro-data.js?v=20261223k" defer></script>
   <script src="js/kalam-intro.js?v=20261224b" defer></script>
   <script src="js/adsense.js?v=20261219ad" defer></script>
-  <script src="js/app.js?v=20261223a" defer></script>
+  <script src="js/app.js?v=20261224w" defer></script>
   <script src="js/google-news.js?v=20261222b" defer></script>
   <script src="js/gemini.js?v=20261222d" defer></script>
   <script src="js/ui-2027.js?v=20261219k" defer></script>
-  <script src="js/weather-fx.js?v=20261219u" defer></script>
+  <script src="js/weather-fx.js?v=20261224w" defer></script>
   <script src="js/trending-intro.js?v=20261224a" defer></script>
   <script src="js/responsive.js?v=20261222j" defer></script>
   <script src="js/ui-polish.js?v=20261224a" defer></script>
