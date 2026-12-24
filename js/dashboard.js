@@ -215,7 +215,10 @@
             </div>
           </div>
           ${countdown}
-          <button type="button" class="edu-btn-sm dash-hero__export" id="dashExportBtn">⤓ Export progress</button>
+          <div class="dash-hero__acts">
+            <button type="button" class="edu-btn-sm" data-tour-start>▶ Take the tour</button>
+            <button type="button" class="edu-btn-sm dash-hero__export" id="dashExportBtn">⤓ Export progress</button>
+          </div>
         </div>`;
     }
 
