@@ -1,0 +1,719 @@
+/* ==========================================================================
+   Daily Dose — light workspace look for the Study Space (css/dash-light.css)
+   Loaded last on dashboard.html. A calmer, ClickUp-style layer over the
+   existing styles: white canvas, hairline borders, medium-weight type, no
+   heavy gradients or dark banners, one purple accent. Remove this file from
+   dashboard.html to go back to the previous look.
+   ========================================================================== */
+
+/* ---------- 1. Palette ------------------------------------------------------ */
+html[data-theme="light"],
+html:not([data-theme]) {
+  --cu-bg: #ffffff;
+  --cu-side-bg: #f9fafb;
+  --cu-topbar-bg: rgba(255, 255, 255, 0.94);
+  --cu-card: #ffffff;
+  --cu-subtle: #f7f8fa;
+  --cu-hover: #f1f2f5;
+  --cu-active: #efedfd;
+  --cu-border: #e6e8ec;
+  --cu-border-strong: #d7dae0;
+  --cu-ink: #292d34;
+  --cu-muted: #5f6774;
+  --cu-accent-ink: #5b4bd5;
+  /* filled buttons: white text needs 4.5:1, which #7b68ee misses (4.15) */
+  --cu-fill: #6a57e3;
+  --cu-fill-hover: #5b4bd5;
+  --cu-shadow-pop: 0 12px 32px -12px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="dark"] {
+  --cu-bg: #1c1d20;
+  --cu-side-bg: #18191b;
+  --cu-topbar-bg: rgba(28, 29, 32, 0.94);
+  --cu-card: #222326;
+  --cu-subtle: #26272b;
+  --cu-hover: #2b2c30;
+  --cu-active: #2f2b4a;
+  --cu-border: #303236;
+  --cu-border-strong: #3c3e43;
+  --cu-ink: #e3e4e7;
+  --cu-muted: #a2a6ae;
+  --cu-accent-ink: #b4a9ff;
+  --cu-fill: #6a57e3;
+  --cu-fill-hover: #5b4bd5;
+  --cu-shadow-pop: 0 16px 36px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+body.cu-app,
+body.cu-app .edu-hub {
+  --edu-card: var(--cu-card);
+  --edu-surface: var(--cu-subtle);
+  --edu-border: var(--cu-border);
+  --edu-ink: var(--cu-ink);
+  --edu-muted: var(--cu-muted);
+}
+
+body.cu-app {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- 2. Type: medium weights, clear hierarchy ------------------------ */
+body.cu-app .cu-main :is(h1, h2, h3, h4, th, strong, b, summary) {
+  font-weight: 600;
+}
+
+body.cu-app .cu-main :is(h1, h2) {
+  letter-spacing: -0.01em;
+}
+
+/* Small labels, tags and buttons were 700–900: medium reads lighter */
+body.cu-app :is(
+    .cu-group-title, .cu-badge-pill, .cu-btn__label, .cu-ctx-chip, .cu-status-chip, .cu-track-pill,
+    .edu-btn-sm, .edu-chip, .edu-lang-chip, .edu-bi-btn, .gs-pill, .ca-lang-tag, .ca-card__textbook,
+    .dash-kpi-label, .dash-status, .dash-bar-day, .dash-heat__m, .dash-heat__d, .weekly-card__week,
+    .lang-globe, .lang-caret, .edu-hub__kicker, .exam-card__meta, .event-card__tag, cite, small
+  ) {
+  font-weight: 500;
+}
+
+/* Inline weights inside the planner and tool cards */
+body.cu-app .edu-panel-card h3[style*="font-weight"] {
+  font-weight: 600 !important;
+}
+
+body.cu-app .planner-item span[style*="font-weight"] {
+  font-weight: 500 !important;
+}
+
+/* ---------- 3. Sidebar ------------------------------------------------------ */
+body.cu-app .cu-sidebar {
+  background: var(--cu-side-bg);
+  border-right: 1px solid var(--cu-border);
+}
+
+body.cu-app .cu-side-head {
+  border-bottom-color: transparent;
+}
+
+body.cu-app .cu-workspace-text strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+body.cu-app .cu-workspace-text small {
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+body.cu-app .cu-side-search {
+  height: 32px;
+  border: 1px solid transparent;
+  background: var(--cu-hover);
+  font-size: 0.8rem;
+}
+
+body.cu-app .cu-side-search:hover {
+  border-color: var(--cu-border-strong);
+}
+
+body.cu-app .cu-side-search:focus {
+  background: var(--cu-card);
+}
+
+body.cu-app .cu-side-scroll {
+  gap: 1.05rem;
+}
+
+body.cu-app .cu-group-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--cu-muted);
+  padding: 0 0.55rem 0.3rem;
+}
+
+body.cu-app .cu-nav-item {
+  min-height: 32px;
+  padding: 0.3rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--cu-ink);
+}
+
+body.cu-app .cu-nav-item:hover {
+  background: var(--cu-hover);
+}
+
+body.cu-app .cu-nav-item.is-active {
+  background: var(--cu-active);
+  color: var(--cu-accent-ink);
+  font-weight: 600;
+}
+
+/* Smaller, quieter 3D icons in the menu */
+body.cu-app .cu-sidebar .cu-nav-item .i3d {
+  --s: 20px !important;
+}
+
+body.cu-app .cu-badge-pill {
+  font-size: 0.68rem;
+  padding: 0.08rem 0.4rem;
+  background: transparent;
+  border: 1px solid var(--cu-border);
+  color: var(--cu-muted);
+}
+
+body.cu-app .cu-nav-item.is-active .cu-badge-pill {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--cu-accent-ink) 35%, transparent);
+  color: var(--cu-accent-ink);
+}
+
+body.cu-app .cu-side-foot {
+  border-top-color: var(--cu-border);
+}
+
+body.cu-app .cu-streak-card {
+  background: var(--cu-card);
+  border: 1px solid var(--cu-border);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+body.cu-app .cu-foot-links a {
+  background: transparent;
+  border-color: var(--cu-border);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+body.cu-app .cu-foot-links a:hover {
+  background: var(--cu-hover);
+  border-color: var(--cu-border-strong);
+}
+
+/* ---------- 4. Top bar and view bar ---------------------------------------- */
+body.cu-app .cu-topbar {
+  border-bottom: 1px solid var(--cu-border);
+  box-shadow: none;
+}
+
+body.cu-app .cu-btn {
+  height: 32px;
+  padding: 0 0.7rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cu-ink);
+  font-weight: 500;
+}
+
+body.cu-app .cu-btn:hover {
+  background: var(--cu-hover);
+  border-color: transparent;
+}
+
+body.cu-app .cu-btn--primary {
+  background: var(--cu-fill);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: none;
+  filter: none;
+}
+
+body.cu-app .cu-btn--primary:hover {
+  background: var(--cu-fill-hover);
+  filter: none;
+}
+
+body.cu-app .cu-viewbar {
+  border-bottom: 1px solid var(--cu-border);
+  background: var(--cu-bg);
+  box-shadow: none;
+}
+
+/* Exam tracks read as view tabs: text with an underline, not filled pills */
+body.cu-app .cu-track-pill {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--cu-muted);
+  font-size: 0.84rem;
+}
+
+body.cu-app .cu-track-pill:hover {
+  background: var(--cu-hover);
+  color: var(--cu-ink);
+}
+
+body.cu-app .cu-track-pill.is-active {
+  background: transparent;
+  color: var(--cu-ink);
+  font-weight: 600;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--cu-purple);
+}
+
+body.cu-app .cu-track-pill .i3d {
+  --s: 18px !important;
+}
+
+/* Language switcher in the top bar: a plain button like its neighbours */
+body.cu-app .cu-topbar .nav-btn--lang {
+  height: 32px;
+  border-radius: 7px;
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--cu-ink);
+  font-weight: 500;
+}
+
+body.cu-app .cu-topbar .nav-btn--lang:hover {
+  background: var(--cu-hover);
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+body.cu-app .cu-ctx-chip {
+  background: transparent;
+  border: 1px solid var(--cu-border);
+  color: var(--cu-muted);
+  box-shadow: none;
+}
+
+/* ---------- 5. Page header (was a dark banner) ----------------------------- */
+body.cu-app .edu-hub__banner {
+  background: var(--cu-card);
+  color: var(--cu-ink);
+  border: 1px solid var(--cu-border);
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 1rem 1.2rem;
+}
+
+body.cu-app .edu-hub__kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cu-accent-ink);
+}
+
+body.cu-app .edu-hub__banner :is(h1, h2) {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--cu-ink);
+  margin-top: 0.15rem;
+}
+
+body.cu-app .edu-hub__banner p {
+  font-size: 0.86rem;
+  color: var(--cu-muted);
+}
+
+body.cu-app .edu-kpi {
+  min-width: 76px;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  background: var(--cu-subtle);
+  border: 1px solid var(--cu-border);
+  text-align: left;
+}
+
+body.cu-app .edu-kpi strong {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--cu-ink);
+}
+
+body.cu-app .edu-kpi span {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cu-muted);
+}
+
+/* Overview header: greeting, quote, today's goal, exam date */
+body.cu-app .dash-hero__quote {
+  border-left: 2px solid var(--cu-purple);
+  color: var(--cu-muted);
+}
+
+body.cu-app .dash-hero__quote cite {
+  color: var(--cu-ink);
+}
+
+body.cu-app :is(.dash-goal, .dash-target) {
+  background: var(--cu-subtle);
+  border: 1px solid var(--cu-border);
+  border-radius: 10px;
+  color: var(--cu-ink);
+}
+
+body.cu-app .dash-target--set:hover {
+  background: var(--cu-hover);
+  border-color: var(--cu-border-strong);
+}
+
+body.cu-app :is(.dash-target--set, .dash-target__edit):focus-visible {
+  outline-color: var(--cu-purple);
+}
+
+body.cu-app .dash-goal__track {
+  stroke: var(--cu-border);
+}
+
+body.cu-app .dash-goal__fill {
+  stroke: var(--cu-purple);
+}
+
+body.cu-app .dash-goal__fill.is-done {
+  stroke: #10b981;
+}
+
+body.cu-app .dash-goal__center strong {
+  font-weight: 600;
+}
+
+body.cu-app :is(.dash-goal__center span, .dash-goal__text span, .dash-target__text span, .dash-goal__text small, .dash-target__num small) {
+  color: var(--cu-muted);
+}
+
+body.cu-app :is(.dash-goal__text strong, .dash-target__text strong) {
+  font-weight: 600;
+}
+
+body.cu-app .dash-target__num {
+  color: var(--cu-ink);
+  font-weight: 600;
+}
+
+body.cu-app .dash-target__edit {
+  border: 1px solid var(--cu-border);
+  background: var(--cu-card);
+  color: var(--cu-ink);
+}
+
+body.cu-app .dash-target__label input {
+  color-scheme: light;
+  border: 1px solid var(--cu-border-strong);
+  background: var(--cu-card);
+  color: var(--cu-ink);
+}
+
+html[data-theme="dark"] body.cu-app .dash-target__label input {
+  color-scheme: dark;
+}
+
+/* ---------- 6. Buttons, chips and tags ------------------------------------- */
+body.cu-app .edu-btn-sm,
+body.cu-app :is(.edu-hub__banner, .pomo-card) .edu-btn-sm:not(.edu-btn-sm--ai) {
+  min-height: 30px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 7px;
+  border: 1px solid var(--cu-border-strong);
+  background: var(--cu-card);
+  box-shadow: none;
+  color: var(--cu-ink);
+  font-size: 0.78rem;
+}
+
+body.cu-app .edu-btn-sm:hover {
+  background: var(--cu-hover);
+  border-color: var(--cu-border-strong);
+}
+
+/* PDF downloads: secondary buttons, not loud teal blocks */
+body.cu-app .edu-btn-sm--pdf {
+  background: var(--cu-card);
+  color: var(--cu-ink);
+}
+
+body.cu-app .edu-btn-sm--pdf .i3d--glyph {
+  --gc: var(--cu-accent-ink);
+}
+
+/* One solid purple for the main action */
+body.cu-app .edu-btn-sm--ai,
+body.cu-app .dash-step .edu-btn-sm.is-primary,
+body.cu-app .dash-step__go {
+  background: var(--cu-fill);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+body.cu-app .edu-btn-sm--ai:hover {
+  background: var(--cu-fill-hover);
+}
+
+body.cu-app .edu-btn-sm.is-done {
+  background: color-mix(in srgb, #10b981 10%, var(--cu-card));
+  border-color: color-mix(in srgb, #10b981 45%, transparent);
+  color: var(--edu-good, #047857);
+}
+
+/* Filter and language chips: the selected one is tinted, not filled */
+body.cu-app :is(.edu-chip, .edu-lang-chip, .edu-bi-btn) {
+  min-height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--cu-border);
+  background: var(--cu-card);
+  box-shadow: none;
+  color: var(--cu-ink);
+  font-size: 0.8rem;
+}
+
+body.cu-app :is(.edu-chip, .edu-lang-chip, .edu-bi-btn):hover {
+  background: var(--cu-hover);
+}
+
+body.cu-app :is(.edu-chip, .edu-lang-chip, .edu-bi-btn).is-active {
+  background: var(--cu-active);
+  border-color: color-mix(in srgb, var(--cu-purple) 45%, transparent);
+  color: var(--cu-accent-ink);
+  font-weight: 600;
+}
+
+body.cu-app .gs-pill,
+body.cu-app .ca-lang-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  border-radius: 5px;
+  padding: 0.1rem 0.45rem;
+}
+
+/* ---------- 7. Cards and panels: hairlines, no shadows --------------------- */
+body.cu-app :is(
+    .edu-panel-card, .dash-panel, .dash-kpi-card, .dash-step, .weekly-card, .ca-card, .quiz-box,
+    .quiz-q, .exam-card, .event-card, .mains-box, .cu-task-card, .vault-card, .dash-next, .dash-milestone
+  ) {
+  background: var(--cu-card);
+  border: 1px solid var(--cu-border);
+  box-shadow: none;
+}
+
+body.cu-app :is(.edu-panel-card, .dash-panel, .ca-card, .quiz-box) {
+  border-radius: 12px;
+}
+
+body.cu-app :is(.dash-kpi-card, .dash-step, .weekly-card, .exam-card, .event-card, .quiz-q) {
+  border-radius: 10px;
+}
+
+body.cu-app :is(.dash-step, .exam-card, .event-card, .ca-card, .weekly-card):hover {
+  border-color: var(--cu-border-strong);
+}
+
+/* Coloured strips on top of the four summary cards */
+body.cu-app .dash-kpi-card::before,
+body.cu-app .dash-kpi-card::after {
+  display: none;
+}
+
+body.cu-app .dash-panel__title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+body.cu-app .dash-kpi-label {
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cu-muted);
+}
+
+body.cu-app .dash-kpi-val {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+body.cu-app .dash-count {
+  font-weight: 600;
+}
+
+body.cu-app .dash-bar-fill {
+  background: var(--cu-purple);
+  box-shadow: none;
+}
+
+/* Language bar: a slim toolbar rather than another card */
+body.cu-app .edu-lang-bar {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0.1rem;
+}
+
+/* ---------- 8. Lists: rows with separators, not a box per row -------------- */
+body.cu-app #eduPlannerList {
+  gap: 0 !important;
+  border: 1px solid var(--cu-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+body.cu-app .planner-item {
+  border: 0;
+  border-bottom: 1px solid var(--cu-border);
+  border-radius: 0;
+  background: var(--cu-card);
+  box-shadow: none;
+}
+
+body.cu-app .planner-item:last-child {
+  border-bottom: 0;
+}
+
+body.cu-app .planner-item:hover {
+  background: var(--cu-subtle);
+}
+
+/* Quiz answers */
+body.cu-app .quiz-opt {
+  border-radius: 8px;
+  border-color: var(--cu-border);
+  background: var(--cu-card);
+  font-weight: 500;
+}
+
+body.cu-app .quiz-opt:hover:not(:disabled) {
+  background: var(--cu-hover);
+  border-color: var(--cu-border-strong);
+}
+
+body.cu-app .quiz-opt.is-picked {
+  border-color: var(--cu-purple);
+  background: var(--cu-active);
+}
+
+body.cu-app .quiz-q__stem {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Test timer: a quiet strip; it only turns amber or red near the end */
+body.cu-app .timed-bar {
+  border-radius: 10px;
+  border-color: var(--cu-border);
+  background: var(--cu-subtle);
+}
+
+body.cu-app .timed-bar.is-warn {
+  border-color: #f59e0b;
+}
+
+body.cu-app .timed-bar.is-danger {
+  border-color: #ef4444;
+}
+
+body.cu-app .timed-clock {
+  font-weight: 600;
+  color: var(--cu-ink);
+}
+
+body.cu-app .timed-bar.is-warn .timed-clock {
+  color: #b45309;
+}
+
+body.cu-app .timed-bar.is-danger .timed-clock {
+  color: #dc2626;
+}
+
+body.cu-app .timed-progress {
+  height: 4px;
+  background: var(--cu-border);
+}
+
+body.cu-app .timed-progress > span {
+  background: var(--cu-purple);
+}
+
+/* Current affairs: one card, no grey boxes inside it */
+body.cu-app .ca-card__title {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+body.cu-app .ca-lang-pane {
+  background: transparent;
+  padding: 0.35rem 0;
+  border-radius: 0;
+}
+
+body.cu-app .ca-lang-pane + .ca-lang-pane {
+  border-top: 1px solid var(--cu-border);
+  padding-top: 0.75rem;
+}
+
+/* Focus timer: a light card like the rest, the time in plain ink */
+body.cu-app .pomo-card {
+  background: var(--cu-card);
+  color: var(--cu-ink);
+  border: 1px solid var(--cu-border);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+body.cu-app .pomo-clock {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--cu-ink);
+}
+
+body.cu-app .pomo-bar {
+  height: 4px;
+  background: var(--cu-border);
+}
+
+body.cu-app .pomo-bar span {
+  background: var(--cu-purple);
+}
+
+body.cu-app .pomo-card :is(p, small, .edu-note),
+body.cu-app .pomo-card span[style*="color"] {
+  color: var(--cu-muted) !important;
+}
+
+/* ---------- 9. Overview board ---------------------------------------------- */
+body.cu-app .cu-kanban-col,
+body.cu-app .cu-kanban-strip > * {
+  background: var(--cu-subtle);
+  border: 1px solid var(--cu-border);
+  box-shadow: none;
+}
+
+body.cu-app .cu-task-card:hover {
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.1);
+}
+
+body.cu-app .cu-status-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-radius: 5px;
+}
+
+/* ---------- 10. Pop-overs keep a soft shadow -------------------------------- */
+body.cu-app .cu-profile__menu {
+  box-shadow: var(--cu-shadow-pop);
+}
+
+/* ---------- 11. Phones ------------------------------------------------------ */
+@media (max-width: 640px) {
+  body.cu-app .edu-hub__banner {
+    padding: 0.85rem 0.95rem;
+  }
+
+  body.cu-app .edu-hub__banner :is(h1, h2) {
+    font-size: 1.15rem;
+  }
+}
