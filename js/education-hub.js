@@ -719,6 +719,10 @@
           const done = { ...readJSON(WEEKLY_DONE_KEY, {}), [timed.weeklyId]: { acc, correct, total: list.length, date: dayKey() } };
           try { localStorage.setItem(WEEKLY_DONE_KEY, JSON.stringify(done)); } catch (_) {}
         }
+        /* Wrong answers go to the Mistake notebook (js/revise.js) */
+        window.dispatchEvent(new CustomEvent("dd-test-answers", {
+          detail: { track: activeTrack, items: list.map((q, i) => ({ q, picked: testAnswers[i] })) }
+        }));
         logActivity(`test-${testEndMs}`, 2);
         bumpStreak();
         playDoneChime();
@@ -1464,6 +1468,7 @@
   window.DD_STUDY = {
     KEYS: { revised: REV_KEY, exams: TRACK_EX_KEY, tests: TEST_HIST_KEY, log: DAILY_LOG_KEY, weekly: WEEKLY_DONE_KEY, docs: DOCS_READY_KEY },
     TRACK_INFO, esc, dayKey, readJSON, readSet, readBiMode, affairsFor, readPlannerDone,
-    readFocus, getStreakData, activityPoints, openPdfCompilation
+    readFocus, getStreakData, activityPoints, openPdfCompilation,
+    logActivity, undoActivity, bumpStreak
   };
 })();

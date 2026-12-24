@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/icons-3d.css?v=20261224a" />
   <link rel="stylesheet" href="css/profile-menu.css?v=20261224d" />
   <link rel="stylesheet" href="css/dash-light.css?v=20261224a" />
+  <link rel="stylesheet" href="css/revise.css?v=20261224a" />
 
   <!-- Same theme, text size and motion choices as the news pages, applied before anything is drawn -->
   <script>
@@ -114,6 +115,10 @@
         <a class="cu-nav-item" href="#planner" data-cu-tab="planner" data-cu-label="Study Planner">
           <span class="cu-nav-item__l"><span class="i3d" data-i3d="planner">🗂</span><span>Study Planner</span></span>
         </a>
+        <a class="cu-nav-item" href="#syllabus" data-cu-tab="syllabus" data-cu-label="Syllabus Tracker">
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="syllabus">📋</span><span>Syllabus Tracker</span></span>
+          <span class="cu-badge-pill">New</span>
+        </a>
       </nav>
 
       <!-- PREP TOOLS -->
@@ -122,6 +127,10 @@
         <a class="cu-nav-item" href="#quiz" data-cu-tab="quiz" data-cu-label="Weekly &amp; Timed Tests">
           <span class="cu-nav-item__l"><span class="i3d" data-i3d="quiz">⏱</span><span>Weekly &amp; Timed Tests</span></span>
           <span class="cu-badge-pill">Live</span>
+        </a>
+        <a class="cu-nav-item" href="#revision" data-cu-tab="revision" data-cu-label="Revision &amp; Mistakes">
+          <span class="cu-nav-item__l"><span class="i3d" data-i3d="revision">🔁</span><span>Revision &amp; Mistakes</span></span>
+          <span class="cu-badge-pill cu-badge-pill--due" id="cuReviseBadge" hidden></span>
         </a>
         <a class="cu-nav-item" href="#docs" data-cu-tab="docs" data-cu-label="Document Vault">
           <span class="cu-nav-item__l"><span class="i3d" data-i3d="docs">☁️</span><span>Document Vault</span></span>
@@ -238,6 +247,11 @@
         <div id="myNotesHost"></div>
       </section>
 
+      <!-- Syllabus Tracker and Revision & Mistakes: js/revise.js -->
+      <section id="reviseViewWrap" aria-label="Syllabus and revision" hidden>
+        <div id="reviseViewHost"></div>
+      </section>
+
       <!-- All other tools: js/education-hub.js -->
       <div id="eduDashboardStandaloneHost" hidden></div>
     </main>
@@ -352,18 +366,20 @@
 
   <script src="js/language.js?v=20261223b" defer></script>
   <script src="js/education-data.js?v=20261222j" defer></script>
-  <script src="js/education-hub.js?v=20261222j" defer></script>
-  <script src="js/icons-3d.js?v=20261224d" defer></script>
+  <script src="js/education-hub.js?v=20261224r" defer></script>
+  <script src="js/syllabus-data.js?v=20261224r" defer></script>
+  <script src="js/revise.js?v=20261224r" defer></script>
+  <script src="js/icons-3d.js?v=20261224r" defer></script>
   <script src="js/profile.js?v=20261224d" defer></script>
   <script src="js/firebase-config.js?v=20261224d" defer></script>
   <script src="js/cloud.js?v=20261224d" defer></script>
   <script src="js/profile-menu.js?v=20261224d" defer></script>
-  <script src="js/dashboard.js?v=20261224d" defer></script>
+  <script src="js/dashboard.js?v=20261224r" defer></script>
   <script src="js/study-vault.js?v=20261224b" defer></script>
   <script src="js/data.js?v=20261222d" defer></script>
   <script src="js/sections.js?v=20261219z" defer></script>
   <script src="js/gemini.js?v=20261222d" defer></script>
-  <script src="js/study-space.js?v=20261224a" defer></script>
+  <script src="js/study-space.js?v=20261224r" defer></script>
 </body>
 
 </html>

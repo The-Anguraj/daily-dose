@@ -25,7 +25,7 @@
     "Through difficulties and problems God gives us the opportunity to grow."
   ];
 
-  const ACTION_NAMES = { rev: ["revision", "revisions"], plan: ["plan task", "plan tasks"], test: ["test", "tests"], focus: ["focus session", "focus sessions"], doc: ["document", "documents"] };
+  const ACTION_NAMES = { rev: ["revision", "revisions"], plan: ["plan task", "plan tasks"], test: ["test", "tests"], focus: ["focus session", "focus sessions"], doc: ["document", "documents"], syl: ["syllabus topic", "syllabus topics"], review: ["spaced review", "spaced reviews"], fix: ["mistake fixed", "mistakes fixed"] };
 
   /* 3D icons: js/icons-3d.js turns these placeholders into interactive 3D icons.
      The emoji inside is only shown if that script has not loaded. */
@@ -511,6 +511,8 @@
       body.innerHTML = `
         ${focusHtml({ log, revised, plannerDone, hist, trackHist, sessions, revPct, planPct, avgAcc, focusPct, nextBrief, nextTask })}
 
+        ${window.DD_REVISE ? window.DD_REVISE.overviewHtml(track) : ""}
+
         <div class="edu-dash-kpis">
           ${kpiCard(0, "#0ea5e9,#6366f1", "Exam Readiness", "target", `${num(readiness)}%`, esc(info.label), readiness)}
           ${kpiCard(1, "#10b981,#38bdf8", "Current Affairs", "affairs", `${num(revDone)}/${affairs.length}`, `${revPct}% revised in this track`, revPct)}
@@ -523,7 +525,7 @@
             <div class="dash-panel__head">
               <div>
                 <h2 class="dash-panel__title">7-Day Study Activity</h2>
-                <p class="dash-panel__sub">Points per day: revision or planner task 1, test 2, focus session 3</p>
+                <p class="dash-panel__sub">Points per day: revision, planner task or syllabus topic 1, test 2, focus session 3</p>
               </div>
             </div>
             <div class="dash-bars">

@@ -45,13 +45,20 @@
   document.fonts.ready.then(revealActive);
   window.addEventListener("resize", revealActive);
 
+  /* Syllabus Tracker and Revision & Mistakes: js/revise.js */
+  const REVISE_VIEWS = new Set(["syllabus", "revision"]);
+
   function showView() {
     const view = currentView();
-    const inHub = view !== "dashboard" && view !== "mynotes";
+    const own = REVISE_VIEWS.has(view) && Boolean(window.DD_REVISE);
+    const inHub = view !== "dashboard" && view !== "mynotes" && !own;
     el("studyOverview").hidden = view !== "dashboard";
     el("myNotesViewWrap").hidden = view !== "mynotes";
+    el("reviseViewWrap").hidden = !own;
     el("eduDashboardStandaloneHost").hidden = !inHub;
 
+    if (own) window.DD_REVISE.mount(el("reviseViewHost"), view);
+    else window.DD_REVISE?.leave();
     if (view === "mynotes") VAULT.mountNotesStudio(el("myNotesHost"));
     if (inHub) HUB.openTab(view);
     if (view === "docs") VAULT.enhanceDocsVault(document.querySelector('[data-edu-panel="docs"]'));
@@ -158,6 +165,7 @@
     });
     const streak = S.getStreakData().count;
     el("cuSideStreak").textContent = `${streak} day${streak === 1 ? "" : "s"}`;
+    window.DD_REVISE?.updateBadge();
 
     const briefs = S.affairsFor(track);
     const revised = S.readSet(S.KEYS.revised);
