@@ -452,7 +452,10 @@
 
     sunSpot() {
       const { w, h, page, pointer: p } = this;
-      /* Sized to the screen, so on a phone it stays a small corner sun */
+      /* On a phone the forecast card fills the width and already has its own
+         sun, so the page sun sits just off the top-right corner: only its
+         light fans in, never a second disk beside the card's */
+      if (page && w < 760) return { x: w + 24, y: -24, R: clamp(w * 0.55, 170, 320), r: 0 };
       if (page) return { x: w - Math.min(150, w * 0.1), y: clamp(h * 0.16, 90, 170), R: clamp(w * 0.42, 150, 520), r: clamp(w * 0.03, 20, 40) };
       const an = this.anchor || { x: w * 0.8, y: h * 0.24 };
       return {
@@ -470,7 +473,7 @@
       const { x, y, R, r } = this.sunSpot();
       const pulse = 1 + Math.sin(this.t * 1.4) * 0.03;
       ctx.save();
-      ctx.globalAlpha = a * (page ? (dark ? 0.7 : 0.55) : 1);
+      ctx.globalAlpha = a * (page ? (dark ? 0.7 : 0.55) * (r > 0 ? 1 : 0.7) : 1);
       const gR = R * pulse;
       ctx.drawImage(sunGlowSprite(dark), x - gR, y - gR, gR * 2, gR * 2);
       const rays = raySprite();
@@ -484,8 +487,10 @@
       ctx.drawImage(rays, -size * 0.35, -size * 0.35, size * 0.7, size * 0.7);
       ctx.restore();
       ctx.globalAlpha = a;
-      const cR = r * pulse * 1.35;
-      ctx.drawImage(sunCoreSprite(), x - cR, y - cR, cR * 2, cR * 2);
+      if (r > 0) {
+        const cR = r * pulse * 1.35;
+        ctx.drawImage(sunCoreSprite(), x - cR, y - cR, cR * 2, cR * 2);
+      }
       /* Floating light motes in the page-wide sunbeam */
       if (page && this.motes.length) {
         const ms = moteSprite();
