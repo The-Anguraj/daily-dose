@@ -8,6 +8,19 @@
 
 window.DD_EDU_LANDING = (() => {
   const TRACK_KEY = "dd-edu-track-mode-v2";
+  /* Student profile (js/profile.js on the sign-in page): show who is signed in, or offer sign-in */
+  const profileChip = () => {
+    let p = null;
+    try {
+      const id = localStorage.getItem("dd-profile-active-v1");
+      const all = JSON.parse(localStorage.getItem("dd-profiles-v1") || "[]");
+      p = (Array.isArray(all) ? all : []).find((x) => x && x.id === id) || null;
+    } catch (_) {}
+    const back = encodeURIComponent("index.html#section/education");
+    return p
+      ? `<a class="tool-chip" href="login.html?next=${back}#edit" title="Edit or switch your study profile">👤 ${esc(p.name)}'s profile</a>`
+      : `<a class="tool-chip" href="login.html?next=${back}" title="Sign in or create your study profile">👤 Student sign in</a>`;
+  };
   const BI_KEY = "dd-edu-bi-mode-v2";
   const REV_KEY = "dd-edu-revised-v1";
   const STREAK_KEY = "dd-edu-streak-v2";
@@ -239,6 +252,7 @@ window.DD_EDU_LANDING = (() => {
               <button class="tool-chip" type="button" id="secGeminiBriefBtn">✦ AskAzmuth Exam Brief</button>
               <a class="deck-btn" href="dashboard.html#quiz">⏱ Start Timed Mock Test</a>
               <button class="tool-chip" type="button" id="kalamIntroReplay" title="Replay the Dr. A.P.J. Abdul Kalam opening">▶ Kalam intro</button>
+              ${profileChip()}
             </div>
           </header>
 

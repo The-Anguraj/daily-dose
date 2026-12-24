@@ -7,7 +7,8 @@
    ========================================================================== */
 
 (() => {
-  const DAILY_GOAL = 6;                       // study points: e.g. a revision (1) + a test (2) + a focus session (3)
+  /* Study points a day, chosen in the student's profile (default 6: a revision 1 + a test 2 + a focus session 3) */
+  const goalPoints = () => window.DD_PROFILE?.dailyGoal?.() || 6;
   const TARGET_KEY = "dd-edu-target-date-v1"; // { upsc: "2027-05-24", ... } chosen by the student
   const HEAT_WEEKS = 20;
   const EXAM_NAME = { upsc: "your UPSC exam", tnpsc: "your TNPSC exam", entrance: "your entrance exam" };
@@ -134,6 +135,8 @@
     /* ---------- Hero: greeting, quote, today's goal, exam countdown ---------- */
 
     function heroHtml({ track, info, todayPts, todayEntry }) {
+      const DAILY_GOAL = goalPoints();
+      const student = window.DD_PROFILE?.active?.();
       const now = new Date();
       const h = now.getHours();
       const greeting = h < 5 ? "Late-night study" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 22 ? "Good evening" : "Late-night study";
@@ -189,7 +192,7 @@
 
       return `
         <div class="dash-hero__main">
-          <span class="edu-hub__kicker">● ${greeting} · ${esc(dateStr)}</span>
+          <span class="edu-hub__kicker">● ${greeting}${student ? `, ${esc(student.name)}` : ""} · ${esc(dateStr)}</span>
           <h1 id="dashPageTitle">My Study Dashboard</h1>
           <p id="dashTrackSub">${esc(info.label)} · saved in this browser</p>
           <blockquote class="dash-hero__quote">“${esc(quote)}” <cite>— Dr. A.P.J. Abdul Kalam</cite></blockquote>

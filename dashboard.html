@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/study-space.css?v=20261222j" />
   <link rel="stylesheet" href="css/dash-overview.css?v=20261224a" />
   <link rel="stylesheet" href="css/icons-3d.css?v=20261224a" />
+  <link rel="stylesheet" href="css/profile-menu.css?v=20261224a" />
 
   <!-- Same theme, text size and motion choices as the news pages, applied before anything is drawn -->
   <script>
@@ -38,6 +39,23 @@
         var look = JSON.parse(localStorage.getItem("dd-site-settings-v1") || "{}").appearance || {};
         root.dataset.fontScale = look.fontSize || "md";
         root.dataset.reduceMotion = String(Boolean(look.reduceMotion));
+      } catch (_) {}
+    })();
+  </script>
+  <!-- Student profiles (js/profile.js): with no profile signed in, or a PIN not yet entered in this tab, go to the sign-in page first -->
+  <script>
+    (function () {
+      try {
+        var id = localStorage.getItem("dd-profile-active-v1");
+        var list = JSON.parse(localStorage.getItem("dd-profiles-v1") || "[]");
+        var p = null;
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) p = list[i];
+        var guest = localStorage.getItem("dd-profile-guest-v1") === "1";
+        var locked = p && p.pinHash && sessionStorage.getItem("dd-profile-unlocked") !== p.id;
+        if ((!p && !guest) || locked) {
+          document.documentElement.style.visibility = "hidden";
+          location.replace("login.html?next=" + encodeURIComponent("dashboard.html" + location.hash));
+        }
       } catch (_) {}
     })();
   </script>
@@ -334,9 +352,11 @@
   <script src="js/language.js?v=20261223b" defer></script>
   <script src="js/education-data.js?v=20261222j" defer></script>
   <script src="js/education-hub.js?v=20261222j" defer></script>
-  <script src="js/icons-3d.js?v=20261224a" defer></script>
-  <script src="js/dashboard.js?v=20261224b" defer></script>
-  <script src="js/study-vault.js?v=20261224a" defer></script>
+  <script src="js/icons-3d.js?v=20261224b" defer></script>
+  <script src="js/profile.js?v=20261224a" defer></script>
+  <script src="js/profile-menu.js?v=20261224a" defer></script>
+  <script src="js/dashboard.js?v=20261224c" defer></script>
+  <script src="js/study-vault.js?v=20261224b" defer></script>
   <script src="js/data.js?v=20261222d" defer></script>
   <script src="js/sections.js?v=20261219z" defer></script>
   <script src="js/gemini.js?v=20261222d" defer></script>

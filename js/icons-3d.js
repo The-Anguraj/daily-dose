@@ -50,6 +50,9 @@
     pdf: ["#fca5a5", "#b91c1c", `<g ${S}><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/></g><rect ${F} x="7.5" y="12" width="9" height="5" rx="1.2"/>`],
     pen: ["#f9a8d4", "#be185d", `<g ${S}><path d="M4 20l1.2-4.6L15.6 5a2.1 2.1 0 0 1 3 3L8.2 18.4z"/><path d="m13.8 6.8 3 3M12.5 20H20"/></g>`],
     lock: ["#86efac", "#15803d", `<g ${S}><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g><circle ${F} cx="12" cy="15.5" r="1.5"/>`],
+    user: ["#93c5fd", "#4338ca", `<g ${S}><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.9-3.9 3.9-6 7.5-6s6.6 2.1 7.5 6"/></g>`],
+    /* Letter tiles: the text inside the element becomes the face (exam tracks, student avatars) */
+    avatar: ["#8b7cf6", "#4338ca", ""],
     "track-upsc": ["#8b7cf6", "#4338ca", ""],
     "track-tnpsc": ["#34d399", "#047857", ""],
     "track-entrance": ["#38bdf8", "#0369a1", ""]
@@ -77,7 +80,8 @@
   const glyph = (name, depth) =>
     `<svg class="i3d__glyph${depth ? " i3d__glyph--depth" : ""}" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><use href="#i3d-${name}"></use></svg>`;
 
-  const letter = (text, depth) => `<span class="i3d__glyph i3d__letter${depth ? " i3d__glyph--depth" : ""}" aria-hidden="true">${text}</span>`;
+  const escText = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const letter = (text, depth) => `<span class="i3d__glyph i3d__letter${depth ? " i3d__glyph--depth" : ""}" aria-hidden="true">${escText(text)}</span>`;
 
   let bornUntil = 0;
 
@@ -85,7 +89,11 @@
     const name = el.dataset.i3d;
     const def = ICONS[name];
     if (!def) return;
-    const text = name.startsWith("track-") ? (el.textContent.trim() || name.slice(6, 7)).toUpperCase().slice(0, 2) : "";
+    const text = name.startsWith("track-")
+      ? (el.textContent.trim() || name.slice(6, 7)).toUpperCase().slice(0, 2)
+      : name === "avatar"
+        ? [...(el.textContent.trim() || "DD")].slice(0, 2).join("").toUpperCase()
+        : "";
     /* --ia/--ib feed --a/--b in the CSS, so states (locked, done) can override them */
     el.style.setProperty("--ia", def[0]);
     el.style.setProperty("--ib", def[1]);

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Daily Dose Study Space</title>
+  <meta name="description"
+    content="Sign in to your Daily Dose study profile, or create one in a minute. Your profile and progress stay on this device." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0B0F17" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/tokens.css?v=20261222d" />
+  <link rel="stylesheet" href="css/brand.css?v=20261223a" />
+  <link rel="stylesheet" href="css/icons-3d.css?v=20261224a" />
+  <link rel="stylesheet" href="css/login.css?v=20261224a" />
+
+  <!-- Same theme and motion choices as the rest of the site, applied before anything is drawn -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        root.dataset.theme = localStorage.getItem("dd-theme") ||
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var look = JSON.parse(localStorage.getItem("dd-site-settings-v1") || "{}").appearance || {};
+        root.dataset.reduceMotion = String(Boolean(look.reduceMotion));
+      } catch (_) {}
+    })();
+  </script>
+</head>
+
+<body class="lg">
+  <a class="skip-link" href="#lgMain">Skip to sign in</a>
+
+  <div class="lg-shell">
+    <!-- Brand side: what the Study Space is, with a 3D icon constellation that follows the pointer -->
+    <aside class="lg-brand" id="lgBrand">
+      <a class="dd-brand-lockup dd-brand-lockup--on-dark lg-brand__logo" href="index.html" aria-label="Daily Dose home">
+        <img class="dd-brand-lockup__icon" src="assets/images/favicon.svg" width="40" height="40" alt="" />
+        <span class="dd-brand-lockup__text"><span class="dd-brand-lockup__name">Daily Dose<span
+              class="dd-brand-lockup__dot" aria-hidden="true"></span></span></span>
+      </a>
+
+      <div class="lg-orbit" aria-hidden="true">
+        <span class="lg-orbit__i lg-orbit__i--1"><span class="i3d" data-i3d="affairs" style="--s:64px">📰</span></span>
+        <span class="lg-orbit__i lg-orbit__i--2"><span class="i3d" data-i3d="quiz" style="--s:52px">⏱</span></span>
+        <span class="lg-orbit__i lg-orbit__i--3"><span class="i3d i3d--round" data-i3d="trophy" style="--s:72px">🏆</span></span>
+        <span class="lg-orbit__i lg-orbit__i--4"><span class="i3d" data-i3d="planner" style="--s:48px">🗂</span></span>
+        <span class="lg-orbit__i lg-orbit__i--5"><span class="i3d" data-i3d="ai" style="--s:56px">✦</span></span>
+        <span class="lg-orbit__i lg-orbit__i--6"><span class="i3d" data-i3d="pyq" style="--s:44px">📚</span></span>
+      </div>
+
+      <div class="lg-brand__body">
+        <p class="lg-brand__kicker">Daily Dose Study Space</p>
+        <h1 class="lg-brand__title">Your exam prep, all in one place.</h1>
+        <p class="lg-brand__lead">UPSC, TNPSC and JEE · NEET · CUET: daily plans, timed tests, notes and progress that
+          keeps count for you.</p>
+        <ul class="lg-perks">
+          <li><span class="i3d" data-i3d="planner" style="--s:34px">🗂</span>
+            <span><strong>A plan for every day</strong><small>Study plan, streaks and a daily goal that fits you</small></span>
+          </li>
+          <li><span class="i3d" data-i3d="quiz" style="--s:34px">⏱</span>
+            <span><strong>Practise like the real exam</strong><small>Timed tests with accuracy you can track</small></span>
+          </li>
+          <li><span class="i3d" data-i3d="lock" style="--s:34px">🔒</span>
+            <span><strong>Private by design</strong><small>Your profile stays on this device. No email or password.</small></span>
+          </li>
+        </ul>
+      </div>
+
+      <figure class="lg-quote">
+        <blockquote>“Dream, dream, dream. Dreams transform into thoughts and thoughts result in action.”</blockquote>
+        <figcaption>Dr. A.P.J. Abdul Kalam</figcaption>
+      </figure>
+    </aside>
+
+    <!-- Sign-in side: the views are drawn by js/login.js -->
+    <main class="lg-main" id="lgMain" tabindex="-1">
+      <div class="lg-card" id="lgView">
+        <noscript>
+          <h2 class="lg-title">Turn on JavaScript</h2>
+          <p class="lg-sub">Profiles are created and saved in your browser, so this page needs JavaScript.</p>
+        </noscript>
+      </div>
+      <p class="lg-foot">
+        <a href="index.html">← Back to Daily Dose</a>
+        <span aria-hidden="true">·</span>
+        <a href="privacy.html#profiles">How profiles are stored</a>
+      </p>
+    </main>
+  </div>
+
+  <input type="file" id="lgRestoreFile" accept="application/json,.json" hidden />
+
+  <script src="js/icons-3d.js?v=20261224b" defer></script>
+  <script src="js/profile.js?v=20261224a" defer></script>
+  <script src="js/login.js?v=20261224a" defer></script>
+</body>
+
+</html>

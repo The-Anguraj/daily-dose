@@ -1,0 +1,156 @@
+/* ==========================================================================
+   Daily Dose — profile button and menu in the Study Space top bar
+   (css/profile-menu.css, used with js/profile-menu.js)
+   ========================================================================== */
+
+.cu-profile {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cu-profile__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.6rem 0 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--cu-border);
+  background: var(--cu-card);
+  color: var(--cu-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.cu-profile__btn:hover,
+.cu-profile__btn[aria-expanded="true"] {
+  border-color: var(--cu-purple);
+  box-shadow: 0 6px 16px -8px rgba(123, 104, 238, 0.6);
+}
+
+.cu-profile__name {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cu-profile__caret {
+  font-size: 0.7rem;
+  color: var(--cu-muted);
+}
+
+.cu-profile__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 900;
+  width: min(270px, calc(100vw - 1.5rem));
+  padding: 0.45rem;
+  border-radius: 16px;
+  border: 1px solid var(--cu-border);
+  background: var(--cu-card);
+  color: var(--cu-ink);
+  box-shadow: 0 22px 48px -18px rgba(15, 23, 42, 0.4);
+  animation: cu-profile-in 180ms ease-out;
+}
+
+.cu-profile__menu[hidden] {
+  display: none;
+}
+
+@keyframes cu-profile-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+.cu-profile__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.65rem 0.75rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--cu-border);
+}
+
+.cu-profile__head strong {
+  display: block;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 11rem;
+}
+
+.cu-profile__head small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--cu-muted);
+}
+
+.cu-profile__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cu-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cu-profile__item:hover,
+.cu-profile__item:focus-visible {
+  background: var(--cu-hover);
+}
+
+.cu-profile__item--out {
+  color: #b91c1c;
+}
+
+html[data-theme="dark"] .cu-profile__item--out {
+  color: #fca5a5;
+}
+
+.cu-profile__item--out .i3d--glyph {
+  --gc: currentColor;
+}
+
+/* Phones: just the avatar */
+@media (max-width: 640px) {
+  .cu-profile__name,
+  .cu-profile__caret {
+    display: none;
+  }
+
+  .cu-profile__btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .cu-profile__signin {
+    width: clamp(34px, 10.5vw, 40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cu-profile__menu {
+    animation: none;
+  }
+}

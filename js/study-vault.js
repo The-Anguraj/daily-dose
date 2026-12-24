@@ -13,7 +13,8 @@
 
 (() => {
   const NOTES_KEY = "dd-edu-my-notes-v1";
-  const DB_NAME = "dd-doc-vault-db";
+  /* Each student profile keeps its own files (js/profile.js picks the database) */
+  const DB_NAME = window.DD_PROFILE?.vaultDb?.() || "dd-doc-vault-db";
   const DB_STORE = "files";
   const QUOTA_MB = 50;
   const QUOTA = QUOTA_MB * 1024 * 1024;
