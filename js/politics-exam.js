@@ -336,6 +336,11 @@
           ${Object.entries(EXAMS).map(([k, label]) => `<button type="button" data-pe-exam="${k}" aria-pressed="${view.exam === k}">${label}</button>`).join("")}
         </div>
       </div>
+      <a class="pe-tree" href="how-india-is-governed.html">
+        <span class="pe-tree__icon" aria-hidden="true">◆</span>
+        <span class="pe-tree__text"><strong>How India is governed</strong><span>An interactive tree of the Union, State, District and Local government: who does what, who is accountable, and practice questions.</span></span>
+        <span class="pe-tree__go" aria-hidden="true">Explore →</span>
+      </a>
       <div class="pe-filters" role="group" aria-label="Filter stories by syllabus topic"></div>
       <div class="pe-lens__foot">
         <p class="pe-stats"></p>

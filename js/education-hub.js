@@ -874,8 +874,8 @@
                   <span class="gs-pill gs-pill--gs2">${esc(q.topic)}</span>
                   <span class="gs-pill gs-pill--tn">${esc(q.level.toUpperCase())} TEST</span>
                 </div>
-                ${biMode !== "ta" ? `<p class="quiz-q__stem">${qi + 1}. ${esc(q.q)}</p>` : `<p class="quiz-q__stem">${qi + 1}. ${esc(q.qTa)}</p>`}
-                ${biMode === "side" ? `<p class="quiz-q__ta">${esc(q.qTa)}</p>` : ""}
+                ${biMode !== "ta" || !q.qTa ? `<p class="quiz-q__stem">${qi + 1}. ${esc(q.q)}</p>` : `<p class="quiz-q__stem">${qi + 1}. ${esc(q.qTa)}</p>`}
+                ${biMode === "side" && q.qTa ? `<p class="quiz-q__ta">${esc(q.qTa)}</p>` : ""}
                 <div class="quiz-opts">
                   ${optOrder.get(q)
                     .map((oi, pos) => {
