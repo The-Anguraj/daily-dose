@@ -1074,10 +1074,10 @@
     };
 
     /* ---- Study tutor -------------------------------------------------------
-       With a Gemini key the full instruction goes to the model. Without one we
+       With a connected AI (Gemini, ChatGPT or Claude) the full instruction goes to the model. Without one we
        answer from the hub's own study bank + Wikipedia, and say so plainly. */
     const examName = () => TRACK_INFO[activeTrack].label;
-    const KEY_TIP = "*Connect a Gemini key in ⚙ Settings for full AI answers.*";
+    const KEY_TIP = "*For full AI answers, connect Gemini, ChatGPT or Claude with your own key in ⚙ Settings.*";
 
     const wikiBackground = async (title) => {
       try {
@@ -1169,7 +1169,7 @@
             return { text: `**${w.title}**\n\n${w.text}\n\n${KEY_TIP}`, sourceLabel: "Live Wikipedia", isLiveSource: true, sources: wikiSources(w) };
           }
           return {
-            text: `I don't have an answer to that in the free study bank.\n\n- Try a shorter topic name, such as **"Nephron"** or **"Fundamental Rights"**.\n- For worked, step-by-step solutions, connect a Gemini key in **⚙ Settings**.`,
+            text: `I don't have an answer to that in the free study bank.\n\n- Try a shorter topic name, such as **"Nephron"** or **"Fundamental Rights"**.\n- For worked, step-by-step solutions, connect Gemini, ChatGPT or Claude with your own key in **⚙ Settings**.`,
             sourceLabel: "Study Bank"
           };
         }

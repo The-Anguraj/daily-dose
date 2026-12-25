@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="css/icons-3d.css?v=20261224a" />
   <link rel="stylesheet" href="css/study-promo.css?v=20261225a" />
   <link rel="stylesheet" href="css/politics-exam.css?v=20261226b" />
+  <link rel="stylesheet" href="css/ai-engines.css?v=20261226c" />
 </head>
 
 <body>
@@ -763,8 +764,8 @@
       <div class="gemini-head-actions">
         <button class="gemini-icon-btn" type="button" id="geminiExportBtn" aria-label="Export chat transcript"
           title="Download chat">⤓</button>
-        <button class="gemini-icon-btn" type="button" id="geminiSettingsBtn" aria-label="API settings"
-          title="Connect Live Gemini API Key">⚙</button>
+        <button class="gemini-icon-btn" type="button" id="geminiSettingsBtn" aria-label="AI settings: connect Gemini, ChatGPT or Claude"
+          title="Connect Gemini, ChatGPT or Claude">⚙</button>
         <button class="gemini-icon-btn" type="button" id="geminiClearBtn" aria-label="Clear conversation"
           title="Clear chat">🗑</button>
         <button class="gemini-icon-btn" type="button" id="geminiCloseBtn" aria-label="Close AskAzmuth"
@@ -772,39 +773,13 @@
       </div>
     </div>
 
-    <!-- Optional Live Gemini API Configuration (BYOK, stored locally only) -->
+    <!-- AI settings: Gemini, ChatGPT or Claude on the student's own key, stored only in this browser. js/gemini.js fills this panel. -->
     <div class="gemini-settings" id="geminiSettingsPanel">
       <div class="gemini-settings__head">
-        <span>Optional: Connect Google Gemini API</span>
-        <a class="gemini-settings__link" href="https://aistudio.google.com/apikey" target="_blank"
-          rel="noopener noreferrer">Get Free Key ↗</a>
+        <span>Connect an AI model</span>
       </div>
-      <label>
-        Gemini API Key (upgrades to full LLM reasoning)
-        <input class="gemini-settings__input" id="geminiApiKeyInput" type="password"
-          placeholder="AIza... (stored only in this browser)" autocomplete="off" />
-      </label>
-      <label>
-        Model
-        <select class="gemini-settings__select" id="geminiModelSelect">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast + Recommended)</option>
-          <option value="gemini-3.8-flash">gemini-3.8-flash (Deep Analysis)</option>
-        </select>
-      </label>
-      <div class="gemini-settings__row">
-        <span>Google Search Grounding (Live News)</span>
-        <input type="checkbox" id="geminiSearchToggle" checked />
-      </div>
-      <div class="gemini-settings__actions">
-        <button class="ad-card__btn" type="button" id="geminiSaveKeyBtn"
-          style="padding:0.42rem 0.9rem;font-size:0.76rem">Save Key</button>
-        <button class="tool-chip" type="button" id="geminiTestKeyBtn">Test</button>
-        <button class="tool-chip" type="button" id="geminiRemoveKeyBtn">Use Free Mode</button>
-      </div>
-      <p class="gemini-test-status" id="geminiTestStatus" hidden></p>
-      <p class="gemini-settings__note">Without a key, Smart Live Mode answers real questions using live Wikipedia,
-        Open-Meteo weather, Google News India, and every article in this edition. Add a free Google AI Studio key for
-        full conversational Gemini AI.</p>
+      <p class="gemini-settings__note">Connect Gemini, ChatGPT or Claude with your own API key. Without a key, Smart Live Mode
+        answers from live Wikipedia, Open-Meteo weather, Google News India and this edition.</p>
     </div>
 
     <!-- Active Article Context Chip -->
@@ -850,8 +825,8 @@
           </svg>
         </button>
       </form>
-      <p class="gemini-composer__hint">Smart Live Mode uses Wikipedia, Open-Meteo &amp; Google News free · Add Gemini
-        key in ⚙ for full AI</p>
+      <p class="gemini-composer__hint">Free mode answers from Wikipedia, Open-Meteo &amp; Google News · For full AI,
+        tap Gemini, ChatGPT or Claude above</p>
     </div>
   </aside>
 
@@ -1147,7 +1122,7 @@
   <script src="js/adsense.js?v=20261219ad" defer></script>
   <script src="js/app.js?v=20261226a" defer></script>
   <script src="js/google-news.js?v=20261226a" defer></script>
-  <script src="js/gemini.js?v=20261222d" defer></script>
+  <script src="js/gemini.js?v=20261226c" defer></script>
   <script src="js/ui-2027.js?v=20261219k" defer></script>
   <script src="js/weather-fx.js?v=20261224x" defer></script>
   <script src="js/trending-intro.js?v=20261225b" defer></script>

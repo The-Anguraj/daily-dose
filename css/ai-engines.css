@@ -1,0 +1,179 @@
+/* ==========================================================================
+   Daily Dose — AskAzmuth AI engines (js/gemini.js)
+   The "Answer with" switch (Free · Gemini · ChatGPT · Claude) under the chat
+   header, and the engine tabs in the ⚙ settings panel.
+   ========================================================================== */
+
+.gemini-drawer {
+  --ai-free: #64748b;
+  --ai-gemini: #2563eb;
+  --ai-openai: #0f766e;
+  --ai-claude: #c2410c;
+}
+:root[data-theme="dark"] .gemini-drawer {
+  --ai-free: #94a3b8;
+  --ai-gemini: #93c5fd;
+  --ai-openai: #5eead4;
+  --ai-claude: #fdba74;
+}
+
+.ai-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- "Answer with" switch ---------- */
+.ai-engine-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+.ai-engine {
+  --c: var(--ai-free);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.ai-engine--gemini { --c: var(--ai-gemini); }
+.ai-engine--openai { --c: var(--ai-openai); }
+.ai-engine--claude { --c: var(--ai-claude); }
+.ai-engine:hover {
+  border-color: var(--c);
+}
+.ai-engine:focus-visible,
+.ai-tab:focus-visible {
+  outline: 3px solid var(--text-accent);
+  outline-offset: 2px;
+}
+.ai-engine__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex: none;
+}
+.ai-engine[aria-pressed="true"] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, var(--bg-elevated));
+  box-shadow: inset 0 0 0 1px var(--c);
+}
+.ai-engine__add {
+  display: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: -0.2rem;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.ai-engine.needs-key .ai-engine__add {
+  display: grid;
+}
+.ai-engine:not(.needs-key) .ai-engine__need {
+  display: none;
+}
+
+/* ---------- Settings panel: one tab per engine ---------- */
+.ai-tabs {
+  display: flex;
+  gap: 0.35rem;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+.ai-tab {
+  flex: 1;
+  min-height: 34px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ai-tab[aria-pressed="true"] {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  box-shadow: inset 0 -2px 0 var(--text-accent);
+}
+.ai-tab__ok {
+  color: #047857;
+}
+:root[data-theme="dark"] .ai-tab__ok {
+  color: #6ee7b7;
+}
+.gemini-settings .ai-inline-label {
+  flex-direction: row;
+  font-weight: 600;
+}
+
+/* Keep the four engines on one row on phones */
+@media (max-width: 480px) {
+  .ai-engine-bar {
+    gap: 0.35rem;
+    padding: 0.55rem 0.8rem;
+  }
+  .ai-engine {
+    padding: 0.3rem 0.55rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-engine {
+    transition: none;
+  }
+}
+
+/* Readable status colours in the settings panel and header badge */
+.gemini-settings .gemini-settings__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--text-accent);
+}
+.gemini-settings .gemini-settings__note {
+  color: var(--text-secondary);
+}
+.gemini-settings .gemini-test-status.is-ok,
+.gemini-mode-badge.is-live {
+  color: #047857;
+}
+.gemini-settings .gemini-test-status.is-err {
+  color: #b91c1c;
+}
+:root[data-theme="dark"] .gemini-settings .gemini-test-status.is-ok,
+:root[data-theme="dark"] .gemini-mode-badge.is-live {
+  color: #6ee7b7;
+}
+:root[data-theme="dark"] .gemini-settings .gemini-test-status.is-err {
+  color: #fca5a5;
+}

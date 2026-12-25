@@ -6,8 +6,9 @@
    3. Live Google News India RSS (en-IN) for breaking/topic searches
    4. Full Daily Dose Edition RAG (all articles + 9 verified desks + memory)
    5. Natural conversation, calculator, time/date, voice input & chat export
-   6. Optional BYOK Official Google Gemini API (3.5 Flash-Lite / 3.8 Flash) with
-      Google Search Grounding & live connection tester
+   6. Optional bring-your-own-key AI: Google Gemini (with Google Search
+      Grounding), OpenAI ChatGPT or Anthropic Claude. Each student pastes their
+      own key; it stays in this browser and goes only to that company's API.
    ========================================================================== */
 
 (() => {
@@ -30,15 +31,62 @@
     } catch (_) {}
   };
 
-  let config = {
-    apiKey: "",
-    model: "gemini-3.5-flash-lite",
-    grounding: true,
-    ...loadJSON(STORAGE_KEY, {})
+  /* The AI engines a student can connect with their own API key. ChatGPT and Claude
+     need an API account with billing (a ChatGPT Plus or Claude Pro subscription
+     doesn't include API use). The "Test key" button also lists the models a key
+     can use, in case a company renames its models. */
+  const ENGINES = {
+    gemini: {
+      name: "Gemini",
+      company: "Google",
+      keyUrl: "https://aistudio.google.com/apikey",
+      keyLabel: "Get a free key",
+      keyHint: "AIza…",
+      search: true,
+      models: [["gemini-3.5-flash-lite", "fast, recommended"], ["gemini-3.8-flash", "deep analysis"]]
+    },
+    openai: {
+      name: "ChatGPT",
+      company: "OpenAI",
+      keyUrl: "https://platform.openai.com/api-keys",
+      keyLabel: "Get a key",
+      keyHint: "sk-…",
+      models: [["gpt-6.3-astra", "most capable"], ["gpt-6-luna", "fastest, lowest cost"]]
+    },
+    claude: {
+      name: "Claude",
+      company: "Anthropic",
+      keyUrl: "https://console.anthropic.com/settings/keys",
+      keyLabel: "Get a key",
+      keyHint: "sk-ant-…",
+      models: [["claude-opus-5-6", "most capable"], ["claude-sonnet-5-6", "fast, balanced"], ["claude-haiku-5-5", "fastest, lowest cost"]]
+    }
   };
+
+  const savedConfig = loadJSON(STORAGE_KEY, {}) || {};
+  let config = {
+    provider: "",
+    grounding: true,
+    ...savedConfig,
+    keys: { ...(savedConfig.keys || {}) },
+    models: { ...(savedConfig.models || {}) },
+    found: { ...(savedConfig.found || {}) }
+  };
+  /* Settings saved before ChatGPT and Claude were added held a single Gemini key */
+  if (savedConfig.apiKey && !config.keys.gemini) config.keys.gemini = savedConfig.apiKey;
+  if (savedConfig.model && !config.models.gemini) config.models.gemini = savedConfig.model;
+  delete config.apiKey;
+  delete config.model;
   /* Google retired the 2.5 models on 1 Dec 2026 — move saved settings to their replacements */
   const RETIRED_MODELS = { "gemini-2.5-flash": "gemini-3.5-flash-lite", "gemini-2.5-pro": "gemini-3.8-flash" };
-  config.model = RETIRED_MODELS[config.model] || config.model;
+  if (config.models.gemini) config.models.gemini = RETIRED_MODELS[config.models.gemini] || config.models.gemini;
+  if (config.provider !== "free" && !ENGINES[config.provider]) config.provider = config.keys.gemini ? "gemini" : "free";
+
+  const keyOf = (p) => String(config.keys[p] || "").trim();
+  const modelOf = (p) => config.models[p] || ENGINES[p].models[0][0];
+  /* A connected engine answers; otherwise Smart Live Mode (free) does */
+  const isLive = () => Boolean(ENGINES[config.provider]) && Boolean(keyOf(config.provider));
+  const saveConfig = () => saveJSON(STORAGE_KEY, config);
 
   let activeArticle = null;
   let busy = false;
@@ -87,6 +135,14 @@
         }
         continue;
       }
+      if (/^#{1,6}\s+/.test(line)) {
+        if (inList) {
+          out.push("</ul>");
+          inList = false;
+        }
+        out.push(`<p><strong>${inlineFmt(line.replace(/^#{1,6}\s+/, "").replace(/\*\*/g, ""))}</strong></p>`);
+        continue;
+      }
       if (/^[-*•]\s+/.test(line)) {
         if (!inList) {
           out.push("<ul>");
@@ -112,19 +168,40 @@
   function updateModeUI() {
     const badge = el("geminiModeBadge");
     const text = el("geminiModeText");
-    if (!badge || !text) return;
-    const isLive = Boolean(config.apiKey.trim());
-    badge.classList.toggle("is-live", isLive);
-    if (isLive) {
-      text.textContent = config.grounding
-        ? `Live ${config.model} · Search Grounded`
-        : `Live ${config.model}`;
-    } else {
-      text.textContent = "Smart Live Mode (Free · No Key)";
+    if (badge && text) {
+      const live = isLive();
+      const p = config.provider;
+      badge.classList.toggle("is-live", live);
+      text.textContent = live
+        ? `${ENGINES[p].name} · ${modelOf(p)}${p === "gemini" && config.grounding ? " · Search Grounded" : ""}`
+        : "Smart Live Mode (Free · No Key)";
     }
-    if (el("geminiApiKeyInput")) el("geminiApiKeyInput").value = config.apiKey;
-    if (el("geminiModelSelect")) el("geminiModelSelect").value = config.model;
-    if (el("geminiSearchToggle")) el("geminiSearchToggle").checked = config.grounding;
+    const hint = el("geminiDrawer")?.querySelector(".gemini-composer__hint");
+    if (hint) {
+      hint.textContent = isLive()
+        ? `Answering with ${ENGINES[config.provider].name} on your own key · Tap Free above to switch`
+        : "Free mode answers from Wikipedia, Open-Meteo & Google News · For full AI, tap Gemini, ChatGPT or Claude above";
+    }
+    paintEngineBar();
+  }
+
+  /* "Answer with" switch at the top of the chat */
+  function paintEngineBar() {
+    const bar = el("aiEngineBar");
+    if (!bar) return;
+    const current = isLive() ? config.provider : "free";
+    bar.querySelectorAll("[data-ai-engine]").forEach((b) => {
+      const p = b.dataset.aiEngine;
+      const needsKey = p !== "free" && !keyOf(p);
+      b.setAttribute("aria-pressed", String(p === current));
+      b.classList.toggle("needs-key", needsKey);
+      b.title =
+        p === "free"
+          ? "Free answers from live Wikipedia, weather, Google News and this edition"
+          : needsKey
+            ? `Add your own ${ENGINES[p].name} API key to use ${ENGINES[p].name}`
+            : `Answer with ${ENGINES[p].name} (${modelOf(p)})`;
+    });
   }
 
   function setContext(article) {
@@ -153,6 +230,7 @@
     el("geminiDrawer")?.setAttribute("aria-hidden", "true");
     el("geminiBackdrop")?.classList.remove("is-open");
     el("geminiSettingsPanel")?.classList.remove("is-open");
+    el("geminiSettingsBtn")?.setAttribute("aria-expanded", "false");
   }
 
   function buildExtrasHtml({ citations = [], sources = [], followups = [] }) {
@@ -458,7 +536,7 @@
     }
     if (/(who are you|what can you do|your name|help me)/i.test(q)) {
       return {
-        text: `I'm **AskAzmuth** — your interactive Daily Dose newsroom & study companion!\n\n- **Free Smart Live Mode (active now):** Uses live **Wikipedia**, **Open-Meteo Weather**, **Google News India**, and all **9 Daily Dose desks**.\n- **Voice & History:** Tap the mic icon to speak, and your chat saves automatically.\n- **Full Gemini LLM:** Optionally add a free Google AI Studio key in **⚙ Settings** for deep reasoning & Search Grounding.`,
+        text: `I'm **AskAzmuth** — your interactive Daily Dose newsroom & study companion!\n\n- **Free Smart Live Mode (active now):** Uses live **Wikipedia**, **Open-Meteo Weather**, **Google News India**, and all **9 Daily Dose desks**.\n- **Voice & History:** Tap the mic icon to speak, and your chat saves automatically.\n- **Gemini, ChatGPT or Claude:** Optionally connect one with your own API key in **⚙ Settings** for full AI answers.`,
         sourceLabel: "AskAzmuth",
         followups: ["60-sec briefing", "Latest tech news", "Who is Thalapathy Vijay?", "What time is it?"]
       };
@@ -558,8 +636,8 @@
     /* 7. Translation hint */
     if (/(tamil|hindi|spanish|french|translate)/i.test(q)) {
       return {
-        text: `Live multi-language translation needs the **Google Gemini API** key.\n\n- Tap **⚙ Settings** at the top right\n- Click **Get Free Key ↗** from Google AI Studio\n- Paste your key and ask again to translate any story!`,
-        sourceLabel: "Gemini Tip",
+        text: `Live translation needs an AI model.\n\n- Tap **Gemini**, **ChatGPT** or **Claude** at the top of this chat\n- Paste your own API key (Gemini has a free one)\n- Ask again to translate any story!`,
+        sourceLabel: "AI Tip",
         citations: activeArticle ? [activeArticle] : [],
         followups: ["60-sec briefing", "Live news on India"]
       };
@@ -711,78 +789,176 @@
     } catch (_) {}
 
     return {
-      text: `I couldn't reach a live match for **"${prompt}"** right now.\n\n- Try asking **"Who is Sundar Pichai?"**, **"Weather in Delhi"**, **"Latest news on cricket"**, or **"60-sec briefing"**.\n- Or add a free **Google Gemini API key** in **⚙ Settings** for full AI answers on anything!`,
+      text: `I couldn't reach a live match for **"${prompt}"** right now.\n\n- Try asking **"Who is Sundar Pichai?"**, **"Weather in Delhi"**, **"Latest news on cricket"**, or **"60-sec briefing"**.\n- Or connect **Gemini**, **ChatGPT** or **Claude** with your own key in **⚙ Settings** for full AI answers on anything!`,
       sourceLabel: "AskAzmuth",
       citations: [ARTICLES.heroLead, BREAKING_STORIES[0]],
       followups: ["Who is Sundar Pichai?", "Weather in Chennai", "60-sec briefing"]
     };
   }
 
-  /* Live Official Google Gemini API (BYOK) */
-  async function callLiveGemini(prompt, maxOutputTokens = 800) {
+  /* ---------- Connected AI engines (bring your own key) ---------- */
+
+  function systemText() {
     const editionSummary = ALL_ARTICLES.slice(0, 14)
       .map((a) => `[${a.category}] ${a.title}`)
       .join("\n");
-
     const contextBlock = activeArticle
       ? `\n\nActive Article:\nTitle: ${activeArticle.title}\nCategory: ${activeArticle.category}\nBody: ${(activeArticle.body || [activeArticle.excerpt || ""]).join(" ")}`
       : "";
+    let today = "";
+    try {
+      today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    } catch (_) {}
+    return `You are AskAzmuth, the AI assistant inside the "Daily Dose" newspaper and exam-prep website by Azmuth Company, used by Indian students preparing for UPSC, TNPSC, JEE, NEET and CUET. Be crisp, helpful, conversational, and factual. Use short bullet points when helpful. If you are not sure of a fact, date or number, say so instead of guessing. Today is ${today}. Current edition headlines:\n${editionSummary}${contextBlock}`;
+  }
 
-    const sysText = `You are AskAzmuth, the live AI assistant inside the "Daily Dose" newspaper website by Azmuth Company. Be crisp, helpful, conversational, and factual. Use short bullet points when helpful. Current edition headlines:\n${editionSummary}${contextBlock}`;
+  /* The chat so far as alternating user and assistant turns, ending with the prompt.
+     sendPrompt() has already added the prompt's own message to history. */
+  function chatTurns(prompt) {
+    const past = history
+      .slice(0, -1)
+      .slice(-8)
+      .filter((m) => m && m.text)
+      .map((m) => ({ role: m.role === "bot" ? "assistant" : "user", text: String(m.text) }));
+    const turns = [];
+    [...past, { role: "user", text: prompt }].forEach((turn) => {
+      const last = turns[turns.length - 1];
+      if (last && last.role === turn.role) {
+        /* A question left without an answer (its request failed) is dropped */
+        if (turn.role === "user") last.text = turn.text;
+        else last.text += `\n\n${turn.text}`;
+      } else turns.push({ ...turn });
+    });
+    while (turns.length && turns[0].role !== "user") turns.shift();
+    return turns;
+  }
 
-    const contents = [
-      ...history.slice(-8).map((m) => ({
-        role: m.role === "bot" ? "model" : "user",
-        parts: [{ text: m.text }]
-      })),
-      { role: "user", parts: [{ text: prompt }] }
-    ];
+  async function apiError(res) {
+    let msg = `HTTP ${res.status}`;
+    try {
+      const j = await res.json();
+      msg = j?.error?.message || j?.message || msg;
+    } catch (_) {}
+    if (res.status === 401 || res.status === 403) msg += " (the key was not accepted)";
+    if (res.status === 429) msg += " (too many requests, or the account is out of credit)";
+    return new Error(msg);
+  }
 
+  const liveResult = (text, label, sources = []) => ({
+    text,
+    sources,
+    citations: [],
+    sourceLabel: label,
+    isLiveSource: true,
+    followups: ["Tell me more", "60-sec briefing"]
+  });
+
+  /* Google Gemini, with optional Google Search Grounding */
+  async function callGemini(prompt, maxOutputTokens) {
+    const model = modelOf("gemini");
     const body = {
-      systemInstruction: { parts: [{ text: sysText }] },
-      contents,
+      systemInstruction: { parts: [{ text: systemText() }] },
+      contents: chatTurns(prompt).map((turn) => ({ role: turn.role === "assistant" ? "model" : "user", parts: [{ text: turn.text }] })),
       generationConfig: { temperature: 0.5, maxOutputTokens }
     };
     if (config.grounding) body.tools = [{ google_search: {} }];
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      config.model
-    )}:generateContent?key=${encodeURIComponent(config.apiKey.trim())}`;
-
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-
-    if (!res.ok) {
-      let errMsg = `HTTP ${res.status}`;
-      try {
-        const ej = await res.json();
-        errMsg = ej?.error?.message || errMsg;
-      } catch (_) {}
-      throw new Error(errMsg);
-    }
-
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(keyOf("gemini"))}`;
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw await apiError(res);
     const data = await res.json();
     const cand = data?.candidates?.[0];
     const reply = cand?.content?.parts?.map((p) => p.text || "").join("") || "Empty response from Gemini.";
     const sources = (cand?.groundingMetadata?.groundingChunks || [])
       .filter((c) => c.web?.uri)
       .slice(0, 4)
-      .map((c) => ({
-        title: c.web.title || new URL(c.web.uri).hostname,
-        uri: c.web.uri
-      }));
+      .map((c) => ({ title: c.web.title || new URL(c.web.uri).hostname, uri: c.web.uri }));
+    return liveResult(reply, `Gemini · ${model}`, sources);
+  }
 
-    return {
-      text: reply,
-      sources,
-      citations: [],
-      sourceLabel: `Live ${config.model}`,
-      isLiveSource: true,
-      followups: ["Tell me more", "60-sec briefing"]
-    };
+  /* OpenAI ChatGPT (Chat Completions API) */
+  async function callOpenAI(prompt, maxTokens) {
+    const model = modelOf("openai");
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${keyOf("openai")}` },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "system", content: systemText() }, ...chatTurns(prompt).map((turn) => ({ role: turn.role, content: turn.text }))],
+        /* Newer models count their thinking in this limit, so leave room for it */
+        max_completion_tokens: Math.max(4000, maxTokens * 3)
+      })
+    });
+    if (!res.ok) throw await apiError(res);
+    const data = await res.json();
+    const choice = data?.choices?.[0];
+    let reply = choice?.message?.content || "";
+    if (Array.isArray(reply)) reply = reply.map((part) => part.text || "").join("");
+    if (!reply.trim()) {
+      throw new Error(choice?.finish_reason === "length" ? "The answer ran out of room before it finished. Try a shorter question." : "Empty answer from ChatGPT.");
+    }
+    if (choice?.finish_reason === "length") reply += "\n\n*(Answer cut short.)*";
+    return liveResult(reply, `ChatGPT · ${model}`);
+  }
+
+  /* Anthropic Claude (Messages API). Anthropic asks browser apps to send the
+     direct-browser-access header; the key is the student's own. */
+  async function callClaude(prompt, maxTokens) {
+    const model = modelOf("claude");
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": keyOf("claude"),
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: Math.max(1500, maxTokens),
+        system: systemText(),
+        messages: chatTurns(prompt).map((turn) => ({ role: turn.role, content: turn.text }))
+      })
+    });
+    if (!res.ok) throw await apiError(res);
+    const data = await res.json();
+    let reply = (data?.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    if (!reply) throw new Error("Empty answer from Claude.");
+    if (data.stop_reason === "max_tokens") reply += "\n\n*(Answer cut short.)*";
+    return liveResult(reply, `Claude · ${model}`);
+  }
+
+  function callLive(prompt, maxTokens = 800) {
+    if (config.provider === "openai") return callOpenAI(prompt, maxTokens);
+    if (config.provider === "claude") return callClaude(prompt, maxTokens);
+    return callGemini(prompt, maxTokens);
+  }
+
+  /* "Test key": lists the models the key can use. Listing models costs nothing. */
+  async function listModels(p, key) {
+    if (p === "gemini") {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(key)}`);
+      if (!res.ok) throw await apiError(res);
+      const data = await res.json();
+      return (data.models || [])
+        .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini/i.test(m.name))
+        .map((m) => String(m.name).replace(/^models\//, ""));
+    }
+    if (p === "openai") {
+      const res = await fetch("https://api.openai.com/v1/models", { headers: { Authorization: `Bearer ${key}` } });
+      if (!res.ok) throw await apiError(res);
+      const data = await res.json();
+      return (data.data || [])
+        .map((m) => m.id)
+        .filter((id) => /^(gpt|chatgpt|o\d)/i.test(id) && !/(audio|realtime|transcribe|tts|image|embed|search|moderation|whisper|dall|sora|instruct)/i.test(id))
+        .sort()
+        .reverse();
+    }
+    const res = await fetch("https://api.anthropic.com/v1/models?limit=100", {
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }
+    });
+    if (!res.ok) throw await apiError(res);
+    const data = await res.json();
+    return (data.data || []).map((m) => m.id).filter((id) => /^claude/i.test(id));
   }
 
   /* tutor (optional): { apiPrompt, offline } — see DD_GEMINI.askTutor */
@@ -800,9 +976,10 @@
     persistHistory();
     showTyping();
 
+    const live = isLive();
     try {
-      const result = config.apiKey.trim()
-        ? await callLiveGemini(tutor?.apiPrompt || prompt, tutor ? 2400 : undefined)
+      const result = live
+        ? await callLive(tutor?.apiPrompt || prompt, tutor ? 2400 : undefined)
         : tutor?.offline
           ? await tutor.offline()
           : await generateSmartResponse(prompt);
@@ -827,7 +1004,7 @@
         role: "bot",
         isError: true,
         sourceLabel: "Connection Error",
-        html: `<p><strong>Gemini API error:</strong> ${escapeHtml(err.message || "Request failed.")}</p><p>Check your key in <strong>⚙ Settings</strong>, or tap <em>Use Free Mode</em> to keep chatting with live Wikipedia, weather &amp; Google News.</p>`
+        html: `<p><strong>${escapeHtml(live ? ENGINES[config.provider].name : "AskAzmuth")} error:</strong> ${escapeHtml(err.message || "Request failed.")}</p><p>Check your key in <strong>⚙ Settings</strong>, or tap <em>Free</em> at the top of the chat to keep chatting with live Wikipedia, weather &amp; Google News.</p>`
       });
     } finally {
       busy = false;
@@ -842,7 +1019,7 @@
       role: "bot",
       sourceLabel: "AskAzmuth",
       isLiveSource: true,
-      text: `**Welcome to AskAzmuth!**\n\nI work right away with **no API key needed**:\n- **Ask about any person or topic** *(live Wikipedia)*\n- **Check live weather in any city** *(Open-Meteo)*\n- **Get real headlines** *(Google News India)*\n- **Summarize articles** or tap the **mic** to speak\n- Want full LLM reasoning? Add a free Gemini key in **⚙ Settings**.`,
+      text: `**Welcome to AskAzmuth!**\n\nI work right away with **no API key needed**:\n- **Ask about any person or topic** *(live Wikipedia)*\n- **Check live weather in any city** *(Open-Meteo)*\n- **Get real headlines** *(Google News India)*\n- **Summarize articles** or tap the **mic** to speak\n- Want full AI answers? Tap **Gemini**, **ChatGPT** or **Claude** above and add your own API key.`,
       followups: ["60-sec briefing", "Who is Sundar Pichai?", "Weather in Chennai", "Live news on cricket"]
     });
   }
@@ -924,71 +1101,210 @@
     el("geminiBackdrop")?.addEventListener("click", closeDrawer);
     el("geminiExportBtn")?.addEventListener("click", exportTranscript);
 
-    el("geminiSettingsBtn")?.addEventListener("click", () => {
-      el("geminiSettingsPanel")?.classList.toggle("is-open");
-    });
+    /* "Answer with" switch, under the drawer's header */
+    const head = el("geminiDrawer").querySelector(".gemini-drawer__head");
+    if (head && !el("aiEngineBar")) {
+      const bar = document.createElement("div");
+      bar.className = "ai-engine-bar";
+      bar.id = "aiEngineBar";
+      bar.setAttribute("role", "group");
+      bar.setAttribute("aria-label", "Who answers your questions");
+      bar.innerHTML = `<button type="button" class="ai-engine" data-ai-engine="free"><span class="ai-engine__dot" aria-hidden="true"></span>Free</button>
+        ${Object.entries(ENGINES)
+          .map(([p, e]) => `<button type="button" class="ai-engine ai-engine--${p}" data-ai-engine="${p}"><span class="ai-engine__dot" aria-hidden="true"></span>${e.name}<span class="ai-engine__add" aria-hidden="true">+</span><span class="ai-engine__need ai-sr">, add your key</span></button>`)
+          .join("")}`;
+      head.after(bar);
+    }
+    const settingsBtn = el("geminiSettingsBtn");
+    if (settingsBtn) {
+      settingsBtn.title = "Connect Gemini, ChatGPT or Claude";
+      settingsBtn.setAttribute("aria-label", "AI settings: connect Gemini, ChatGPT or Claude");
+      settingsBtn.setAttribute("aria-expanded", "false");
+      settingsBtn.setAttribute("aria-controls", "geminiSettingsPanel");
+    }
 
-    el("geminiSaveKeyBtn")?.addEventListener("click", () => {
-      config.apiKey = el("geminiApiKeyInput").value.trim();
-      config.model = el("geminiModelSelect").value;
-      config.grounding = el("geminiSearchToggle").checked;
-      saveJSON(STORAGE_KEY, config);
+    let paneEngine = ENGINES[config.provider] ? config.provider : "gemini";
+    const panel = el("geminiSettingsPanel");
+    const noteFor = (p) => {
+      const e = ENGINES[p];
+      const cost = p === "gemini"
+        ? "Google gives free Gemini keys with daily limits."
+        : `${e.name} needs an ${e.company} API account with billing set up, and what you use is charged to that account. A ${p === "openai" ? "ChatGPT Plus" : "Claude Pro"} subscription doesn't include API use.`;
+      return `${cost} Your key is saved only in this browser and sent only to ${e.company}. Don't save it on a shared computer. Without a key, Smart Live Mode still answers from live Wikipedia, Open-Meteo weather, Google News India and this edition.`;
+    };
+    const modelOptions = (p) => {
+      const list = [...ENGINES[p].models];
+      (config.found[p] || []).forEach((id) => {
+        if (!list.some(([m]) => m === id)) list.push([id, "available to your key"]);
+      });
+      const current = modelOf(p);
+      if (!list.some(([m]) => m === current)) list.push([current, "saved"]);
+      return list.map(([m, d]) => `<option value="${escapeHtml(m)}"${m === current ? " selected" : ""}>${escapeHtml(m)} (${escapeHtml(d)})</option>`).join("");
+    };
+    const showStatus = (cls, msg) => {
+      const s = el("geminiTestStatus");
+      if (!s) return;
+      s.hidden = false;
+      s.className = `gemini-test-status${cls ? ` ${cls}` : ""}`;
+      s.textContent = msg;
+    };
+    function renderSettings() {
+      if (!panel) return;
+      const p = paneEngine;
+      const e = ENGINES[p];
+      panel.innerHTML = `
+        <div class="gemini-settings__head"><span>Connect an AI model</span></div>
+        <div class="ai-tabs" role="group" aria-label="AI model to set up">
+          ${Object.entries(ENGINES)
+            .map(([k, x]) => `<button type="button" class="ai-tab ai-tab--${k}" data-ai-tab="${k}" aria-pressed="${k === p}">${x.name}${keyOf(k) ? '<span class="ai-tab__ok"><span class="ai-sr">, key saved</span><span aria-hidden="true"> ✓</span></span>' : ""}</button>`)
+            .join("")}
+        </div>
+        <div class="gemini-settings__row"><span>${e.company} ${e.name}</span><a class="gemini-settings__link" href="${e.keyUrl}" target="_blank" rel="noopener noreferrer">${e.keyLabel} ↗</a></div>
+        <label>${e.name} API key
+          <input class="gemini-settings__input" id="aiKeyInput" type="password" placeholder="${e.keyHint} (stored only in this browser)" autocomplete="off" spellcheck="false" />
+        </label>
+        <label>Model
+          <select class="gemini-settings__select" id="aiModelSelect">${modelOptions(p)}</select>
+        </label>
+        ${e.search ? `<div class="gemini-settings__row"><label for="geminiSearchToggle" class="ai-inline-label">Google Search Grounding (live news)</label><input type="checkbox" id="geminiSearchToggle"${config.grounding ? " checked" : ""} /></div>` : ""}
+        <div class="gemini-settings__actions">
+          <button class="ad-card__btn" type="button" data-ai-save style="padding:0.42rem 0.9rem;font-size:0.76rem">Save and use ${e.name}</button>
+          <button class="tool-chip" type="button" data-ai-test>Test key</button>
+          ${keyOf(p) ? '<button class="tool-chip" type="button" data-ai-remove>Remove key</button>' : ""}
+          <button class="tool-chip" type="button" data-ai-free>Use Free Mode</button>
+        </div>
+        <p class="gemini-test-status" id="geminiTestStatus" role="status" hidden></p>
+        <p class="gemini-settings__note">${noteFor(p)}</p>`;
+      el("aiKeyInput").value = keyOf(p);
+    }
+    function openSettings(p, askForKey = false) {
+      if (!panel) return;
+      paneEngine = p;
+      renderSettings();
+      panel.classList.add("is-open");
+      settingsBtn?.setAttribute("aria-expanded", "true");
+      if (askForKey) {
+        showStatus("", `Paste your own ${ENGINES[p].name} API key, then choose "Save and use ${ENGINES[p].name}".`);
+        el("aiKeyInput")?.focus();
+      }
+    }
+    function closeSettings() {
+      panel?.classList.remove("is-open");
+      settingsBtn?.setAttribute("aria-expanded", "false");
+    }
+    function setProvider(p) {
+      const before = isLive() ? config.provider : "free";
+      config.provider = p;
+      saveConfig();
       updateModeUI();
-      el("geminiSettingsPanel")?.classList.remove("is-open");
+      if (before === p) return;
       appendMessage({
         role: "bot",
-        sourceLabel: config.apiKey ? "Gemini Live" : "Free Live Mode",
+        sourceLabel: p === "free" ? "Free Live Mode" : ENGINES[p].name,
         isLiveSource: true,
-        text: config.apiKey
-          ? `Connected **${config.model}**${config.grounding ? " with **Google Search Grounding**" : ""}. Ask anything!`
-          : `Switched back to **Smart Live Mode (Free · No Key)**.`
+        text: p === "free"
+          ? "Switched to **Smart Live Mode (free)**. I'll answer from live Wikipedia, Open-Meteo weather, Google News India and this edition."
+          : `Now answering with **${ENGINES[p].name}** (${modelOf(p)}). Ask anything!`
       });
+    }
+
+    el("aiEngineBar")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ai-engine]");
+      if (!b) return;
+      const p = b.dataset.aiEngine;
+      if (p === "free") {
+        closeSettings();
+        setProvider("free");
+      } else if (!keyOf(p)) openSettings(p, true);
+      else {
+        closeSettings();
+        setProvider(p);
+      }
     });
 
-    el("geminiTestKeyBtn")?.addEventListener("click", async () => {
-      const key = el("geminiApiKeyInput").value.trim();
-      const status = el("geminiTestStatus");
-      if (!status) return;
-      status.hidden = false;
-      status.className = "gemini-test-status";
-      if (!key) {
-        status.classList.add("is-err");
-        status.textContent = "Paste a Gemini API key first.";
+    settingsBtn?.addEventListener("click", () => {
+      if (panel?.classList.contains("is-open")) closeSettings();
+      else openSettings(ENGINES[config.provider] ? config.provider : paneEngine);
+    });
+
+    panel?.addEventListener("click", async (e) => {
+      const tab = e.target.closest("[data-ai-tab]");
+      if (tab) {
+        paneEngine = tab.dataset.aiTab;
+        renderSettings();
+        panel.querySelector(`[data-ai-tab="${paneEngine}"]`)?.focus();
         return;
       }
-      status.textContent = "Testing connection...";
-      try {
-        const model = el("geminiModelSelect").value;
-        const r = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Say OK" }] }] })
-          }
-        );
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        status.classList.add("is-ok");
-        status.textContent = `✓ Key works! Click "Save Key" to activate ${model}.`;
-      } catch (e) {
-        status.classList.add("is-err");
-        status.textContent = `✕ Test failed (${e.message}). Check your key.`;
+      const p = paneEngine;
+      const name = ENGINES[p].name;
+      if (e.target.closest("[data-ai-save]")) {
+        const key = el("aiKeyInput").value.trim();
+        if (!key) {
+          showStatus("is-err", `Paste your ${name} API key first.`);
+          el("aiKeyInput").focus();
+          return;
+        }
+        config.keys[p] = key;
+        config.models[p] = el("aiModelSelect").value;
+        if (p === "gemini" && el("geminiSearchToggle")) config.grounding = el("geminiSearchToggle").checked;
+        config.provider = p;
+        saveConfig();
+        updateModeUI();
+        closeSettings();
+        appendMessage({
+          role: "bot",
+          sourceLabel: name,
+          isLiveSource: true,
+          text: `Connected **${name}** (${modelOf(p)})${p === "gemini" && config.grounding ? " with **Google Search Grounding**" : ""}. Ask anything!`
+        });
+        el("geminiInput")?.focus();
+      } else if (e.target.closest("[data-ai-test]")) {
+        const key = el("aiKeyInput").value.trim();
+        if (!key) {
+          showStatus("is-err", `Paste your ${name} API key first.`);
+          return;
+        }
+        showStatus("", "Testing your key…");
+        try {
+          const found = await listModels(p, key);
+          if (paneEngine !== p) return;
+          config.found[p] = found.slice(0, 40);
+          saveConfig();
+          const picked = el("aiModelSelect").value;
+          el("aiModelSelect").innerHTML = modelOptions(p);
+          el("aiModelSelect").value = picked;
+          showStatus(
+            "is-ok",
+            found.includes(picked)
+              ? `✓ Your key works and can use ${picked}. Choose "Save and use ${name}".`
+              : found.length
+                ? `✓ Your key works, but ${picked} isn't in your account's list. Pick one of the ${found.length} models now in the Model menu.`
+                : `✓ Your key works, but ${ENGINES[p].company} didn't list any chat models for it. Check your ${ENGINES[p].company} account, or save and try a question.`
+          );
+        } catch (err) {
+          showStatus("is-err", `✕ Test failed: ${String(err.message).replace(/\.+$/, "")}. Check your key.`);
+        }
+      } else if (e.target.closest("[data-ai-remove]")) {
+        delete config.keys[p];
+        delete config.found[p];
+        if (config.provider === p) config.provider = "free";
+        saveConfig();
+        updateModeUI();
+        renderSettings();
+        el("aiKeyInput")?.focus();
+        showStatus("is-ok", `${name} key removed from this browser.`);
+        appendMessage({
+          role: "bot",
+          sourceLabel: "Free Live Mode",
+          isLiveSource: true,
+          text: `Your **${name}** key was removed from this browser. Smart Live Mode is answering now, with live Wikipedia, Open-Meteo and Google News.`
+        });
+      } else if (e.target.closest("[data-ai-free]")) {
+        closeSettings();
+        setProvider("free");
       }
     });
-
-    el("geminiRemoveKeyBtn")?.addEventListener("click", () => {
-      config.apiKey = "";
-      saveJSON(STORAGE_KEY, config);
-      updateModeUI();
-      el("geminiSettingsPanel")?.classList.remove("is-open");
-      if (el("geminiTestStatus")) el("geminiTestStatus").hidden = true;
-      appendMessage({
-        role: "bot",
-        sourceLabel: "Free Live Mode",
-        isLiveSource: true,
-        text: `Switched to **Smart Live Mode** — API key removed. Live Wikipedia, Open-Meteo & Google News remain active!`
-      });
-    });
+    updateModeUI();
 
     el("geminiClearBtn")?.addEventListener("click", () => {
       history = [];
@@ -1078,7 +1394,7 @@
       },
       /* Study tutor for the Education Hub.
          label     – what the student sees as their message
-         apiPrompt – full instruction sent to Gemini when a key is connected
+         apiPrompt – full instruction sent to the connected AI (Gemini, ChatGPT or Claude)
          offline   – async fallback used in free mode; returns { text, sourceLabel, ... } */
       askTutor({ label, apiPrompt, offline }) {
         setContext(null);
