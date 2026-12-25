@@ -204,12 +204,16 @@
   color: #fff;
 }
 
+/* position: relative keeps each chip's hidden screen-reader text inside the
+   row when it scrolls sideways on phones */
 .pe-filters {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
 .pe-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
