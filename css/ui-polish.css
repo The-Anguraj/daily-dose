@@ -46,56 +46,63 @@ html[data-theme="dark"] .briefs-panel__more:hover {
   background: rgba(96, 165, 250, 0.12);
 }
 
-/* 3. Brand lockup ---------------------------------------------------------- */
-.dd-brand-lockup__tag {
-  font-size: clamp(0.7rem, 0.72vw, 0.76rem); /* never below ~11px */
-}
-
-/* Footer sits on a dark band in both themes */
-.dd-brand-lockup--on-dark {
-  padding: 0;
-  gap: 0.65rem;
-}
-
-.dd-brand-lockup--on-dark .dd-brand-lockup__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
-}
-
-.dd-brand-lockup--on-dark .dd-brand-lockup__name {
-  font-size: clamp(1.35rem, 1.8vw, 1.6rem);
-  color: #f8fafc;
-}
-
-.dd-brand-lockup--on-dark .dd-brand-lockup__tag {
-  color: #94a3b8;
-}
-
-/* Small brand mark used inside the opening intros (Kalam + Trending) */
-.dd-mini-brand {
-  display: inline-flex;
-  align-items: center;
+/* 3. Masthead: the blackletter Daily Dose logo with its tagline ------------
+   The logo image is white; css/styles.css turns it black in light mode. */
+.masthead__wordmark {
+  flex-direction: column;
   gap: 0.5rem;
-  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
-  font-size: 1.05rem;
-  font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.masthead__logo {
+  height: clamp(38px, 4vw, 62px);
+}
+
+/* A newspaper-style line under the name, with a thin rule on each side */
+.masthead__tagline {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+  font-family: var(--font-editorial, "Merriweather", Georgia, serif);
+  font-size: clamp(0.78rem, 0.9vw, 0.92rem);
+  font-style: italic;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
-.dd-mini-brand img {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  flex-shrink: 0;
+.masthead__tagline::before,
+.masthead__tagline::after {
+  content: "";
+  width: clamp(24px, 4vw, 64px);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
 }
 
-.dd-intro__brand.dd-mini-brand {
-  height: auto;
-  color: #ffffff;
+/* Footer: the same logo on the dark band (white in both themes) */
+.footer-brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  text-decoration: none;
+}
+
+.footer-brand .footer-logo {
+  height: clamp(28px, 2.4vw, 36px);
+}
+
+.footer-brand__tag {
+  color: #a3b1c6;
+  font-family: var(--font-editorial, "Merriweather", Georgia, serif);
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
+.footer-brand:hover .footer-logo {
+  opacity: 0.85;
 }
 
 /* 4. AskAzmuth: a compact icon so it never covers headlines ---------------- */

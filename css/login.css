@@ -143,23 +143,26 @@ a {
 
 .lg-brand__logo {
   display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
   align-self: flex-start;
   text-decoration: none;
   padding: 0;
 }
 
-.lg-brand__logo .dd-brand-lockup__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+/* The blackletter Daily Dose logo (white image) */
+.lg-brand__logo img {
+  display: block;
+  height: 36px;
+  width: auto;
 }
 
-.lg-brand__logo .dd-brand-lockup__name {
-  font-size: 1.5rem;
-  color: #f8fafc;
+.lg-brand__tag {
+  color: #b8c2d4;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.85rem;
+  font-style: italic;
 }
 
 .lg-orbit {
@@ -1193,13 +1196,12 @@ fieldset.lg-fieldset {
     display: none;
   }
 
-  .lg-brand__logo .dd-brand-lockup__icon {
-    width: 34px;
-    height: 34px;
+  .lg-brand__logo img {
+    height: 28px;
   }
 
-  .lg-brand__logo .dd-brand-lockup__name {
-    font-size: 1.25rem;
+  .lg-brand__tag {
+    font-size: 0.78rem;
   }
 
   .lg-brand__title {

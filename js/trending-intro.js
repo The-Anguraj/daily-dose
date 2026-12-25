@@ -243,7 +243,7 @@
                   <img src="${posterSrc}" alt="${cfg.bigTitle} official poster" />
                 </div>
                 <div class="dd-intro__copy">
-                  <span class="dd-intro__brand dd-mini-brand"><img src="assets/images/favicon.svg" width="28" height="28" alt="" /><span>Daily Dose</span></span>
+                  <img class="dd-intro__brand" src="assets/images/daily-dose-logo.png" alt="Daily Dose" />
                   <span class="dd-intro__kicker"><span class="dot" aria-hidden="true"></span>${cfg.kicker}</span>
                   <span class="dd-intro__eyebrow">${cfg.eyebrow}</span>
                   <h1 class="dd-intro__title">${cfg.bigTitle}</h1>
@@ -255,7 +255,7 @@
                   </div>
                 </div>
               </div>`
-            : `<span class="dd-intro__brand dd-mini-brand"><img src="assets/images/favicon.svg" width="28" height="28" alt="" /><span>Daily Dose</span></span>
+            : `<img class="dd-intro__brand" src="assets/images/daily-dose-logo.png" alt="Daily Dose" />
               <span class="dd-intro__kicker"><span class="dot" aria-hidden="true"></span>${cfg.kicker}</span>
               <span class="dd-intro__eyebrow">${cfg.eyebrow}</span>
               <h1 class="dd-intro__title">${cfg.bigTitle}</h1>

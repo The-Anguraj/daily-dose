@@ -69,22 +69,20 @@ strong {
   border-bottom-color: var(--lg-line);
 }
 
-/* Brand lockup, sized for this small header */
-.legal-head .dd-brand-lockup {
-  padding: 0;
-  gap: 0.6rem;
+/* The blackletter Daily Dose logo: the image is white, so it is turned black on the light theme */
+.legal-logo {
+  display: inline-flex;
+  line-height: 0;
 }
 
-.legal-head .dd-brand-lockup__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  box-shadow: 0 0 0 1px var(--lg-line), 0 6px 16px rgba(11, 15, 23, 0.18);
+.legal-logo img {
+  display: block;
+  height: 34px;
+  width: auto;
 }
 
-.legal-head .dd-brand-lockup__name {
-  font-size: 1.45rem;
-  color: var(--lg-text);
+html:not([data-theme="dark"]) .legal-logo img {
+  filter: invert(1);
 }
 
 .legal-back {
