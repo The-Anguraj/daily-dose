@@ -137,14 +137,31 @@
   font-weight: 600;
 }
 
-/* Keep the four engines on one row on phones */
+/* Keep the four engines on one row on phones, down to 360px wide */
 @media (max-width: 480px) {
   .ai-engine-bar {
-    gap: 0.35rem;
+    gap: 0.3rem;
     padding: 0.55rem 0.8rem;
   }
   .ai-engine {
-    padding: 0.3rem 0.55rem;
+    gap: 0.3rem;
+    padding: 0.3rem 0.45rem;
+  }
+  .ai-engine.needs-key .ai-engine__add {
+    width: auto;
+    height: auto;
+    margin-right: 0;
+    background: none;
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 400px) {
+  .ai-engine-bar {
+    padding: 0.55rem 0.6rem;
+  }
+  .ai-engine {
+    padding: 0.3rem 0.4rem;
+    font-size: 0.74rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
