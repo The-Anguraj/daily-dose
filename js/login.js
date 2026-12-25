@@ -64,7 +64,7 @@
     const style = `--s:${size}px;--a:${a};--b:${b}`;
     return p.icon
       ? `<span class="i3d i3d--round" data-i3d="${p.icon}" style="${style}"></span>`
-      : `<span class="i3d i3d--round" data-i3d="avatar" style="${style}">${esc(P.initials(p.name))}</span>`;
+      : `<span class="i3d i3d--round" data-i3d="avatar" style="${style}">${P.cleanName(p.name || "") ? esc(P.initials(p.name)) : "?"}</span>`;
   };
 
   const ago = (t) => {
@@ -112,6 +112,9 @@
       const f = view.querySelector(focusSel);
       if (f) f.focus();
       if (view.getBoundingClientRect().top < 0) view.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" });
+    } else if (first && focusSel === "#lgName" && matchMedia("(pointer: fine)").matches) {
+      /* With a mouse and keyboard, typing the name can start straight away (phones keep the keyboard closed) */
+      view.querySelector("#lgName")?.focus({ preventScroll: true });
     }
     first = false;
   };
@@ -225,6 +228,7 @@
   };
   const home = () => {
     resetAuth();
+    if (!P.list().length && !cloudOn) return startCreate();
     show(P.list().length ? pickView() : welcomeView());
   };
 
@@ -287,17 +291,15 @@
 
   /* ---------- the profile form (create steps and edit share these) ---------- */
   let draft = null;
-  let step = 1;
   let editing = null; // profile being edited
 
   const choice = (name, value, inner, checked, extra = "") =>
     `<label class="lg-choice"><input type="radio" name="${name}" value="${esc(value)}"${checked ? " checked" : ""}${extra} /><span class="lg-face">${inner}</span></label>`;
 
-  const fieldsAbout = (d) => {
-    const [a, b] = P.COLORS[d.color];
-    return `
+  /* ---------- form pieces (the create form and the edit form arrange them differently) ---------- */
+  const nameRow = (d, size = 64) => `
     <div class="lg-who">
-      <div class="lg-avatar-preview" id="lgAvPreview">${avatar(d, 80)}</div>
+      <div class="lg-avatar-preview" id="lgAvPreview" data-size="${size}">${avatar(d, size)}</div>
       <div class="lg-field">
         <label for="lgName">What should we call you?</label>
         <input class="lg-input" id="lgName" name="name" maxlength="24" autocomplete="nickname" placeholder="e.g. Priya"
@@ -305,7 +307,11 @@
         <p class="lg-hint" id="lgNameHint">A first name or nickname is enough.</p>
         <p class="lg-msg" id="lgNameMsg" role="alert"></p>
       </div>
-    </div>
+    </div>`;
+
+  const lookFields = (d) => {
+    const [a, b] = P.COLORS[d.color];
+    return `
     <fieldset class="lg-fieldset">
       <legend class="lg-legend">Colour</legend>
       <div class="lg-swatches">${Object.entries(P.COLORS)
@@ -324,16 +330,20 @@
           `<label class="lg-choice"><input type="radio" name="icon" value="${n}" aria-label="${ICON_LABELS[n]}"${d.icon === n ? " checked" : ""} /><span class="lg-face">${I.html(n, { size: 30, round: true })}</span></label>`
         ).join("")}
       </div>
-    </fieldset>
+    </fieldset>`;
+  };
+
+  const stageField = (d) => `
     <fieldset class="lg-fieldset">
       <legend class="lg-legend">I am a… <span class="lg-opt">Optional</span></legend>
       <div class="lg-chips">${Object.entries(P.STAGES)
         .map(([k, v]) => choice("stage", k, esc(v), d.stage === k))
         .join("")}</div>
     </fieldset>`;
-  };
 
-  const fieldsExam = (d) => `
+  const fieldsAbout = (d) => nameRow(d) + lookFields(d) + stageField(d);
+
+  const trackField = (d) => `
     <fieldset class="lg-fieldset">
       <legend class="lg-legend">Which exam are you preparing for?</legend>
       <div class="lg-tracks">${Object.entries(P.TRACKS)
@@ -341,7 +351,7 @@
           choice(
             "track",
             k,
-            `<span class="i3d" data-i3d="track-${k}" style="--s:40px">${t.letter}</span>
+            `<span class="i3d" data-i3d="track-${k}" style="--s:36px">${t.letter}</span>
              <span class="lg-face__txt"><strong>${esc(t.label)}</strong><small>${esc(t.sub)}</small></span>
              <span class="lg-face__tick" aria-hidden="true"></span>`,
             d.track === k,
@@ -350,7 +360,9 @@
         )
         .join("")}</div>
       <p class="lg-msg" id="lgTrackMsg" role="alert"></p>
-    </fieldset>
+    </fieldset>`;
+
+  const dateField = (d) => `
     <div class="lg-field">
       <label for="lgDate">When is your exam? <span class="lg-opt">Optional</span></label>
       <input class="lg-input" type="date" id="lgDate" name="examDate" min="${today()}" max="${maxDate()}" value="${esc(d.examDate)}"
@@ -359,19 +371,18 @@
       <p class="lg-msg" id="lgDateMsg" role="alert"></p>
     </div>`;
 
-  const fieldsStudy = (d, creating) => {
-    const summary = creating && !P.activeId() ? P.progressSummary() : "";
-    const hadPin = !!(editing && editing.pinHash);
-    /* An account profile is protected by its sign-in, so it has no PIN */
-    const account = creating ? d.account : editing && editing.uid && cloudOn ? editing : null;
-    return `
+  const fieldsExam = (d) => trackField(d) + dateField(d);
+
+  const langField = (d) => `
     <fieldset class="lg-fieldset">
       <legend class="lg-legend">Study language</legend>
       <div class="lg-chips">${Object.entries(P.LANGS)
         .map(([k, v]) => choice("lang", k, `<span lang="${k}">${v}</span>`, d.lang === k))
         .join("")}</div>
       <p class="lg-hint" style="margin-top:0.5rem">The Study Space is translated into this language. You can change it any time.</p>
-    </fieldset>
+    </fieldset>`;
+
+  const goalField = (d) => `
     <fieldset class="lg-fieldset">
       <legend class="lg-legend">Daily goal</legend>
       <div class="lg-goals">${Object.entries(P.GOALS)
@@ -385,8 +396,13 @@
         )
         .join("")}</div>
       <p class="lg-hint" style="margin-top:0.5rem">Points a day: revision 1 · test 2 · focus session 3.</p>
-    </fieldset>
-    ${account ? "" : `<label class="lg-check">
+    </fieldset>`;
+
+  /* An account profile is protected by its sign-in, so it has no PIN */
+  const pinField = (d, account, hadPin) =>
+    account
+      ? ""
+      : `<label class="lg-check">
       <input type="checkbox" name="pinOn"${d.pinOn ? " checked" : ""}${P.pinSupported() ? "" : " disabled"} />
       <span><strong>Lock my profile with a PIN</strong><small>${
         P.pinSupported()
@@ -407,61 +423,99 @@
       </div>
       ${hadPin ? '<p class="lg-hint" id="lgPinKeep" style="grid-column:1/-1">Leave both empty to keep your current PIN.</p>' : ""}
       <p class="lg-msg" id="lgPinErr" role="alert"></p>
-    </div>`}
-    ${
-      summary
-        ? `<label class="lg-check">
+    </div>`;
+
+  const keepField = (d, summary) =>
+    summary
+      ? `<label class="lg-check">
             <input type="checkbox" name="keep"${d.keep ? " checked" : ""} />
             <span><strong>Keep the progress already on this device</strong><small>${esc(summary)}. Untick this if it belongs to someone else.</small></span>
           </label>`
-        : ""
-    }
-    ${
-      account && creating
-        ? `<label class="lg-check">
+      : "";
+
+  const consentField = (d, account) =>
+    account
+      ? `<label class="lg-check">
             <input type="checkbox" name="consent"${d.consent ? " checked" : ""} aria-describedby="lgConsentMsg" />
             <span><strong>I'm 18 or older, or my parent or guardian agrees</strong><small>to me creating a Daily Dose account.
               <a href="privacy.html#accounts" target="_blank" rel="noopener">How we use your data</a></small></span>
           </label>
           <p class="lg-msg lg-msg--block" id="lgConsentMsg" role="alert"></p>`
-        : ""
-    }
-    <p class="lg-privacy">${I.html(account ? "cloud" : "lock", { glyph: true })} ${
-      account
-        ? `Saved to your account, ${esc(account.email)}. Only you can see your progress.`
-        : "Saved only on this device. We never ask for your email, phone number or a password."
-    }</p>`;
+      : "";
+
+  const privacyLine = (account) => `<p class="lg-privacy">${I.html(account ? "cloud" : "lock", { glyph: true })} ${
+    account
+      ? `Saved to your account, ${esc(account.email)}. Only you can see your progress.`
+      : "Saved only on this device. We never ask for your email, phone number or a password."
+  }</p>`;
+
+  const fieldsStudy = (d, creating) => {
+    const summary = creating && !P.activeId() ? P.progressSummary() : "";
+    const hadPin = !!(editing && editing.pinHash);
+    const account = creating ? d.account : editing && editing.uid && cloudOn ? editing : null;
+    return langField(d) + goalField(d) + pinField(d, account, hadPin) + keepField(d, summary) + consentField(d, creating ? account : null) + privacyLine(account);
   };
 
-  /* ---------- create: three steps ---------- */
-  const STEPS = [
-    ["Tell us about you", "This is how your profile looks on this device."],
-    ["Which exam is it?", "Your dashboard, tests and daily plan follow this exam."],
-    ["How do you like to study?", "You can change all of this later."]
-  ];
+  /* ---------- create: one short form ----------
+     Only a name and an exam are needed. Everything else has a sensible default and sits
+     folded under "Personalise", so a student can start in two clicks. */
+  let moreOpen = false;
+  const moreSummary = (d) =>
+    [
+      P.LANGS[d.lang],
+      `${P.GOALS[d.goal].name} goal`,
+      d.examDate ? `Exam ${fmtDate(d.examDate)}` : "",
+      d.pinOn ? "PIN on" : ""
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
-  const createView = () => `
-    <div class="lg-steps">
-      <div class="lg-steps__bar" aria-hidden="true">${[1, 2, 3].map((i) => `<span class="${i <= step ? "is-on" : ""}"></span>`).join("")}</div>
-      <span class="lg-steps__label">Step ${step} of 3</span>
-    </div>
+  const createView = () => {
+    const d = draft;
+    const summary = !P.activeId() ? P.progressSummary() : "";
+    const canCancel = P.list().length > 0 || !!d.account;
+    return `
     <header class="lg-head">
-      ${draft.account ? `<p class="lg-eyebrow lg-eyebrow--plain">Signed in as ${esc(draft.account.email)}</p>` : ""}
-      <h2 class="lg-title" tabindex="-1">${STEPS[step - 1][0]}</h2>
-      <p class="lg-sub">${step === 1 && draft.account ? "This is how your profile looks on every device you sign in on." : STEPS[step - 1][1]}</p>
+      ${d.account ? `<p class="lg-eyebrow lg-eyebrow--plain">Signed in as ${esc(d.account.email)}</p>` : '<p class="lg-eyebrow">Welcome to your Study Space</p>'}
+      <h2 class="lg-title" tabindex="-1">Create your study profile</h2>
+      <p class="lg-sub">Just your name and your exam. Personalise the rest now or any time later.</p>
     </header>
     <p class="lg-banner" id="lgBanner" role="alert"></p>
     <form data-form="create" novalidate>
-      ${step === 1 ? fieldsAbout(draft) : step === 2 ? fieldsExam(draft) : fieldsStudy(draft, true)}
+      ${nameRow(d, 56)}
+      ${trackField(d)}
+      ${keepField(d, summary)}
+      ${consentField(d, d.account)}
+      <details class="lg-more" id="lgMore"${moreOpen ? " open" : ""}>
+        <summary>
+          <span class="lg-more__t">Personalise <span class="lg-opt">Optional</span></span>
+          <span class="lg-more__s" id="lgMoreSum">${esc(moreSummary(d))}</span>
+          <span class="lg-more__chev" aria-hidden="true"></span>
+        </summary>
+        <div class="lg-more__body">
+          ${dateField(d)}
+          ${goalField(d)}
+          ${langField(d)}
+          ${lookFields(d)}
+          ${stageField(d)}
+          ${pinField(d, d.account, false)}
+        </div>
+      </details>
+      ${privacyLine(d.account)}
       <div class="lg-actions">
-        ${
-          step === 1
-            ? `<button type="button" class="lg-btn" data-act="cancel-create">Cancel</button>`
-            : `<button type="button" class="lg-btn" data-act="prev">← Back</button>`
-        }
-        <button type="submit" class="lg-btn lg-btn--primary">${step < 3 ? "Continue →" : draft.account ? "Finish and save" : "Create my profile"}</button>
+        ${canCancel ? '<button type="button" class="lg-btn" data-act="cancel-create">Cancel</button>' : ""}
+        <button type="submit" class="lg-btn lg-btn--primary lg-btn--grow">${d.account ? "Finish and save" : "Create profile and start"} →</button>
       </div>
-    </form>`;
+    </form>
+    ${
+      canCancel
+        ? ""
+        : `<div class="lg-alt lg-alt--split">
+      <button type="button" class="lg-link" data-act="restore">Restore from a backup file</button>
+      <button type="button" class="lg-link" data-act="guest">Continue without a profile</button>
+    </div>`
+    }`;
+  };
 
   /* account: the signed-in account this profile is for (null: this device only) */
   const startCreate = (account = null) => {
@@ -472,6 +526,7 @@
       return;
     }
     editing = null;
+    moreOpen = false;
     const used = new Set(P.list().map((p) => p.color));
     const lang = localStorage.getItem("dd-site-lang-v1");
     draft = {
@@ -490,7 +545,6 @@
       account,
       consent: false
     };
-    step = 1;
     show(createView(), "#lgName");
   };
 
@@ -936,7 +990,7 @@
   /* ---------- live updates while filling the form ---------- */
   const refreshAvatar = (spin) => {
     const prev = view.querySelector("#lgAvPreview");
-    if (prev) prev.innerHTML = avatar(draft, 80);
+    if (prev) prev.innerHTML = avatar(draft, Number(prev.dataset.size) || 80);
     const grid = view.querySelector("#lgIconGrid");
     if (grid) {
       const [a, b] = P.COLORS[draft.color];
@@ -982,6 +1036,14 @@
       draft[t.name] = t.name === "goal" ? Number(t.value) : t.value;
       if (t.name === "color" || t.name === "icon") refreshAvatar(true);
       if (t.name === "track") setMsg("lgTrackMsg", "");
+      if (t.name === "stage" && !draft.track && ["c11", "c12", "drop"].includes(t.value)) {
+        const r = view.querySelector('input[name="track"][value="entrance"]');
+        if (r) {
+          r.checked = true;
+          draft.track = "entrance";
+          setMsg("lgTrackMsg", "");
+        }
+      }
     } else if (t.type === "checkbox") {
       draft[t.name] = t.checked;
       if (t.checked && t.name === "consent") setMsg("lgConsentMsg", "", t);
@@ -992,7 +1054,16 @@
         if (t.checked) view.querySelector("#lgPin1")?.focus();
       }
     } else if (t.name === "examDate") draft.examDate = t.value;
+    const sum = view.querySelector("#lgMoreSum");
+    if (sum) sum.textContent = moreSummary(draft);
   });
+  view.addEventListener(
+    "toggle",
+    (e) => {
+      if (e.target.id === "lgMore") moreOpen = e.target.open;
+    },
+    true
+  );
 
   /* ---------- form submits ---------- */
   view.addEventListener("submit", async (e) => {
@@ -1030,19 +1101,15 @@
     }
 
     if (kind === "create") {
-      const bad = step === 1 ? checkAbout() : step === 2 ? checkExam() : checkPin() || checkConsent();
+      const bad = [checkAbout(), checkExam(), checkPin(), checkConsent()].find(Boolean);
       if (bad) {
+        const more = view.querySelector("#lgMore");
+        if (more && more.contains(bad)) more.open = moreOpen = true;
         bad.focus();
         return;
       }
-      if (step < 3) {
-        if (step === 1 && !draft.track && ["c11", "c12", "drop"].includes(draft.stage)) draft.track = "entrance";
-        step += 1;
-        show(createView(), ".lg-title");
-        return;
-      }
       const account = draft.account;
-      const done = busy(form.querySelector('[type="submit"]'), account ? "Saving to your account…" : "");
+      const done = busy(form.querySelector('[type="submit"]'), account ? "Saving to your account…" : "Opening your dashboard…");
       try {
         const keepCurrent = !!(view.querySelector('input[name="keep"]') && draft.keep);
         if (!account) await leaveAccount(null);
@@ -1055,7 +1122,13 @@
           if (account.provider === "password" && !account.emailVerified) C.verifyEmail().catch(() => {});
         }
         resetAuth();
-        show(doneView(P.get(p.id), account ? "account" : "new"), ".lg-title");
+        /* A profile on this device goes straight to the dashboard (its tour says hello);
+           a new account first shows what was saved and where */
+        if (!account) {
+          leave();
+          return;
+        }
+        show(doneView(P.get(p.id), "account"), ".lg-title");
         spinIn(".lg-done .i3d");
       } catch (err) {
         done();
@@ -1167,9 +1240,6 @@
     else if (act === "cancel-create") {
       if (draft && draft.account) C.discardNewUser().catch(() => {}); // an account with no profile isn't kept
       home();
-    } else if (act === "prev") {
-      step = Math.max(1, step - 1);
-      show(createView(), ".lg-title");
     } else if (act === "pick") pick(b.dataset.id, b);
     else if (act === "leave") leave();
     else if (act === "guest") {
@@ -1324,8 +1394,9 @@
     const all = P.list();
     const act = P.active();
     if (location.hash === "#edit" && act && !P.needsPin(act.id)) return show(editView(act));
-    if (location.hash === "#new") return startCreate();
-    show(all.length ? pickView() : welcomeView());
+    if (location.hash === "#new" || (!all.length && !cloudOn)) {
+      startCreate();
+    } else show(all.length ? pickView() : welcomeView());
     if (params.get("reason") === "session") banner("Please sign in again to keep your progress in sync.");
   };
   if (cloudOn) {
