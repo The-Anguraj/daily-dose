@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192.png" />
+  <link rel="apple-touch-icon" href="assets/images/favicon-192.png" />
+  <script>(function(){try{var t=localStorage.getItem("dd-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+  <title>How India is governed in 3D: an interactive model for UPSC — Daily Dose</title>
+  <meta name="description" content="Explore how India is governed as an interactive 3D model: the Constitution, Union, State, District and Local government, who elects, appoints and answers to whom, and how a scheme reaches people. For UPSC and TNPSC aspirants." />
+  <meta property="og:site_name" content="Daily Dose" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="How India is governed, in 3D" />
+  <meta property="og:description" content="Turn, zoom and explore: from the Constitution to your panchayat, with a guided tour, who elects whom, and a scheme's journey to people." />
+  <meta property="og:url" content="https://the-anguraj.github.io/daily-dose/how-india-is-governed-3d.html" />
+  <meta property="og:image" content="https://the-anguraj.github.io/daily-dose/assets/images/gov-3d-poster.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="modulepreload" href="vendor/three/three-gov.min.js?v=20261228a" />
+  <link rel="stylesheet" href="css/gov-3d.css?v=20261228a" />
+</head>
+<body class="g3d-page">
+  <a class="g3d-skip" href="#g3dModel">Skip to the model</a>
+
+  <div class="g3d" data-g3d>
+    <header class="g3d-top">
+      <a class="g3d-back" href="how-india-is-governed.html"><span aria-hidden="true">←</span> Guide</a>
+      <a class="g3d-logo" href="index.html" aria-label="Daily Dose home"><img src="assets/images/daily-dose-logo.png" width="1131" height="233" alt="Daily Dose" /></a>
+      <h1 class="g3d-title">How India is governed <span class="g3d-title__3d">in 3D</span></h1>
+      <div class="g3d-search" role="search">
+        <label class="g3d-sr" for="g3dQ">Find an office or body</label>
+        <svg class="g3d-search__i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="g3dQ" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="g3dResults" placeholder="Find an office, e.g. police" autocomplete="off" spellcheck="false" />
+        <ul id="g3dResults" class="g3d-results" role="listbox" aria-label="Matching offices" hidden></ul>
+      </div>
+      <div class="g3d-top__acts">
+        <button type="button" class="g3d-tbtn" data-act="help" aria-expanded="false" aria-controls="g3dHelp"><span aria-hidden="true">?</span><span class="g3d-tbtn__t">How to read</span></button>
+        <button type="button" class="g3d-tbtn" data-act="theme"><span aria-hidden="true">◐</span><span class="g3d-sr">Switch to </span><span class="g3d-tbtn__t" data-theme-label>Light</span><span class="g3d-sr"> mode</span></button>
+      </div>
+    </header>
+
+    <div class="g3d-main">
+      <nav class="g3d-modes" data-modes aria-label="Ways to explore">
+        <p class="g3d-modes__h" aria-hidden="true">Explore</p>
+        <button type="button" class="g3d-mode" data-mode="explore" aria-pressed="true"><svg class="g3d-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="m3 17 9 5 9-5"/><path d="m3 12 9 5 9-5"/></svg><span>Explore freely</span></button>
+        <button type="button" class="g3d-mode" data-mode="tour" aria-pressed="false"><svg class="g3d-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4V8Z"/></svg><span>Guided tour</span></button>
+        <p class="g3d-modes__h" aria-hidden="true">Relationships</p>
+        <button type="button" class="g3d-mode g3d-mode--elects" data-mode="elects" aria-pressed="false"><span class="g3d-dot g3d-dot--elects" aria-hidden="true"></span><span>Who elects whom</span></button>
+        <button type="button" class="g3d-mode g3d-mode--appoints" data-mode="appoints" aria-pressed="false"><span class="g3d-dot g3d-dot--appoints" aria-hidden="true"></span><span>Who appoints whom</span></button>
+        <button type="button" class="g3d-mode g3d-mode--answers" data-mode="answers" aria-pressed="false"><span class="g3d-dot g3d-dot--answers" aria-hidden="true"></span><span>Who answers to whom</span></button>
+        <p class="g3d-modes__h" aria-hidden="true">Practice</p>
+        <button type="button" class="g3d-mode" data-mode="story" aria-pressed="false"><span class="g3d-dot g3d-dot--orb" aria-hidden="true"></span><span>How a scheme reaches people</span></button>
+        <button type="button" class="g3d-mode" data-mode="find" aria-pressed="false"><svg class="g3d-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Find it: test yourself</span></button>
+        <p class="g3d-modes__note"><strong>Educational overview, not legal advice.</strong> Structure and title may vary by state.</p>
+      </nav>
+
+      <section class="g3d-stage" data-stage id="g3dModel" aria-label="3D model of how India is governed" tabindex="-1">
+        <div class="g3d-canvas" data-canvas></div>
+        <div class="g3d-arcs" data-arcs aria-hidden="true"></div>
+        <div class="g3d-labels" data-labels role="tree" aria-label="Offices in the model. Use the arrow keys to move, Enter for details."></div>
+        <div class="g3d-floors" data-floors role="group" aria-label="Go to a level">
+          <div class="g3d-floors__row">
+            <button type="button" class="g3d-fl" data-focus="whole" aria-pressed="true"><span class="g3d-fl__n" aria-hidden="true">⌂</span><span class="g3d-fl__t">Whole</span></button>
+            <button type="button" class="g3d-fl g3d-fl--core" data-focus="core" aria-pressed="false"><span class="g3d-fl__n" aria-hidden="true">◆</span><span class="g3d-fl__t">Constitution</span></button>
+            <button type="button" class="g3d-fl" data-focus="union" aria-pressed="false"><span class="g3d-fl__n" aria-hidden="true">1</span><span class="g3d-fl__t">Union</span></button>
+            <button type="button" class="g3d-fl" data-focus="state" aria-pressed="false"><span class="g3d-fl__n" aria-hidden="true">2</span><span class="g3d-fl__t">State</span></button>
+            <button type="button" class="g3d-fl" data-focus="district" aria-pressed="false"><span class="g3d-fl__n" aria-hidden="true">3</span><span class="g3d-fl__t">District</span></button>
+            <button type="button" class="g3d-fl" data-focus="local" aria-pressed="false"><span class="g3d-fl__n" aria-hidden="true">4</span><span class="g3d-fl__t">Local</span></button>
+          </div>
+        </div>
+        <div class="g3d-cams" data-cams role="group" aria-label="Camera">
+          <button type="button" class="g3d-cb" data-cam="left" aria-label="Turn left"><span aria-hidden="true">↺</span></button>
+          <button type="button" class="g3d-cb" data-cam="right" aria-label="Turn right"><span aria-hidden="true">↻</span></button>
+          <button type="button" class="g3d-cb" data-cam="in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
+          <button type="button" class="g3d-cb" data-cam="out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>
+          <button type="button" class="g3d-cb" data-cam="reset" aria-label="Show the whole model"><span aria-hidden="true">⤢</span></button>
+        </div>
+        <p class="g3d-level" data-level aria-hidden="true" hidden></p>
+        <p class="g3d-hint" data-hint aria-hidden="true"></p>
+        <div class="g3d-msg" data-msg><div class="g3d-msg__card g3d-msg__card--load"><span class="g3d-spin" aria-hidden="true"></span><p>Building the 3D model…</p></div></div>
+        <noscript><div class="g3d-msg"><div class="g3d-msg__card"><h2>The 3D model needs JavaScript</h2><p>Everything in it is also in the guide, as a list you can expand.</p><p><a class="g3d-btn g3d-btn--primary" href="how-india-is-governed.html#tree">Open the guide</a></p></div></div></noscript>
+      </section>
+
+      <div class="g3d-side" data-side>
+        <div class="g3d-cap" data-caption hidden></div>
+        <aside class="g3d-panel" data-panel aria-label="Details" hidden></aside>
+      </div>
+    </div>
+
+    <div id="g3dHelp" class="g3d-help" role="dialog" aria-modal="false" aria-labelledby="g3dHelpH" hidden>
+      <div class="g3d-help__card">
+        <h2 id="g3dHelpH" tabindex="-1">How to read the model</h2>
+        <ul class="g3d-legend" data-legend></ul>
+        <h3>Moving around</h3>
+        <ul class="g3d-help__list">
+          <li><strong>Turn:</strong> drag with the mouse or one finger. <strong>Zoom:</strong> scroll or pinch. <strong>Move:</strong> right-drag or two fingers.</li>
+          <li><strong>Keyboard:</strong> Tab to the office names, then use the arrow keys (up and down in order, right into a branch, left out of it) and Enter for details. Keys 0 to 4 jump to a level and C to the Constitution. Esc closes.</li>
+          <li><strong>Lines in the model</strong> show where an office sits, not who gives orders to whom. The arrows show the relationships the Constitution and laws set out.</li>
+        </ul>
+        <p class="g3d-help__fine"><strong>Educational overview, not legal advice.</strong> Titles, powers and procedures come from the Constitution, central and state laws and official rules, and many differ from state to state. Check the linked official source before relying on a detail. Last checked: <span data-checked></span>.</p>
+        <p class="g3d-help__fine">Built with three.js (MIT licence) and Lucide icons (ISC licence).</p>
+        <button type="button" class="g3d-btn g3d-btn--primary" data-help-close>Got it</button>
+      </div>
+    </div>
+    <p id="g3dLive" class="g3d-sr" aria-live="polite"></p>
+  </div>
+
+  <script src="js/gov-tree-data.js?v=20261228a"></script>
+  <script src="js/gov-3d-data.js?v=20261228a"></script>
+  <script src="js/gov-3d-icons.js?v=20261228a"></script>
+  <script type="module" src="js/gov-3d.js?v=20261228a"></script>
+</body>
+</html>

@@ -7,7 +7,6 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192.png" />
   <link rel="apple-touch-icon" href="assets/images/favicon-192.png" />
   <script>(function(){try{var t=localStorage.getItem("dd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-  <script>(function(){var v="list";try{var s=localStorage.getItem("dd-govtree-view");if(s!=="list"&&"noModule" in HTMLScriptElement.prototype&&window.WebGLRenderingContext)v="3d";}catch(e){}document.documentElement.setAttribute("data-gt-view",v);})();</script>
   <title>How India is governed: an interactive tree for UPSC — Daily Dose</title>
   <meta name="description" content="An interactive tree of how government works in India: the Constitution, Union, State, District and Local government, what each role does, how it is chosen and who it answers to. For UPSC aspirants." />
   <meta property="og:site_name" content="Daily Dose" />
@@ -20,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" />
   <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/gov-tree.css?v=20261227a" />
+  <link rel="stylesheet" href="css/gov-tree.css?v=20261228a" />
 </head>
 <body class="gt-page">
   <a class="gt-skip" href="#tree">Skip to the tree</a>
@@ -76,6 +75,16 @@
       </aside>
     </section>
 
+    <a class="gt-3dcard" href="how-india-is-governed-3d.html" target="_blank" rel="noopener">
+      <img class="gt-3dcard__img" src="assets/images/gov-3d-poster.jpg" width="1200" height="630" alt="" loading="lazy" decoding="async" />
+      <span class="gt-3dcard__t">
+        <span class="gt-3dcard__k">New · Interactive 3D</span>
+        <strong class="gt-3dcard__h">See it in 3D: turn it, zoom in, and watch how power flows</strong>
+        <span class="gt-3dcard__p">A guided tour, who elects, appoints and answers to whom, a scheme's journey to people, and a "Find it" quiz. Opens in a new tab.</span>
+        <span class="gt-3dcard__go">Open the 3D model <span aria-hidden="true">↗</span></span>
+      </span>
+    </a>
+
     <nav class="gt-toc" aria-label="On this page">
       <a href="#tree">The tree</a>
       <a href="#flow">How a decision reaches people</a>
@@ -93,12 +102,8 @@
           <h2 id="gtTreeH">The tree: Union, State, District and Local</h2>
           <p>Start at the Constitution. Each level of government sits below it: Union, State, District and Local. Select any office for its details.</p>
         </div>
-        <div class="gt-viewsw" role="group" aria-label="Choose a view">
-          <button type="button" class="gt-viewsw__b" data-gt-viewbtn="3d" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg> 3D model</button>
-          <button type="button" class="gt-viewsw__b" data-gt-viewbtn="list" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg> List</button>
-        </div>
+        <a class="gt-3dlink" href="how-india-is-governed-3d.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg> Open the 3D model <span aria-hidden="true">↗</span><span class="gt-sr"> (opens in a new tab)</span></a>
       </div>
-      <p class="gt-viewnote" data-gt-viewnote role="note" hidden></p>
 
       <div class="gt-tools" role="search" aria-label="Find roles in the tree">
         <div class="gt-field gt-field--search">
@@ -134,41 +139,6 @@
       <p class="gt-count" aria-live="polite" data-gt-count></p>
       <p class="gt-hint">Keyboard: <kbd>↑</kbd> <kbd>↓</kbd> move between roles, <kbd>→</kbd> <kbd>←</kbd> open or close a branch, <kbd>Enter</kbd> shows the details.</p>
 
-      <div class="g3" data-g3>
-        <div class="g3-stage" data-g3-stage>
-          <div class="g3-canvas" data-g3-canvas></div>
-          <div class="g3-labels" data-g3-labels role="tree" aria-label="3D model of how India is governed" aria-describedby="g3Keys"></div>
-          <div class="g3-dock" data-g3-dock>
-            <button type="button" class="g3-play" data-g3-story hidden><span aria-hidden="true">▶</span> How a scheme reaches people</button>
-            <div class="g3-floors" role="group" aria-label="Go to a level" data-g3-chips>
-              <p class="g3-floors__h" aria-hidden="true">Go to a level</p>
-              <button type="button" class="g3-chip" data-g3-focus="whole" aria-pressed="true"><span class="g3-chip__n" aria-hidden="true">⌂</span>Whole system</button>
-              <button type="button" class="g3-chip" data-g3-focus="core" aria-pressed="false"><span class="g3-chip__n g3-chip__n--gold" aria-hidden="true">◆</span>Constitution</button>
-              <button type="button" class="g3-chip" data-g3-focus="union" aria-pressed="false"><span class="g3-chip__n" aria-hidden="true">1</span>Union</button>
-              <button type="button" class="g3-chip" data-g3-focus="state" aria-pressed="false"><span class="g3-chip__n" aria-hidden="true">2</span>State</button>
-              <button type="button" class="g3-chip" data-g3-focus="district" aria-pressed="false"><span class="g3-chip__n" aria-hidden="true">3</span>District</button>
-              <button type="button" class="g3-chip" data-g3-focus="local" aria-pressed="false"><span class="g3-chip__n" aria-hidden="true">4</span>Local</button>
-            </div>
-            <div class="g3-cam" role="group" data-g3-cam-box aria-label="Move the camera">
-              <button type="button" class="g3-ib" data-g3-cam="left" aria-label="Turn left"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
-              <button type="button" class="g3-ib" data-g3-cam="right" aria-label="Turn right"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
-              <button type="button" class="g3-ib" data-g3-cam="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
-              <button type="button" class="g3-ib" data-g3-cam="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
-              <button type="button" class="g3-ib" data-g3-cam="reset" aria-label="Reset the view"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg></button>
-            </div>
-            <p class="g3-hint" data-g3-hint aria-hidden="true"></p>
-          </div>
-          <p class="g3-toast" data-g3-toast aria-hidden="true" hidden></p>
-          <section class="g3-story" data-g3-story-panel aria-label="How a scheme reaches people" hidden></section>
-          <div class="g3-msg" data-g3-msg><p><span class="g3-spin" aria-hidden="true"></span> Building the 3D model…</p></div>
-        </div>
-        <aside class="g3-side" aria-label="Selected office and how to read the model">
-          <div class="g3-ins" data-g3-ins></div>
-          <div class="g3-legend" data-g3-legend></div>
-        </aside>
-        <p class="gt-sr" id="g3Keys">Arrow keys move between offices: down and up follow the list order, right goes to the first part, left goes to the level above. Enter opens the full details. Plus and minus zoom.</p>
-      </div>
-
       <div class="gt-tree" id="gtTree" data-gt-tree></div>
     </section>
 
@@ -176,7 +146,7 @@
       <div class="gt-sec__head">
         <h2 id="gtFlowH">How a government decision reaches people</h2>
         <p data-gt-flow-example></p>
-        <p class="gt-sec__cta"><button type="button" class="gt-btn gt-btn--primary" data-g3-story hidden><span aria-hidden="true">▶</span> Watch it travel in 3D</button></p>
+        <p class="gt-sec__cta"><a class="gt-btn gt-btn--primary" href="how-india-is-governed-3d.html#story" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Watch it travel in 3D <span aria-hidden="true">↗</span><span class="gt-sr"> (opens in a new tab)</span></a></p>
       </div>
       <div class="gt-flow" data-gt-flow></div>
     </section>
@@ -252,7 +222,6 @@
 
   <script src="js/gov-tree-data.js?v=20261227a" defer></script>
   <script src="js/education-data.js?v=20261226t" defer></script>
-  <script src="js/gov-tree.js?v=20261227a" defer></script>
-  <script type="module" src="js/gov-tree-3d.js?v=20261227a" onerror="window.DD_G3_FAILED=true;if(window.DD_GOV_TREE_UI)window.DD_GOV_TREE_UI.setView('list',false);"></script>
+  <script src="js/gov-tree.js?v=20261228a" defer></script>
 </body>
 </html>

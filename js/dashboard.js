@@ -25,7 +25,7 @@
     "Through difficulties and problems God gives us the opportunity to grow."
   ];
 
-  const ACTION_NAMES = { rev: ["revision", "revisions"], plan: ["plan task", "plan tasks"], test: ["test", "tests"], focus: ["focus session", "focus sessions"], doc: ["document", "documents"], syl: ["syllabus topic", "syllabus topics"], review: ["spaced review", "spaced reviews"], fix: ["mistake fixed", "mistakes fixed"], news: ["news practice set", "news practice sets"], newsrev: ["news story added to revision", "news stories added to revision"], gtest: ["government tree test", "government tree tests"], gtrace: ["sample scheme traced", "sample schemes traced"] };
+  const ACTION_NAMES = { rev: ["revision", "revisions"], plan: ["plan task", "plan tasks"], test: ["test", "tests"], focus: ["focus session", "focus sessions"], doc: ["document", "documents"], syl: ["syllabus topic", "syllabus topics"], review: ["spaced review", "spaced reviews"], fix: ["mistake fixed", "mistakes fixed"], news: ["news practice set", "news practice sets"], newsrev: ["news story added to revision", "news stories added to revision"], gtest: ["government tree test", "government tree tests"], gtrace: ["sample scheme traced", "sample schemes traced"], gtour: ["3D government tour", "3D government tours"], gfind: ["“Find it” round", "“Find it” rounds"] };
 
   /* 3D icons: js/icons-3d.js turns these placeholders into interactive 3D icons.
      The emoji inside is only shown if that script has not loaded. */

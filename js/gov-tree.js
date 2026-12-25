@@ -600,6 +600,7 @@
         <p class="gt-sheet__acts">
           ${partner ? `<button type="button" class="gt-btn" data-gt-cmp-a="${n.id}" data-gt-cmp-b="${partner.id}">Compare with ${esc(shortTitle(partner))}</button>` : `<button type="button" class="gt-btn" data-gt-cmp-a="${n.id}" data-gt-cmp-b="">Compare with another role</button>`}
           <button type="button" class="gt-btn" data-gt-reveal="${n.id}">Show in the tree</button>
+          <a class="gt-btn gt-btn--3d" href="how-india-is-governed-3d.html#role=${esc(n.id)}" target="_blank" rel="noopener">See it in 3D <span aria-hidden="true">↗</span><span class="gt-sr"> (opens in a new tab)</span></a>
         </p>
       </div>
       <footer class="gt-sheet__foot">
@@ -1185,10 +1186,6 @@
     else if (d.gtReveal) {
       const id = d.gtReveal;
       closeSheet(() => {
-        if (curView() === "3d" && window.DD_G3 && window.DD_G3.active()) {
-          window.DD_G3.reveal(id);
-          return;
-        }
         const b = reveal(id);
         if (b) b.focus({ preventScroll: true });
       });
@@ -1240,51 +1237,6 @@
     renderTree();
     renderProgress();
   });
-
-  /* ---------- 3D model or list (the model is drawn by js/gov-tree-3d.js) ---------- */
-  const VIEW_KEY = "dd-govtree-view";
-  const viewBtns = [...document.querySelectorAll("[data-gt-viewbtn]")];
-  const curView = () => (document.documentElement.getAttribute("data-gt-view") === "3d" ? "3d" : "list");
-  function paintView() {
-    viewBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gtViewbtn === curView())));
-  }
-  function setView(v, remember = true) {
-    const next = v === "3d" && !window.DD_G3_FAILED ? "3d" : "list";
-    document.documentElement.setAttribute("data-gt-view", next);
-    if (remember) {
-      try { localStorage.setItem(VIEW_KEY, next); } catch (_) {}
-    }
-    paintView();
-    if (next === "list") renderTree();
-    document.dispatchEvent(new CustomEvent("gt-view", { detail: next }));
-  }
-  viewBtns.forEach((b) =>
-    b.addEventListener("click", () => {
-      if (b.getAttribute("aria-disabled") === "true") return;
-      setView(b.dataset.gtViewbtn);
-    })
-  );
-  if (!document.documentElement.getAttribute("data-gt-view")) document.documentElement.setAttribute("data-gt-view", "list");
-  paintView();
-
-  window.DD_GOV_TREE_UI = {
-    T,
-    byId,
-    kids,
-    ORDER,
-    DEPTH,
-    ancestors,
-    shortTitle,
-    esc,
-    STATUS,
-    variesBadge,
-    compute,
-    ui,
-    store: () => store,
-    openSheet,
-    setView,
-    view: curView
-  };
 
   /* ---------- Start ---------- */
   paintTheme();
