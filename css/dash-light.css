@@ -717,3 +717,44 @@ body.cu-app .cu-profile__menu {
     font-size: 1.15rem;
   }
 }
+
+/* ---------- 12. Floating AskAzmuth chatbot trigger (bottom-right) ----------- */
+/* Placed on the right so it never overlaps the sidebar or profile menu on the left. */
+body.cu-app .cu-canvas {
+  padding-bottom: 5rem;
+}
+
+body.cu-app .gemini-fab {
+  left: auto;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  background: var(--cu-purple, #6a57e3);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 0 8px 22px -6px rgba(106, 87, 227, 0.52);
+  z-index: 1450;
+}
+
+body.cu-app .gemini-fab:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* Hide while in distraction-free Focus mode or when the drawer is already open */
+body.cu-app.edu-focus-mode .gemini-fab,
+body.cu-app:has(.gemini-drawer.is-open) .gemini-fab {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  body.cu-app .gemini-fab {
+    right: 1rem;
+    bottom: 1rem;
+    left: auto;
+    padding: 0.72rem;
+  }
+
+  body.cu-app .gemini-fab__label {
+    display: none;
+  }
+}
