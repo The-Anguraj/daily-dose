@@ -248,7 +248,7 @@ window.DD_EDU_LANDING = (() => {
               </div>
             </div>
             <div class="edu-land__cta-row">
-              <a class="tool-chip tool-chip--gemini" id="secOpenDashBtn" href="dashboard.html">📊 Open Full Study Space →</a>
+              <a class="tool-chip tool-chip--gemini" id="secOpenDashBtn" href="dashboard.html"><span class="i3d i3d--glyph" data-i3d="overview">📊</span> Open Full Study Space →</a>
               <button class="tool-chip" type="button" id="secGeminiBriefBtn">✦ AskAzmuth Exam Brief</button>
               <a class="deck-btn" href="dashboard.html#quiz">⏱ Start Timed Mock Test</a>
               <button class="tool-chip" type="button" id="kalamIntroReplay" title="Replay the Dr. A.P.J. Abdul Kalam opening">▶ Kalam intro</button>

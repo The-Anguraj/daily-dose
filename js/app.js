@@ -533,7 +533,7 @@
     document.getElementById("navLinksList").innerHTML = NAV_CATEGORIES.map((cat, idx) => {
       if (cat === "Climate") return `<li><a class="nav-link" href="climate.html" target="_blank" rel="noopener noreferrer" title="Open Live Climate Observatory in a new tab">${cat} ↗</a></li>`;
       /* Phones only: on wider screens the header has its own Dashboard button */
-      if (cat === "Dashboard") return `<li class="nav-item--dash"><a class="nav-link" href="dashboard.html">📊 ${cat}</a></li>`;
+      if (cat === "Dashboard") return `<li class="nav-item--dash"><a class="nav-link" href="dashboard.html"><span class="i3d" data-i3d="overview">📊</span>${cat}</a></li>`;
       return `<li><a class="nav-link" href="#main-content" data-category-filter="${cat}" ${idx === 0 ? 'aria-current="true"' : ""}>${cat}</a></li>`;
     }).join("");
   }
@@ -937,7 +937,7 @@
           <p class="section-hero__tagline">${escapeHtml(section.tagline)}</p>
         </div>
         <div class="section-hero__actions">
-          ${section.slug === "education" ? `<a class="tool-chip tool-chip--gemini" id="secOpenDashBtn" href="dashboard.html">📊 Open Study Dashboard →</a>` : ""}
+          ${section.slug === "education" ? `<a class="tool-chip tool-chip--gemini" id="secOpenDashBtn" href="dashboard.html"><span class="i3d i3d--glyph" data-i3d="overview">📊</span> Open Study Dashboard →</a>` : ""}
           <button class="tool-chip tool-chip--gemini" type="button" id="secGeminiBriefBtn">✦ Brief ${escapeHtml(section.name)} with AskAzmuth</button>
           <button class="deck-btn" type="button" id="secGnewsSyncBtn">↻ Refresh Live News</button>
           <span style="font-size:0.82rem;color:var(--text-muted);font-weight:600">${section.articles.length} verified stories + live feed</span>

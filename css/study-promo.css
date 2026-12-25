@@ -1,0 +1,1091 @@
+/* ==========================================================================
+   Daily Dose — Study Space on the homepage (css/study-promo.css)
+   Built by js/study-promo.js:
+     .nav-btn--dash   the Dashboard button in the menu bar (3D icon, count)
+     #studyPromo      the interactive 3D dashboard preview under Top stories
+   ========================================================================== */
+
+.study-promo {
+  --sp-accent: #5b4bd6;
+  --sp-accent-2: #2563eb;
+  --sp-purple: #7b68ee;
+  --sp-ink: #1e293b;
+  --sp-muted: #4d5668;
+  --sp-line: rgba(15, 23, 42, 0.08);
+  --sp-board: #ffffff;
+  --sp-card: #f7f8fc;
+  --sp-shell-a: #f5f3ff;
+  --sp-shell-b: #eef4ff;
+  --sp-shell-line: #e4e0fb;
+}
+
+html[data-theme="dark"] .study-promo {
+  --sp-accent: #b4a9ff;
+  --sp-accent-2: #7dd3fc;
+  --sp-ink: #e8ebf4;
+  --sp-muted: #aab3c5;
+  --sp-line: rgba(255, 255, 255, 0.08);
+  --sp-board: #191c28;
+  --sp-card: #222637;
+  --sp-shell-a: #171a2c;
+  --sp-shell-b: #101724;
+  --sp-shell-line: rgba(167, 139, 250, 0.2);
+}
+
+/* ---------- Dashboard button in the menu bar ---------------------------- */
+
+.nav-btn--dash,
+html[data-theme="dark"] .nav-btn--dash {
+  position: relative;
+  gap: 0.42rem;
+  height: 36px;
+  padding: 0 0.85rem 0 0.42rem;
+  border: 0;
+  color: #ffffff;
+  background:
+    linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.36) 50%, transparent 70%) 130% 0 / 250% 100% no-repeat,
+    linear-gradient(135deg, #5b4bd6 0%, #4f46e5 48%, #2563eb 100%);
+  box-shadow: 0 8px 18px -10px rgba(79, 70, 229, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  font-weight: 800;
+  animation: dd-dash-shine 1.6s ease 1.2s 2 both;
+}
+
+.nav-btn--dash:hover,
+html[data-theme="dark"] .nav-btn--dash:hover {
+  color: #ffffff;
+  border-color: transparent;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -12px rgba(79, 70, 229, 0.95), 0 0 0 3px rgba(123, 104, 238, 0.28);
+  animation: dd-dash-shine-2 0.9s ease both;
+}
+
+.nav-btn--dash:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+}
+
+/* Two names, so hovering restarts the sweep */
+@keyframes dd-dash-shine {
+  from { background-position: 130% 0, 0 0; }
+  to { background-position: -30% 0, 0 0; }
+}
+
+@keyframes dd-dash-shine-2 {
+  from { background-position: 130% 0, 0 0; }
+  to { background-position: -30% 0, 0 0; }
+}
+
+/* A white 3D tile, so the chart stands out on the coloured button */
+.nav-btn--dash .i3d {
+  --s: 24px;
+  --a: #ffffff;
+  --b: #c7d2fe;
+  --gc: #4338ca;
+}
+
+.nav-btn--dash .nav-btn__label {
+  color: inherit;
+}
+
+/* What is waiting today: revisions due + mistakes to retest */
+.nav-dash__badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bg-page, #ffffff);
+  pointer-events: none;
+}
+
+.nav-dash__badge[hidden] {
+  display: none;
+}
+
+/* The ☰ menu on phones and the Education page buttons */
+.nav-item--dash .i3d {
+  --s: 20px;
+  margin-right: 0.45rem;
+}
+
+.tool-chip--gemini .i3d--glyph {
+  --gc: currentColor;
+  --s: 17px;
+}
+
+/* ---------- Homepage preview: layout ------------------------------------ */
+
+.study-promo {
+  padding-block: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.sp-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(1.5rem, 3.6vw, 3.5rem);
+  padding: clamp(1.4rem, 3.2vw, 3rem);
+  border: 1px solid var(--sp-shell-line);
+  border-radius: 28px;
+  background:
+    radial-gradient(60% 80% at 100% 0%, rgba(37, 99, 235, 0.1), transparent 60%),
+    radial-gradient(50% 70% at 0% 100%, rgba(123, 104, 238, 0.12), transparent 60%),
+    linear-gradient(135deg, var(--sp-shell-a) 0%, var(--sp-shell-b) 100%);
+  overflow: hidden;
+}
+
+.sp-copy {
+  min-width: 0;
+}
+
+.sp-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.32rem 0.8rem 0.32rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(123, 104, 238, 0.12);
+  color: var(--sp-accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sp-title {
+  margin: 0.85rem 0 0.6rem;
+  color: var(--text-primary);
+  font-size: clamp(1.6rem, 2.7vw, 2.45rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.sp-title em {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--sp-accent), var(--sp-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sp-lead {
+  max-width: 36rem;
+  margin: 0 0 1.1rem;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Exam switch */
+.sp-tracks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="dark"] .sp-tracks {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.sp-track {
+  height: 36px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.sp-track:hover {
+  color: var(--text-primary);
+}
+
+.sp-track[aria-pressed="true"] {
+  background: #ffffff;
+  color: #4338ca;
+  box-shadow: 0 2px 8px -2px rgba(30, 27, 75, 0.25);
+}
+
+html[data-theme="dark"] .sp-track[aria-pressed="true"] {
+  background: #2c3150;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.sp-track:focus-visible,
+.sp-feat:focus-visible,
+.sp-btn:focus-visible {
+  outline: 3px solid var(--sp-accent);
+  outline-offset: 2px;
+}
+
+/* Feature list: each one lights up its part of the preview */
+.sp-feats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 1.15rem 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-feat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 60px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: background 220ms ease, border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+}
+
+.sp-feat__text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.sp-feat__text strong {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.sp-feat__text span {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.sp-feat:hover,
+.sp-feat.is-spot {
+  border-color: rgba(123, 104, 238, 0.32);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 22px -16px rgba(30, 27, 75, 0.55);
+}
+
+html[data-theme="dark"] .sp-feat:hover,
+html[data-theme="dark"] .sp-feat.is-spot {
+  border-color: rgba(180, 169, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sp-feat:hover {
+  transform: translateX(3px);
+}
+
+/* While the preview walks through the features by itself, a line shows the time on this one */
+.sp-feat__timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, var(--sp-purple), #2563eb);
+}
+
+.sp-feat.is-auto .sp-feat__timer {
+  animation: sp-timer var(--spot-ms, 3200ms) linear forwards;
+}
+
+@keyframes sp-timer {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.sp-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.3rem;
+  border-radius: 999px;
+  font-size: 0.93rem;
+  font-weight: 750;
+  text-decoration: none;
+  transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
+}
+
+.sp-btn--primary {
+  background: linear-gradient(135deg, #5b4bd6 0%, #4f46e5 50%, #2563eb 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 28px -14px rgba(79, 70, 229, 0.9);
+}
+
+.sp-btn--primary:hover {
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 32px -14px rgba(79, 70, 229, 1);
+}
+
+.sp-btn--primary span {
+  transition: transform 200ms ease;
+}
+
+.sp-btn--primary:hover span {
+  transform: translateX(4px);
+}
+
+.sp-btn--ghost {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.sp-btn--ghost:hover {
+  color: var(--text-primary);
+  border-color: var(--sp-purple);
+  transform: translateY(-2px);
+}
+
+.sp-note {
+  margin: 0.75rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+/* ---------- Homepage preview: the 3D dashboard -------------------------- */
+
+.sp-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 430px;
+  padding: 1.6rem 1.8rem;
+  perspective: 1500px;
+}
+
+.sp-glow {
+  position: absolute;
+  inset: 6% 4%;
+  background:
+    radial-gradient(closest-side at 35% 40%, rgba(123, 104, 238, 0.32), transparent),
+    radial-gradient(closest-side at 72% 66%, rgba(37, 99, 235, 0.24), transparent);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.sp-floor {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0.4rem;
+  height: 34px;
+  background: radial-gradient(closest-side, rgba(30, 27, 75, 0.28), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .sp-floor {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+}
+
+.sp-board {
+  --rx: 7deg;
+  --ry: -11deg;
+  --gx: 30%;
+  --gy: 20%;
+  position: relative;
+  width: min(100%, 590px);
+  border: 1px solid var(--sp-line);
+  border-radius: 20px;
+  background: var(--sp-board);
+  color: var(--sp-ink);
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  box-shadow: 0 46px 80px -34px rgba(30, 27, 75, 0.5), 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="dark"] .sp-board {
+  box-shadow: 0 46px 80px -30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(167, 139, 250, 0.12);
+}
+
+.sp-board.is-flip {
+  animation: sp-flip 650ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@keyframes sp-flip {
+  0% { transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+  40% { transform: rotateX(var(--rx)) rotateY(calc(var(--ry) - 18deg)) scale(0.97); }
+  100% { transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+}
+
+/* A soft sheen that follows the pointer, just above the board's surface */
+.sp-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(123, 104, 238, 0.12), transparent 48%);
+  transform: translateZ(1px);
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .sp-glare {
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.07), transparent 48%);
+}
+
+.sp-chrome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--sp-line);
+}
+
+.sp-chrome i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f87171;
+}
+
+.sp-chrome i:nth-child(2) {
+  background: #fbbf24;
+}
+
+.sp-chrome i:nth-child(3) {
+  background: #34d399;
+}
+
+.sp-chrome > span {
+  margin-left: 8px;
+  color: var(--sp-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.sp-mode {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(123, 104, 238, 0.12);
+  color: #4338ca;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .sp-mode {
+  color: #c4bbff;
+}
+
+.study-promo[data-mode="live"] .sp-mode {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+html[data-theme="dark"] .study-promo[data-mode="live"] .sp-mode {
+  color: #6ee7b7;
+}
+
+.sp-body {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  transform-style: preserve-3d;
+}
+
+.sp-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
+  border-right: 1px solid var(--sp-line);
+}
+
+.sp-rail__i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.sp-rail__i.is-on {
+  background: rgba(123, 104, 238, 0.14);
+}
+
+.sp-main {
+  display: grid;
+  gap: 11px;
+  padding: 14px 16px 16px;
+  transform-style: preserve-3d;
+}
+
+.sp-hello {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform-style: preserve-3d;
+}
+
+.sp-avatar {
+  --a1: #8b7cf6;
+  --a2: #4338ca;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  /* Mostly the deep colour, so white letters stay readable on every profile colour */
+  background: linear-gradient(140deg, var(--a1) -80%, var(--a2) 60%);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.sp-avatar.is-you {
+  font-size: 0.7rem;
+}
+
+.sp-hello__text {
+  display: grid;
+  min-width: 0;
+}
+
+.sp-hello__text strong {
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sp-hello__text span {
+  color: var(--sp-muted);
+  font-size: 0.72rem;
+}
+
+/* Every part of the preview: raised a little off the board, more when it is in the spotlight */
+.sp-w {
+  color: inherit;
+  text-decoration: none;
+  transform: translateZ(14px);
+  transition: transform 480ms cubic-bezier(0.2, 0.9, 0.25, 1.15), box-shadow 320ms ease, opacity 320ms ease, border-color 320ms ease;
+}
+
+.sp-board:not([data-spot=""]) .sp-w {
+  opacity: 0.62;
+}
+
+.sp-board[data-spot="goal"] [data-w="goal"],
+.sp-board[data-spot="syllabus"] [data-w="syllabus"],
+.sp-board[data-spot="revise"] [data-w="revise"],
+.sp-board[data-spot="mistakes"] [data-w="mistakes"],
+.sp-board[data-spot="exam"] [data-w="exam"],
+.sp-board[data-spot="week"] [data-w="week"] {
+  opacity: 1;
+  border-color: rgba(123, 104, 238, 0.6);
+  transform: translateZ(46px) scale(1.04);
+  box-shadow: 0 22px 36px -16px rgba(67, 56, 202, 0.55), 0 0 0 2px rgba(123, 104, 238, 0.45);
+}
+
+.sp-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1px solid #fed7aa;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.sp-streak b {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .sp-streak {
+  border-color: rgba(251, 146, 60, 0.32);
+  background: rgba(251, 146, 60, 0.12);
+  color: #fdba74;
+}
+
+.sp-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  grid-auto-rows: auto;
+  gap: 10px;
+  transform-style: preserve-3d;
+}
+
+.sp-card,
+.sp-week {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--sp-line);
+  border-radius: 14px;
+  background: var(--sp-card);
+}
+
+.sp-card__k {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sp-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sp-card__k em {
+  margin-left: auto;
+  color: var(--sp-accent);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.sp-card__v {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1.1;
+}
+
+.sp-card__v b {
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.sp-card__v small {
+  color: var(--sp-muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.sp-card__s {
+  overflow: hidden;
+  color: var(--sp-muted);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sp-bar {
+  display: block;
+  height: 6px;
+  margin: 3px 0 1px;
+  border-radius: 99px;
+  background: rgba(123, 104, 238, 0.16);
+  overflow: hidden;
+}
+
+.sp-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--sp-purple), #2563eb);
+  transition: width 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms;
+}
+
+/* Today's goal: the ring fills to today's study points */
+.sp-card--ring {
+  grid-row: span 2;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.sp-ring {
+  position: relative;
+  width: 108px;
+  aspect-ratio: 1;
+  margin: 4px 0;
+}
+
+.sp-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.sp-ring circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.sp-ring__bg {
+  stroke: rgba(123, 104, 238, 0.16);
+}
+
+.sp-ring__fg {
+  stroke: var(--sp-purple);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms;
+}
+
+.sp-ring__n {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  line-height: 1;
+}
+
+.sp-ring__n b {
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-ring__n small {
+  margin-top: 3px;
+  color: var(--sp-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* This week: one bar a day, today's in colour */
+.sp-week {
+  gap: 8px;
+}
+
+.sp-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  height: 66px;
+}
+
+.sp-bars__c {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 4px;
+  height: 100%;
+}
+
+.sp-bars__c i {
+  align-self: end;
+  width: 100%;
+  max-width: 28px;
+  height: var(--h, 4%);
+  border-radius: 6px 6px 3px 3px;
+  background: rgba(123, 104, 238, 0.42);
+  transition: height 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 70ms + 200ms);
+}
+
+.sp-bars__c.is-today i {
+  background: linear-gradient(180deg, var(--sp-purple), #2563eb);
+}
+
+.sp-bars__c small {
+  color: var(--sp-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.sp-bars__c.is-today small {
+  color: var(--sp-accent);
+}
+
+/* Floating notes in front of the board */
+.sp-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px 8px 8px;
+  border: 1px solid rgba(123, 104, 238, 0.2);
+  border-radius: 14px;
+  background: var(--sp-board);
+  color: var(--sp-muted);
+  font-size: 0.72rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 18px 32px -16px rgba(30, 27, 75, 0.5);
+  transform: translateZ(80px);
+  transition: opacity 600ms ease;
+  animation: sp-bob 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.sp-chip b {
+  display: block;
+  color: var(--sp-ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.sp-chip > span:last-child {
+  display: grid;
+}
+
+.sp-chip--a {
+  top: -22px;
+  right: -28px;
+  animation-delay: -1.2s;
+}
+
+.sp-chip--b {
+  left: -42px;
+  bottom: 96px;
+  animation-delay: -2.8s;
+}
+
+.sp-chip--c {
+  right: 16%;
+  bottom: -24px;
+  animation-delay: -4.3s;
+}
+
+@keyframes sp-bob {
+  0%, 100% { transform: translateZ(80px) translateY(0); }
+  50% { transform: translateZ(80px) translateY(-9px); }
+}
+
+/* Before the preview is first on screen: chips wait, then pop in one by one */
+.study-promo:not(.is-seen) .sp-chip {
+  opacity: 0;
+}
+
+.study-promo.is-seen .sp-chip--a { transition-delay: 500ms; }
+.study-promo.is-seen .sp-chip--b { transition-delay: 800ms; }
+.study-promo.is-seen .sp-chip--c { transition-delay: 1100ms; }
+
+/* ---------- Reduced motion: the same preview, standing still ----------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-btn--dash,
+  .nav-btn--dash:hover,
+  .sp-chip,
+  .sp-board.is-flip,
+  .sp-feat.is-auto .sp-feat__timer {
+    animation: none !important;
+  }
+
+  .sp-w,
+  .sp-bar i,
+  .sp-ring__fg,
+  .sp-bars__c i,
+  .sp-feat,
+  .sp-btn,
+  .sp-btn span {
+    transition: none !important;
+  }
+}
+
+:root[data-reduce-motion="true"] .nav-btn--dash,
+:root[data-reduce-motion="true"] .sp-chip,
+:root[data-reduce-motion="true"] .sp-board.is-flip,
+:root[data-reduce-motion="true"] .sp-feat__timer {
+  animation: none !important;
+}
+
+:root[data-reduce-motion="true"] .sp-w,
+:root[data-reduce-motion="true"] .sp-bar i,
+:root[data-reduce-motion="true"] .sp-ring__fg,
+:root[data-reduce-motion="true"] .sp-bars__c i,
+:root[data-reduce-motion="true"] .sp-feat,
+:root[data-reduce-motion="true"] .sp-btn,
+:root[data-reduce-motion="true"] .sp-btn span {
+  transition: none !important;
+}
+
+/* ---------- Smaller screens --------------------------------------------- */
+
+@media (max-width: 1180px) {
+  .sp-chip--b {
+    left: -18px;
+  }
+
+  .sp-chip--a {
+    right: -10px;
+  }
+}
+
+/* Tablets and phones: one column, the preview between the exam switch and the feature list */
+@media (max-width: 960px) {
+  .sp-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .sp-copy {
+    display: contents;
+  }
+
+  .sp-eyebrow { order: 1; justify-self: start; }
+  .sp-title { order: 2; }
+  .sp-lead { order: 3; }
+  .sp-tracks { order: 4; justify-self: start; }
+  .sp-stage { order: 5; }
+  .sp-feats { order: 6; margin-top: 0.4rem; }
+  .sp-ctas { order: 7; }
+  .sp-note { order: 8; }
+
+  .sp-stage {
+    min-height: 0;
+    margin-top: 0.6rem;
+    padding: 2rem 0.4rem 2.2rem;
+  }
+
+  .sp-chip--b {
+    left: -6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sp-shell {
+    padding: 1.25rem 1rem 1.4rem;
+    border-radius: 22px;
+  }
+
+  .sp-lead {
+    font-size: 0.95rem;
+  }
+
+  .sp-track {
+    padding: 0 0.8rem;
+  }
+
+  .sp-feats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .sp-feat {
+    min-height: 54px;
+    padding: 0.5rem 0.6rem;
+  }
+
+  .sp-feat .i3d {
+    --s: 30px !important;
+  }
+
+  .sp-ctas .sp-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .sp-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sp-rail {
+    display: none;
+  }
+
+  .sp-main {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .sp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* The ring sits on its own row, side by side with its words */
+  .sp-card--ring {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "ring k" "ring s";
+    align-items: center;
+    justify-items: start;
+    column-gap: 14px;
+    text-align: left;
+  }
+
+  .sp-card--ring .sp-card__k { grid-area: k; align-self: end; }
+  .sp-card--ring .sp-card__s { grid-area: s; align-self: start; }
+
+  .sp-card--ring .sp-ring {
+    grid-area: ring;
+    width: 78px;
+  }
+
+  .sp-ring__n b {
+    font-size: 1.35rem;
+  }
+
+  .sp-card__v b {
+    font-size: 1.3rem;
+  }
+
+  /* Just the flame and the number */
+  .sp-streak > span:last-child {
+    display: none;
+  }
+
+  /* A smaller lift, so a raised card does not cover its neighbours on a narrow board */
+  .sp-board[data-spot="goal"] [data-w="goal"],
+  .sp-board[data-spot="syllabus"] [data-w="syllabus"],
+  .sp-board[data-spot="revise"] [data-w="revise"],
+  .sp-board[data-spot="mistakes"] [data-w="mistakes"],
+  .sp-board[data-spot="exam"] [data-w="exam"],
+  .sp-board[data-spot="week"] [data-w="week"] {
+    transform: translateZ(26px) scale(1.015);
+  }
+
+  .sp-chip {
+    padding: 6px 10px 6px 6px;
+    font-size: 0.7rem;
+  }
+
+  .sp-chip--a {
+    top: -18px;
+    right: 4px;
+  }
+
+  .sp-chip--b {
+    display: none;
+  }
+
+  .sp-chip--c {
+    right: 8px;
+    bottom: -22px;
+  }
+
+  .sp-bars {
+    height: 54px;
+    gap: 6px;
+  }
+}

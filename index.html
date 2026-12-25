@@ -43,6 +43,8 @@
   <link rel="stylesheet" href="css/editors-pick.css?v=20261223c" />
   <link rel="stylesheet" href="css/responsive.css?v=20261222j" />
   <link rel="stylesheet" href="css/ui-polish.css?v=20261224a" />
+  <link rel="stylesheet" href="css/icons-3d.css?v=20261224a" />
+  <link rel="stylesheet" href="css/study-promo.css?v=20261225a" />
 </head>
 
 <body>
@@ -92,8 +94,8 @@
 
         <div class="primary-nav__actions">
           <a class="nav-btn--dash notranslate" href="dashboard.html" id="dashboardNavBtn" translate="no"
-            aria-label="Open Study and Exam Dashboard" title="Study &amp; Exam Dashboard">
-            <span aria-hidden="true">📊</span>
+            aria-label="Open your Study Space dashboard" title="Study Space · your exam dashboard">
+            <span class="i3d" data-i3d="overview">📊</span>
             <span class="nav-btn__label">Dashboard</span>
           </a>
           <button class="nav-btn--lang notranslate" type="button" id="langOpenBtn" translate="no"
@@ -243,6 +245,19 @@
         <div class="container">
           <div class="hero-grid" id="heroMainGrid"></div>
           <div class="hero-small-grid" id="heroSmallGrid"></div>
+        </div>
+      </section>
+
+      <!-- 4b. Study Space: an interactive 3D preview of the student's dashboard (js/study-promo.js) -->
+      <section class="study-promo" id="studyPromo" aria-labelledby="studyPromoTitle">
+        <div class="container">
+          <div class="sp-shell">
+            <div class="sp-copy">
+              <h2 class="sp-title" id="studyPromoTitle">Your whole exam prep, in one live dashboard</h2>
+              <p class="sp-lead">Track the syllabus, revise at the right time, retest your mistakes and keep a daily streak, for UPSC, TNPSC and JEE · NEET · CUET.</p>
+              <div class="sp-ctas"><a class="sp-btn sp-btn--primary" href="dashboard.html">Open the Study Space →</a></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1124,13 +1139,14 @@
   <script src="js/sections.js?v=20261219z" defer></script>
   <script src="js/editors-pick.js?v=20261223c" defer></script>
   <script src="js/education-data.js?v=20261223a" defer></script>
-  <script src="js/education-landing.js?v=20261224a" defer></script>
+  <script src="js/syllabus-data.js?v=20261224r" defer></script>
+  <script src="js/education-landing.js?v=20261225a" defer></script>
   <script src="js/settings.js?v=20261224a" defer></script>
   <script src="js/language.js?v=20261223b" defer></script>
   <script src="js/kalam-intro-data.js?v=20261223k" defer></script>
   <script src="js/kalam-intro.js?v=20261224b" defer></script>
   <script src="js/adsense.js?v=20261219ad" defer></script>
-  <script src="js/app.js?v=20261224w" defer></script>
+  <script src="js/app.js?v=20261225a" defer></script>
   <script src="js/google-news.js?v=20261222b" defer></script>
   <script src="js/gemini.js?v=20261222d" defer></script>
   <script src="js/ui-2027.js?v=20261219k" defer></script>
@@ -1138,6 +1154,8 @@
   <script src="js/trending-intro.js?v=20261224a" defer></script>
   <script src="js/responsive.js?v=20261222j" defer></script>
   <script src="js/ui-polish.js?v=20261224a" defer></script>
+  <script src="js/icons-3d.js?v=20261224r" defer></script>
+  <script src="js/study-promo.js?v=20261225a" defer></script>
 </body>
 
 </html>
