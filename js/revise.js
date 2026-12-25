@@ -423,17 +423,24 @@
     return esc(q.q);
   }
 
+  /* Kinds of revision item: syllabus topics, current-affairs briefs, and news
+     stories added from the Politics desk (js/politics-exam.js) */
+  const KINDS = { syl: ["syl", "Syllabus"], ca: ["ca", "Current affairs"], news: ["news", "News story"] };
+  const storyLink = (e) => (e.kind === "news" && /^index\.html#article\/[\w-]+$/.test(e.href || "") ? e.href : "");
+
   function dueRow(e, now) {
+    const [kindClass, kindLabel] = KINDS[e.kind] || KINDS.syl;
     const late = daysBetween(e.due, now);
     const meta = [
       `Review ${Math.min((e.stage || 0) + 1, STEPS.length)} of ${STEPS.length}`,
       late > 0 ? `${plural(late, "day", "days")} overdue` : e.last ? `last seen ${daysBetween(e.last, now) === 0 ? "today" : `${plural(daysBetween(e.last, now), "day", "days")} ago`}` : ""
     ].filter(Boolean).join(" · ");
     return `<li class="rv-item">
-        <span class="rv-kind rv-kind--${e.kind === "ca" ? "ca" : "syl"}">${e.kind === "ca" ? "Current affairs" : "Syllabus"}</span>
+        <span class="rv-kind rv-kind--${kindClass}">${kindLabel}</span>
         <div class="rv-item__body"><strong>${esc(e.t || "Topic")}</strong><small>${meta}</small></div>
         <div class="rv-item__acts">
           ${e.kind === "ca" ? `<a class="edu-btn-sm" href="#affairs">Read brief</a>` : ""}
+          ${storyLink(e) ? `<a class="edu-btn-sm" href="${esc(storyLink(e))}">Read story</a>` : ""}
           <button type="button" class="edu-btn-sm" data-review="${esc(e.id)}" data-ok="0" title="Show it again tomorrow">Forgot</button>
           <button type="button" class="edu-btn-sm edu-btn-sm--ai" data-review="${esc(e.id)}" data-ok="1" title="Move it to the next gap">Remembered</button>
         </div>
@@ -554,7 +561,7 @@
           <div class="dash-panel__head">
             <div>
               <h2 class="dash-panel__title" id="rvMisTitle" tabindex="-1">Mistake notebook</h2>
-              <p class="dash-panel__sub">Wrong answers from your tests in this track${ms.fixed ? ` · ${ms.fixed} fixed so far` : ""}</p>
+              <p class="dash-panel__sub">Wrong answers from your tests and news practice in this track${ms.fixed ? ` · ${ms.fixed} fixed so far` : ""}</p>
             </div>
             ${!ui.practice && ms.open.length ? `<button type="button" class="edu-btn-sm edu-btn-sm--ai" data-practice="start" data-fk="p-start">Retest ${plural(ms.open.length, "mistake", "mistakes")}</button>` : ""}
           </div>

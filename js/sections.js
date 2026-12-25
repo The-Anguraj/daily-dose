@@ -28,7 +28,6 @@ window.DD_SECTIONS = {
         author: "Google News India",
         source: "Google News India (en-IN)",
         readTime: "4 min read",
-        image: "assets/images/banner-thar.jpg",
         url: "https://news.google.com/home?hl=en-IN&gl=IN&ceid=IN%3Aen",
         art: "city",
         body: [

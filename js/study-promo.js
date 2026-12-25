@@ -622,6 +622,8 @@
     window.addEventListener("storage", (e) => {
       if (!e.key || e.key.startsWith("dd-edu-") || e.key.startsWith("dd-profile")) refresh();
     });
+    /* Studying on this page, e.g. the Politics desk practice (js/politics-exam.js) */
+    window.addEventListener("dd-study-change", refresh);
     window.addEventListener("pageshow", (e) => {
       if (e.persisted) {
         track = savedTrack(profileState().p);

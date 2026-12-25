@@ -893,7 +893,6 @@
     const [lead, ...rest] = section.articles;
     const allSectionList = Object.values(sections);
     const secBannerImg = section.articles.find(a => a.image)?.image || ({
-      politics: "assets/images/hero-dhanush.jpg",
       business: "assets/images/banner-cybertruck.jpg",
       education: "assets/images/hero-streaming.jpg",
       entertainment: "assets/images/hero-dhanush.jpg",
@@ -1032,6 +1031,8 @@
     if (section.slug === "education") window.DD_KALAM_INTRO?.play();
     container.querySelectorAll("[data-open-home]").forEach(b => b.addEventListener("click", showHome));
     container.querySelectorAll("[data-section-switch]").forEach(b => b.addEventListener("click", () => openSectionPage(b.dataset.sectionSwitch)));
+    /* Exam tags, practice and revision for UPSC and TNPSC aspirants (js/politics-exam.js) */
+    window.DD_POL_EXAM?.decorateSection?.(container, section);
     syncBookmarksUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1102,6 +1103,7 @@
       ` : ""}
     `;
 
+    window.DD_POL_EXAM?.decorateReader?.(article, bodyEl);
     bodyEl.scrollTop = 0;
     document.getElementById("readerProgressBar").style.width = "0%";
 

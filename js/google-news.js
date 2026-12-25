@@ -593,6 +593,8 @@
       containerEl.innerHTML = "";
       containerEl.appendChild(heading);
       containerEl.appendChild(grid);
+      /* Politics: syllabus topics on live stories, crime and viral stories hidden (js/politics-exam.js) */
+      window.DD_POL_EXAM?.decorateLive?.(slug, containerEl);
     } catch (err) {
       containerEl.innerHTML = `<div class="gnews-loading">Connect to the internet to pull live Google News photos for this section. Verified stories are displayed above.</div>`;
     }

@@ -12,6 +12,8 @@
   --rv-amber-bg: #fff3dc;
   --rv-blue-ink: #1d4ed8;
   --rv-blue-bg: #e7efff;
+  --rv-orange-ink: #9a3412;
+  --rv-orange-bg: #fff1e6;
 }
 
 html[data-theme="dark"] .rv-app,
@@ -24,6 +26,8 @@ html[data-theme="dark"] .rv-today {
   --rv-amber-bg: rgba(245, 158, 11, 0.15);
   --rv-blue-ink: #93c5fd;
   --rv-blue-bg: rgba(59, 130, 246, 0.16);
+  --rv-orange-ink: #fdba74;
+  --rv-orange-bg: rgba(251, 146, 60, 0.15);
 }
 
 /* Overall progress line under the page header */
@@ -299,6 +303,7 @@ html[data-theme="dark"] .rv-today {
 .rv-mis + .rv-mis { border-top: 1px solid var(--cu-border); }
 .rv-kind--syl { background: var(--cu-active); color: var(--cu-accent-ink); }
 .rv-kind--ca { background: var(--rv-blue-bg); color: var(--rv-blue-ink); }
+.rv-kind--news { background: var(--rv-orange-bg); color: var(--rv-orange-ink); }
 .rv-item__body {
   flex: 1 1 240px;
   min-width: 0;
