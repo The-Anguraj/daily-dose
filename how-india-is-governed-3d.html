@@ -17,9 +17,11 @@
   <meta property="og:image" content="https://the-anguraj.github.io/daily-dose/assets/images/gov-3d-poster.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-  <link rel="modulepreload" href="vendor/three/three-gov.min.js?v=20261228a" />
-  <link rel="stylesheet" href="css/gov-3d.css?v=20261228a" />
+  <!-- The font loads without holding up the first draw; system fonts show until it arrives -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" /></noscript>
+  <link rel="modulepreload" href="vendor/three/three-gov.min.js?v=20261229a" />
+  <link rel="stylesheet" href="css/gov-3d.css?v=20261229a" />
 </head>
 <body class="g3d-page">
   <a class="g3d-skip" href="#g3dModel">Skip to the model</a>
@@ -79,7 +81,7 @@
         </div>
         <p class="g3d-level" data-level aria-hidden="true" hidden></p>
         <p class="g3d-hint" data-hint aria-hidden="true"></p>
-        <div class="g3d-msg" data-msg><div class="g3d-msg__card g3d-msg__card--load"><span class="g3d-spin" aria-hidden="true"></span><p>Building the 3D model…</p></div></div>
+        <div class="g3d-msg" data-msg><div class="g3d-msg__card g3d-msg__card--load"><span class="g3d-spin" aria-hidden="true"></span><p data-load-step>Loading the 3D engine…</p></div></div>
         <noscript><div class="g3d-msg"><div class="g3d-msg__card"><h2>The 3D model needs JavaScript</h2><p>Everything in it is also in the guide, as a list you can expand.</p><p><a class="g3d-btn g3d-btn--primary" href="how-india-is-governed.html#tree">Open the guide</a></p></div></div></noscript>
       </section>
 
@@ -107,9 +109,9 @@
     <p id="g3dLive" class="g3d-sr" aria-live="polite"></p>
   </div>
 
-  <script src="js/gov-tree-data.js?v=20261228a"></script>
-  <script src="js/gov-3d-data.js?v=20261228a"></script>
-  <script src="js/gov-3d-icons.js?v=20261228a"></script>
-  <script type="module" src="js/gov-3d.js?v=20261228a"></script>
+  <script src="js/gov-tree-data.js?v=20261229a" defer></script>
+  <script src="js/gov-3d-data.js?v=20261229a" defer></script>
+  <script src="js/gov-3d-icons.js?v=20261229a" defer></script>
+  <script type="module" src="js/gov-3d.js?v=20261229a"></script>
 </body>
 </html>

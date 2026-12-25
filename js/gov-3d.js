@@ -17,7 +17,7 @@
    Study status is shared with the guide (dd-edu-govtree-v1).
    three.js (MIT, vendor/three/LICENSE), Lucide icons (ISC, vendor/lucide/LICENSE).
    ========================================================================== */
-const V = "20261228a";
+const V = "20261229a";
 const T = window.DD_GOV_TREE;
 const X = window.DD_GOV_3D;
 const ICONS = window.DD_GOV_3D_ICONS || {};
@@ -480,21 +480,24 @@ function start() {
       } Everything in the model is also in the guide, as a list you can expand.</p><p><a class="g3d-btn g3d-btn--primary" href="how-india-is-governed.html#tree">Open the guide</a></p><p class="g3d-msg__note"><strong>Educational overview, not legal advice.</strong> Structure and title may vary by state.</p></div>`;
     }
   }
-  function webglOk() {
-    try {
-      const c = document.createElement("canvas");
-      return Boolean(c.getContext("webgl2"));
-    } catch (_) {
-      return false;
-    }
-  }
-  if (!webglOk()) {
+  /* Checking for the WebGL 2 API is free; the renderer below reports if a context can't be made */
+  if (typeof WebGL2RenderingContext === "undefined") {
     fail("webgl");
     return;
   }
+  const loadStep = (text) => {
+    const p = msgEl && msgEl.querySelector("[data-load-step]");
+    if (p) p.textContent = text;
+  };
+  /* Wait for the page to be drawn before the heavy 3D work starts */
+  const painted = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
   import(new URL(`../vendor/three/three-gov.min.js?v=${V}`, import.meta.url).href)
-    .then((THREE) => {
-      api = build(THREE);
+    .then(async (THREE) => {
+      await painted();
+      loadStep("Building the model…");
+      await painted();
+      api = await build(THREE);
+      if (!api) return;
       S.built = true;
       if (msgEl) msgEl.hidden = true;
       docEl.classList.add("g3d-ready");
@@ -507,15 +510,36 @@ function start() {
   /* ======================================================================
      The scene
      ====================================================================== */
-  function build(THREE) {
+  async function build(THREE) {
     const { Vector3, Vector2, Color } = THREE;
     const UP = new Vector3(0, 1, 0);
     const v3 = (p) => new Vector3(p.x, p.y, p.z);
     const small = coarse() || Math.min(window.innerWidth, window.innerHeight) < 700;
     const forceHQ = /[?&]hq=1\b/.test(location.search);
-    const Q = { pr: Math.min(window.devicePixelRatio || 1, small ? 1.6 : 2), bloom: true, low: false };
+    const Q = { pr: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2), low: false };
 
-    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", stencil: false });
+    /* Make the canvas and its WebGL 2 context here and hand both to three.js:
+       a browser that can't make one gets the fallback card, without errors in the console */
+    const glCanvas = document.createElement("canvas");
+    let gl = null;
+    try {
+      gl = glCanvas.getContext("webgl2", { alpha: false, depth: true, stencil: false, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "high-performance" });
+    } catch (err) {
+      gl = null;
+    }
+    if (!gl) {
+      fail("webgl");
+      return null;
+    }
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: glCanvas, context: gl, antialias: true, powerPreference: "high-performance", stencil: false });
+    } catch (err) {
+      fail("webgl");
+      return null;
+    }
+    /* Checking each shader for errors makes the browser wait for it; the shaders here are fixed and tested */
+    renderer.debug.checkShaderErrors = false;
     renderer.setPixelRatio(Q.pr);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
@@ -552,13 +576,6 @@ function start() {
     scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
 
-    /* Post-processing: smooth edges (MSAA), a soft glow on bright parts, then colour output */
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-    const composer = new THREE.EffectComposer(renderer, rt);
-    composer.addPass(new THREE.RenderPass(scene, camera));
-    const bloom = new THREE.UnrealBloomPass(new Vector2(256, 256), 0.7, 0.55, 0.92);
-    composer.addPass(bloom);
-    composer.addPass(new THREE.OutputPass());
 
     /* ---------- Colours ---------- */
     const PAL = {
@@ -570,7 +587,7 @@ function start() {
         sel: [0.7, 0.9, 2.4], elects: [0.25, 1.35, 0.85], appoints: [0.45, 0.8, 1.7], answers: [1.6, 0.45, 0.62], orb: [2.6, 1.6, 0.35],
         ring: "rgba(160,190,255,0.20)", ringSoft: "rgba(160,190,255,0.08)", pool: "rgba(90,130,255,0.22)",
         hemiSky: 0xa8bcff, hemiGround: 0x0a0f1d, hemi: 0.6, key: 2.3, back: 1.4, backColor: 0x6d8dff, exposure: 1.0,
-        bloom: 0.55, shadow: 0.55, env: 0.75, revised: 0x4ade80, learning: 0xfbbf24, study: 0x7aa2ff
+        shadow: 0.55, env: 0.75, revised: 0x4ade80, learning: 0xfbbf24, study: 0x7aa2ff
       },
       light: {
         bg0: "#ffffff", bg1: "#d5dfee", fog: 0xe3eaf5,
@@ -580,7 +597,7 @@ function start() {
         sel: [0.2, 0.4, 1.5], elects: [0.02, 0.6, 0.4], appoints: [0.12, 0.3, 1.1], answers: [0.95, 0.1, 0.28], orb: [0.95, 0.32, 0.0],
         ring: "rgba(30,41,59,0.28)", ringSoft: "rgba(30,41,59,0.1)", pool: "rgba(37,99,235,0.12)",
         hemiSky: 0xffffff, hemiGround: 0x9aa8bd, hemi: 0.75, key: 1.55, back: 0.45, backColor: 0xdbe6ff, exposure: 1.0,
-        bloom: 0, shadow: 0.26, env: 0.55, revised: 0x16a34a, learning: 0xd97706, study: 0x2563eb
+        shadow: 0.26, env: 0.55, revised: 0x16a34a, learning: 0xd97706, study: 0x2563eb
       }
     };
     const dark = () => docEl.getAttribute("data-theme") === "dark";
@@ -709,7 +726,7 @@ function start() {
     const M = {};
     KINDS.forEach((k) => {
       const glass = k === "group";
-      const phys = (o) => new THREE.MeshPhysicalMaterial({ roughness: glass ? 0.06 : 0.24, metalness: 0.04, clearcoat: 1, clearcoatRoughness: 0.12, transparent: glass, opacity: glass ? 0.36 : 1, depthWrite: !glass, ...o });
+      const phys = (o) => new THREE.MeshStandardMaterial({ roughness: glass ? 0.06 : 0.24, metalness: 0.04, transparent: glass, opacity: glass ? 0.36 : 1, depthWrite: !glass, ...o });
       M[k] = {
         base: phys({}),
         hi: phys({ emissiveIntensity: 0.55, opacity: glass ? 0.55 : 1 }),
@@ -720,12 +737,12 @@ function start() {
       };
     });
     const MAT = {
-      gold: new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.24, clearcoat: 0.6, emissiveIntensity: 0.06 }),
-      goldHi: new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.2, emissiveIntensity: 1.1 }),
+      gold: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.24, emissiveIntensity: 0.06 }),
+      goldHi: new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.2, emissiveIntensity: 1.1 }),
       pages: new THREE.MeshStandardMaterial({ roughness: 0.85 }),
-      floor: new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.18, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.28, depthWrite: false, side: THREE.DoubleSide }),
-      floorDim: new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.18, clearcoat: 0.55, clearcoatRoughness: 0.28, depthWrite: false, side: THREE.DoubleSide }),
-      floorGhost: new THREE.MeshPhysicalMaterial({ transparent: true, roughness: 0.18, clearcoat: 0.55, clearcoatRoughness: 0.28, depthWrite: false, side: THREE.DoubleSide }),
+      floor: new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.18, metalness: 0, depthWrite: false, side: THREE.DoubleSide }),
+      floorDim: new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.18, depthWrite: false, side: THREE.DoubleSide }),
+      floorGhost: new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.18, depthWrite: false, side: THREE.DoubleSide }),
       top: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
       topDash: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
       topGhost: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.15 }),
@@ -737,13 +754,14 @@ function start() {
       linkHi: new THREE.MeshBasicMaterial({}),
       linkDim: new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, opacity: 0.18, depthWrite: false }),
       linkGhost: new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, opacity: 0.05, depthWrite: false }),
-      ring: new THREE.MeshPhysicalMaterial({ roughness: 0.25, metalness: 0.3, clearcoat: 1, emissiveIntensity: 0.25 }),
-      ringHi: new THREE.MeshPhysicalMaterial({ roughness: 0.2, metalness: 0.3, emissiveIntensity: 1.2 }),
+      ring: new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.3, emissiveIntensity: 0.25 }),
+      ringHi: new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.3, emissiveIntensity: 1.2 }),
       pulse: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
       sel: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
-      people: new THREE.MeshPhysicalMaterial({ roughness: 0.35, clearcoat: 0.6 }),
-      peopleHi: new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.6, emissiveIntensity: 0.6 }),
-      peopleDim: new THREE.MeshPhysicalMaterial({ roughness: 0.35, transparent: true, opacity: 0.2, depthWrite: false }),
+      /* Drawn after the glass floors (see the crowd), so the floor above doesn't tint them */
+      people: new THREE.MeshStandardMaterial({ roughness: 0.35, transparent: true }),
+      peopleHi: new THREE.MeshStandardMaterial({ roughness: 0.3, emissiveIntensity: 0.6, transparent: true }),
+      peopleDim: new THREE.MeshStandardMaterial({ roughness: 0.35, transparent: true, opacity: 0.2, depthWrite: false }),
       pool: new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
       glow: new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
       orb: new THREE.MeshBasicMaterial({}),
@@ -768,7 +786,6 @@ function start() {
       scene.background = bgTex();
       scene.fog = new THREE.Fog(P.fog, 120, 260);
       renderer.toneMappingExposure = P.exposure;
-      bloom.strength = P.bloom;
       hemi.color.set(P.hemiSky);
       hemi.groundColor.set(P.hemiGround);
       hemi.intensity = P.hemi;
@@ -806,9 +823,6 @@ function start() {
       MAT.topDash.map = floorTopDash;
       [MAT.top, MAT.topGhost, MAT.topDash].forEach((m) => (m.needsUpdate = true));
       MAT.blob.opacity = P.shadow;
-      bloom.threshold = 0.92;
-      /* Glow only in dark mode: on a light background it washes the model out */
-      bloom.enabled = dark();
       hdr(MAT.rim, P.rim);
       hdr(MAT.rimGhost, P.rim);
       hdr(MAT.rimHi, P.sel);
@@ -824,6 +838,9 @@ function start() {
       hdr(MAT.sel, P.sel);
       [MAT.people, MAT.peopleHi, MAT.peopleDim].forEach((m) => m.color.set(P.citizens));
       MAT.peopleHi.emissive.set(P.citizens);
+      /* A little light of their own keeps the voters warm in the dark theme */
+      MAT.people.emissive.set(P.citizens);
+      MAT.people.emissiveIntensity = dark() ? 0.35 : 0.1;
       if (MAT.pool.map) MAT.pool.map.dispose();
       MAT.pool.map = poolTex();
       MAT.pool.needsUpdate = true;
@@ -843,6 +860,7 @@ function start() {
           r.badge.material.needsUpdate = true;
         }
       });
+      TWINS.forEach((c, m) => c.copy(m));
       paint();
       dirty();
     }
@@ -887,17 +905,50 @@ function start() {
       m.userData.r = r;
       return m;
     }
+    /* Many copies of one shape drawn in a single call: dashed lines, the dashed rim, the crowd */
+    const dummy = new THREE.Group();
+    /* An instanced object needs its own copy of a material: sharing one with ordinary meshes makes
+       three.js rebuild the shader settings every time it switches between them */
+    const TWINS = new Map();
+    const twin = (m) => {
+      let c = TWINS.get(m);
+      if (!c) {
+        c = m.clone();
+        TWINS.set(m, c);
+      }
+      return c;
+    };
+    const matFor = (mesh, m) => (mesh.isInstancedMesh ? twin(m) : m);
+    function setDash(im, r) {
+      im.userData.segs.forEach(([p, q], i) => {
+        const dir = new Vector3().subVectors(q, p);
+        const len = dir.length();
+        dummy.position.copy(p).addScaledVector(dir, 0.5);
+        dummy.quaternion.setFromUnitVectors(UP, dir.normalize());
+        dummy.scale.set(r, len, r);
+        dummy.updateMatrix();
+        im.setMatrixAt(i, dummy.matrix);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      im.computeBoundingSphere();
+    }
+    function dashMesh(a, b, r) {
+      const n = Math.max(2, Math.round(a.distanceTo(b) / 0.34));
+      const im = new THREE.InstancedMesh(GEO.rod, twin(MAT.link), n);
+      im.userData.r = r;
+      im.userData.segs = [];
+      for (let i = 0; i < n; i++) {
+        const t0 = i / n;
+        im.userData.segs.push([a.clone().lerp(b, t0), a.clone().lerp(b, t0 + 0.58 / n)]);
+      }
+      setDash(im, r);
+      return im;
+    }
     /* A structure line; a and b are in the parent group's space */
     function line(parent, to, a, b, { dashed = false, r = 0.026 } = {}) {
       const meshes = [];
       if (!dashed) meshes.push(rodMesh(a, b, r, MAT.link));
-      else {
-        const n = Math.max(2, Math.round(a.distanceTo(b) / 0.34));
-        for (let i = 0; i < n; i++) {
-          const t0 = i / n;
-          meshes.push(rodMesh(a.clone().lerp(b, t0), a.clone().lerp(b, t0 + 0.58 / n), r, MAT.link));
-        }
-      }
+      else meshes.push(dashMesh(a, b, r));
       meshes.forEach((m) => parent.add(m));
       LINES.push({ to, meshes, state: "base" });
     }
@@ -982,12 +1033,16 @@ function start() {
       } else {
         const n = 64;
         const seg = new THREE.TorusGeometry(FLOOR_R, 0.045, 8, 6, ((Math.PI * 2) / n) * 0.55);
+        const im = new THREE.InstancedMesh(seg, twin(MAT.rim), n);
         for (let i = 0; i < n; i++) {
-          const t = new THREE.Mesh(seg, MAT.rim);
-          t.rotation.x = Math.PI / 2;
-          t.rotation.z = ((Math.PI * 2) / n) * i;
-          rim.add(t);
+          dummy.position.set(0, 0, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.rotation.set(Math.PI / 2, 0, ((Math.PI * 2) / n) * i);
+          dummy.updateMatrix();
+          im.setMatrixAt(i, dummy.matrix);
         }
+        im.computeBoundingSphere();
+        rim.add(im);
       }
       const hub = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.075, 12, 48), MAT.gold);
       hub.rotation.x = Math.PI / 2;
@@ -1078,27 +1133,36 @@ function start() {
     crowdBlob.position.y = GROUND_Y - VOTERS_Y + 0.01;
     const bodyGeo = new THREE.ConeGeometry(0.2, 0.56, 20);
     const headGeo = new THREE.SphereGeometry(0.135, 20, 14);
-    const PEOPLE_MESH = [];
+    const SPOTS = [];
     [
       [1.05, 9],
       [1.9, 14]
     ].forEach(([rr, count], ring_) => {
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + ring_ * 0.2;
-        const x = Math.sin(a) * rr;
-        const z = Math.cos(a) * rr;
-        const yb = GROUND_Y - VOTERS_Y + 0.28;
-        const body = new THREE.Mesh(bodyGeo, MAT.people);
-        body.position.set(x, yb, z);
-        const head = new THREE.Mesh(headGeo, MAT.people);
-        head.position.set(x, yb + 0.4, z);
-        [body, head].forEach((m) => {
-          m.userData.id = "voters";
-          people.add(m);
-          pick.push(m);
-          PEOPLE_MESH.push(m);
-        });
+        SPOTS.push([Math.sin(a) * rr, Math.cos(a) * rr]);
       }
+    });
+    const yb = GROUND_Y - VOTERS_Y + 0.28;
+    const bodies = new THREE.InstancedMesh(bodyGeo, MAT.people, SPOTS.length);
+    const heads = new THREE.InstancedMesh(headGeo, MAT.people, SPOTS.length);
+    SPOTS.forEach(([x, z], i) => {
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.position.set(x, yb, z);
+      dummy.updateMatrix();
+      bodies.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(x, yb + 0.4, z);
+      dummy.updateMatrix();
+      heads.setMatrixAt(i, dummy.matrix);
+    });
+    const PEOPLE_MESH = [bodies, heads];
+    PEOPLE_MESH.forEach((m) => {
+      m.renderOrder = 6;
+      m.computeBoundingSphere();
+      m.userData.id = "voters";
+      people.add(m);
+      pick.push(m);
     });
     REC.get("voters").top = 0.4;
     const VOTERS_AT = new Vector3(0, GROUND_Y + 1.0, 0);
@@ -1399,10 +1463,13 @@ function start() {
         Ln.state = st;
         const mat = st === "hi" ? MAT.linkHi : st === "ghost" ? MAT.linkGhost : st === "dim" ? MAT.linkDim : MAT.link;
         Ln.meshes.forEach((m) => {
-          m.material = mat;
+          m.material = matFor(m, mat);
           const rr = m.userData.r * (st === "hi" ? 1.8 : 1);
-          m.scale.x = rr;
-          m.scale.z = rr;
+          if (m.isInstancedMesh) setDash(m, rr);
+          else {
+            m.scale.x = rr;
+            m.scale.z = rr;
+          }
         });
       });
       const pathTier = BR.reduce((acc, b, i) => (pathSet.has(b) ? i : acc), -1);
@@ -1415,7 +1482,7 @@ function start() {
         const gh = !hi && isGhost(b);
         F.slab.material = gh ? MAT.floorGhost : isDim(b) && !hi ? MAT.floorDim : MAT.floor;
         F.top.material = gh ? MAT.topGhost : F.dashed ? MAT.topDash : MAT.top;
-        F.rim.children.forEach((m) => (m.material = hi ? MAT.rimHi : gh ? MAT.rimGhost : MAT.rim));
+        F.rim.children.forEach((m) => (m.material = matFor(m, hi ? MAT.rimHi : gh ? MAT.rimGhost : MAT.rim)));
         F.hub.material = hi ? MAT.goldHi : MAT.gold;
       });
       ring.visible = S.focus === "whole" || S.focus === "core" || S.focus === "union";
@@ -2079,25 +2146,25 @@ function start() {
     }
 
     /* ---------- The opening: the pillar rises and the floors unfold from it ---------- */
-    const intro = { on: !reduce(), t0: 0, ms: 3000 };
+    const intro = { on: !reduce(), t0: 0, ms: 1800 };
     const tierOrder = ["local", "district", "state", "union"];
     function stepIntro(now) {
       if (!intro.on) return false;
       if (!intro.t0) intro.t0 = now;
       const t = (now - intro.t0) / 1000;
       const k = (a, d) => clamp((t - a) / d, 0, 1);
-      pillar.scale.y = Math.max(0.001, easeOut(k(0, 1.1)));
+      pillar.scale.y = Math.max(0.001, easeOut(k(0, 0.8)));
       tierOrder.forEach((b, i) => {
         const g = TG.get(b);
-        const e = backOut(k(0.15 + i * 0.22, 0.7));
+        const e = backOut(k(0.1 + i * 0.16, 0.55));
         const s = Math.max(0.001, e);
-        g.scale.set(s, Math.max(0.001, Math.min(1, k(0.15 + i * 0.22, 0.4))), s);
+        g.scale.set(s, Math.max(0.001, Math.min(1, k(0.1 + i * 0.16, 0.3))), s);
       });
-      const kc = k(1.15, 0.6);
+      const kc = k(0.8, 0.45);
       crown.position.y = CROWN_Y + (1 - easeOut(kc)) * 3.2;
       crown.scale.setScalar(Math.max(0.001, easeOut(kc)));
-      core.scale.setScalar(Math.max(0.001, backOut(k(1.5, 0.6))));
-      people.scale.setScalar(Math.max(0.001, backOut(k(1.7, 0.6))));
+      core.scale.setScalar(Math.max(0.001, backOut(k(1.05, 0.45))));
+      people.scale.setScalar(Math.max(0.001, backOut(k(1.2, 0.5))));
       if (t * 1000 >= intro.ms) {
         endIntro();
         return false;
@@ -2146,9 +2213,6 @@ function start() {
       size.w = w;
       size.h = h;
       renderer.setSize(w, h, false);
-      composer.setPixelRatio(Q.pr);
-      composer.setSize(w, h);
-      bloom.resolution.set(w / 2, h / 2);
       camera.aspect = w / h;
       measurePads();
       camera.updateProjectionMatrix();
@@ -2157,6 +2221,7 @@ function start() {
       dirty();
     }
     let isDirty = true;
+    let warmed = false;
     function dirty() {
       isDirty = true;
       wake();
@@ -2176,13 +2241,10 @@ function start() {
         const sorted = frames.slice().sort((a, b) => a - b);
         const med = sorted[45];
         if (med > 30) {
-          /* A slow device: drop the glow and shadows, draw at a lower resolution */
+          /* A slow device: draw at a lower resolution */
           Q.low = true;
-          Q.bloom = false;
           Q.pr = 1;
-          renderer.shadowMap.enabled = false;
           renderer.setPixelRatio(1);
-          composer.setPixelRatio(1);
           size.w = 0;
           resize();
         }
@@ -2190,7 +2252,7 @@ function start() {
     }
     function loop(now) {
       raf = 0;
-      if (!running()) return;
+      if (!running() || !warmed) return;
       let moving = false;
       moving = stepIntro(now) || moving;
       moving = stepFlight(now) || moving;
@@ -2208,12 +2270,13 @@ function start() {
       }
       if (moving || changed || isDirty) {
         isDirty = false;
-        if (Q.bloom) composer.render();
-        else renderer.render(scene, camera);
+        renderer.render(scene, camera);
         placeLabels();
         if (moving || changed) watchQuality(now);
       }
-      if (moving || changed || flight) raf = requestAnimationFrame(loop);
+      /* Book the next frame only once: a change during this frame may already have booked it,
+         and a second booking would draw the whole model twice (and then again, every frame) */
+      if ((moving || changed || flight) && !raf) raf = requestAnimationFrame(loop);
     }
     controls.addEventListener("change", dirty);
     controls.addEventListener("start", () => {
@@ -3004,6 +3067,24 @@ function start() {
       }
     });
 
+    /* Compile all shaders (hidden parts too) off the main thread where the browser allows it */
+    async function warmUp() {
+      const hidden = [];
+      scene.traverse((o) => {
+        if (!o.visible) {
+          hidden.push(o);
+          o.visible = true;
+        }
+      });
+      try {
+        if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+        else renderer.compile(scene, camera);
+      } catch (err) {
+        console.warn(err);
+      }
+      hidden.forEach((o) => (o.visible = false));
+    }
+
     /* ---------- Start ---------- */
     applyTheme();
     paintStatus();
@@ -3012,6 +3093,10 @@ function start() {
     paintModes();
     if (hintEl) hintEl.textContent = coarse() ? "Drag to turn · Pinch to zoom · Tap a shape" : "Drag to turn · Scroll to zoom · Click a shape";
     resize();
+    loadStep("Preparing the 3D shapes…");
+    await warmUp();
+    warmed = true;
+    dirty();
     const whole = viewFor("whole");
     if (!intro.on) {
       flyTo(whole.target, whole.pos, 0);
@@ -3025,8 +3110,8 @@ function start() {
       crown.scale.setScalar(0.001);
       core.scale.setScalar(0.001);
       people.scale.setScalar(0.001);
-      flyTo(whole.target, whole.pos, 3000);
-      setTimeout(startSpin, 3300);
+      flyTo(whole.target, whole.pos, 1800);
+      setTimeout(startSpin, 2100);
     }
     measureSoon();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureSoon);
@@ -3066,6 +3151,7 @@ function start() {
       arcs: () => [...ARCS.values()].filter((A) => A.group.visible).map((A) => A.L.id),
       camera: () => ({ d: camera.position.distanceTo(controls.target), t: controls.target.toArray().map((x) => +x.toFixed(2)), pad: PAD }),
       introDone: () => !intro.on,
+      stats: () => ({ frame: renderer.info.render.frame, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, programs: renderer.info.programs ? renderer.info.programs.length : -1, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, pr: renderer.getPixelRatio() }),
       skipIntro: () => intro.on && endIntro()
     };
 
