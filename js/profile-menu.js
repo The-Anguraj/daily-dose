@@ -28,10 +28,21 @@
   }
 
   const [a, b] = P.COLORS[p.color] || P.COLORS.indigo;
+  /* A flat avatar (initials, or the chosen icon) in the student's colour: calm next to the top bar's text buttons */
   const avatar = (size) =>
     p.icon
-      ? `<span class="i3d i3d--round" data-i3d="${p.icon}" style="--s:${size}px;--a:${a};--b:${b}"></span>`
-      : `<span class="i3d i3d--round" data-i3d="avatar" style="--s:${size}px;--a:${a};--b:${b}">${esc(P.initials(p.name))}</span>`;
+      ? `<span class="cu-av cu-av--icon" style="--s:${size}px;--a:${a};--b:${b}" aria-hidden="true">${I.html(p.icon, { glyph: true })}</span>`
+      : `<span class="cu-av" style="--s:${size}px;--a:${a};--b:${b}" aria-hidden="true">${esc(P.initials(p.name))}</span>`;
+  /* One set of thin line icons for the menu */
+  const ico = (d) =>
+    `<svg class="cu-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    swap: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    save: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    chev: '<path d="m6 9 6 6 6-6"/>'
+  };
   const track = P.TRACKS[p.track]?.short || "";
   const C = window.DD_CLOUD;
   const acct = !!(p.uid && C && C.enabled);
@@ -46,11 +57,11 @@
   wrap.innerHTML = `
     <button type="button" class="cu-profile__btn" id="cuProfileBtn" aria-expanded="false" aria-controls="cuProfileMenu"
       aria-label="${esc(p.name)}, profile menu">
-      ${avatar(28)}<span class="cu-profile__name">${esc(p.name)}</span><span class="cu-profile__caret" aria-hidden="true">▾</span>
+      ${avatar(30)}${ico(ICON.chev).replace('class="cu-ico"', 'class="cu-ico cu-profile__chev"')}
     </button>
     <div class="cu-profile__menu" id="cuProfileMenu" hidden>
       <div class="cu-profile__head">
-        ${avatar(44)}
+        ${avatar(40)}
         <span><strong>${esc(p.name)}</strong><small>${esc(track)} · ${p.goal} pts a day</small></span>
       </div>
       ${
@@ -59,10 +70,11 @@
         <span class="cu-profile__sync" id="cuProfileSync" data-state="idle" role="status">${I.html("cloud", { glyph: true })}<span>${SYNC.idle}</span></span></p>`
           : ""
       }
-      <a class="cu-profile__item" data-pf="edit" href="login.html#edit">${I.html("pen", { glyph: true })} Edit profile</a>
-      <a class="cu-profile__item" data-pf="switch" href="login.html?switch=1">${I.html("user", { glyph: true })} Switch profile</a>
-      <button type="button" class="cu-profile__item" data-pf="backup">${I.html("doc", { glyph: true })} <span>Download backup</span></button>
-      <button type="button" class="cu-profile__item cu-profile__item--out" data-pf="signout">${I.html("lock", { glyph: true })} Sign out</button>
+      <a class="cu-profile__item" data-pf="edit" href="login.html#edit">${ico(ICON.edit)} Edit profile</a>
+      <a class="cu-profile__item" data-pf="switch" href="login.html?switch=1">${ico(ICON.swap)} Switch profile</a>
+      <button type="button" class="cu-profile__item" data-pf="backup">${ico(ICON.save)} <span>Download backup</span></button>
+      <hr class="cu-profile__sep" />
+      <button type="button" class="cu-profile__item cu-profile__item--out" data-pf="signout">${ico(ICON.out)} Sign out</button>
     </div>`;
   bar.append(wrap);
 

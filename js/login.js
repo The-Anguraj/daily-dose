@@ -457,50 +457,68 @@
   };
 
   /* ---------- create: one short form ----------
-     Only a name and an exam are needed. Everything else has a sensible default and sits
-     folded under "Personalise", so a student can start in two clicks. */
-  let moreOpen = false;
-  const moreSummary = (d) =>
-    [
-      P.LANGS[d.lang],
-      `${P.GOALS[d.goal].name} goal`,
-      d.examDate ? `Exam ${fmtDate(d.examDate)}` : "",
-      d.pinOn ? "PIN on" : ""
-    ]
-      .filter(Boolean)
-      .join(" · ");
+     Three numbered parts, all in view: 1 name, 2 exam, 3 optional extras (date, goal, PIN).
+     Colour, avatar, class and language get sensible defaults and live in Edit profile.
+     A student can start in two clicks. */
 
   const createView = () => {
     const d = draft;
     const summary = !P.activeId() ? P.progressSummary() : "";
     const canCancel = P.list().length > 0 || !!d.account;
+    const num = (n, text, opt = "") =>
+      `<h3 class="lg-q"><span class="lg-q__n" aria-hidden="true">${n}</span>${text}${opt ? ` <span class="lg-opt">${opt}</span>` : ""}</h3>`;
     return `
     <header class="lg-head">
       ${d.account ? `<p class="lg-eyebrow lg-eyebrow--plain">Signed in as ${esc(d.account.email)}</p>` : '<p class="lg-eyebrow">Welcome to your Study Space</p>'}
       <h2 class="lg-title" tabindex="-1">Create your study profile</h2>
-      <p class="lg-sub">Just your name and your exam. Personalise the rest now or any time later.</p>
+      <p class="lg-sub">Takes about 30 seconds. You can change anything later in Edit profile.</p>
     </header>
     <p class="lg-banner" id="lgBanner" role="alert"></p>
-    <form data-form="create" novalidate>
-      ${nameRow(d, 56)}
-      ${trackField(d)}
+    <form data-form="create" class="lg-create" novalidate>
+      <section class="lg-sec">
+        ${num(1, "Your name")}
+        ${nameRow(d, 48)}
+      </section>
+      <section class="lg-sec">
+        ${num(2, "Your exam")}
+        <fieldset class="lg-fieldset">
+          <legend class="lg-visually-hidden">Which exam are you preparing for?</legend>
+          <div class="lg-tracks lg-tracks--row">${Object.entries(P.TRACKS)
+            .map(([k, t]) =>
+              choice(
+                "track",
+                k,
+                `<span class="i3d" data-i3d="track-${k}" style="--s:34px">${t.letter}</span>
+                 <span class="lg-face__txt"><strong>${esc(t.short)}</strong><small>${esc(t.sub)}</small></span>
+                 <span class="lg-face__tick" aria-hidden="true"></span>`,
+                d.track === k,
+                ' aria-describedby="lgTrackMsg"'
+              )
+            )
+            .join("")}</div>
+          <p class="lg-msg" id="lgTrackMsg" role="alert"></p>
+        </fieldset>
+      </section>
+      <section class="lg-sec">
+        ${num(3, "Extras", "Optional")}
+        <div class="lg-extras">
+          <div class="lg-field">
+            <label for="lgDate">Exam date</label>
+            <input class="lg-input" type="date" id="lgDate" name="examDate" min="${today()}" max="${maxDate()}" value="${esc(d.examDate)}"
+              aria-describedby="lgDateMsg" />
+            <p class="lg-msg" id="lgDateMsg" role="alert"></p>
+          </div>
+          <fieldset class="lg-fieldset">
+            <legend class="lg-legend">Daily goal</legend>
+            <div class="lg-seg">${Object.entries(P.GOALS)
+              .map(([pts, g]) => choice("goal", pts, `${g.name} <small>${pts} pts</small>`, Number(d.goal) === Number(pts)))
+              .join("")}</div>
+          </fieldset>
+        </div>
+        ${pinField(d, d.account, false)}
+      </section>
       ${keepField(d, summary)}
       ${consentField(d, d.account)}
-      <details class="lg-more" id="lgMore"${moreOpen ? " open" : ""}>
-        <summary>
-          <span class="lg-more__t">Personalise <span class="lg-opt">Optional</span></span>
-          <span class="lg-more__s" id="lgMoreSum">${esc(moreSummary(d))}</span>
-          <span class="lg-more__chev" aria-hidden="true"></span>
-        </summary>
-        <div class="lg-more__body">
-          ${dateField(d)}
-          ${goalField(d)}
-          ${langField(d)}
-          ${lookFields(d)}
-          ${stageField(d)}
-          ${pinField(d, d.account, false)}
-        </div>
-      </details>
       ${privacyLine(d.account)}
       <div class="lg-actions">
         ${canCancel ? '<button type="button" class="lg-btn" data-act="cancel-create">Cancel</button>' : ""}
@@ -526,7 +544,6 @@
       return;
     }
     editing = null;
-    moreOpen = false;
     const used = new Set(P.list().map((p) => p.color));
     const lang = localStorage.getItem("dd-site-lang-v1");
     draft = {
@@ -1054,16 +1071,7 @@
         if (t.checked) view.querySelector("#lgPin1")?.focus();
       }
     } else if (t.name === "examDate") draft.examDate = t.value;
-    const sum = view.querySelector("#lgMoreSum");
-    if (sum) sum.textContent = moreSummary(draft);
   });
-  view.addEventListener(
-    "toggle",
-    (e) => {
-      if (e.target.id === "lgMore") moreOpen = e.target.open;
-    },
-    true
-  );
 
   /* ---------- form submits ---------- */
   view.addEventListener("submit", async (e) => {
@@ -1103,8 +1111,6 @@
     if (kind === "create") {
       const bad = [checkAbout(), checkExam(), checkPin(), checkConsent()].find(Boolean);
       if (bad) {
-        const more = view.querySelector("#lgMore");
-        if (more && more.contains(bad)) more.open = moreOpen = true;
         bad.focus();
         return;
       }
