@@ -1,0 +1,247 @@
+/* ==========================================================================
+   Daily Dose — site-wide hover reactions
+   One place for the "it reacts when I point at it" feel across every tab:
+   Home, Politics, Education, Entertainment, Science (all sub-tabs), Business,
+   Sports, World, Climate and AI.
+
+   Rules of the file
+   - Motion only for mouse/trackpad users who have not asked for less motion.
+   - Lifts use the separate `translate` property, so they add to any transform
+     a component already has (tilt cards, 3D icons) instead of replacing it.
+   - Colours come from the site's own tokens; nothing changes text colour, so
+     contrast stays exactly as audited.
+   - Keyboard users get the same reaction through :focus-visible.
+   ========================================================================== */
+
+:root {
+  --hfx-ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --hfx-fast: 160ms;
+  --hfx-med: 260ms;
+  --hfx-ring: color-mix(in srgb, var(--text-accent, #2563eb) 55%, transparent);
+  --hfx-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.38), 0 4px 10px -6px rgba(15, 23, 42, 0.22);
+}
+html[data-theme="dark"] {
+  --hfx-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* ---- Groups ------------------------------------------------------------- */
+/* CARDS: lift + deeper shadow + accent edge + image zoom */
+/* CHIPS / TABS / PILLS: small lift + tinted border */
+/* BUTTONS: press-down on click, soft glow on hover */
+/* LIST ROWS: slide-in accent bar */
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+
+  /* ======================= Cards ======================= */
+  :is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card,
+      .dark-card, .hero-card, .cinema-card, .video-card, .climate-card, .social-tile,
+      .edu-portal-card, .edu-tool-card, .edu-quiz-card, .edu-brief, .edu-land__stat,
+      .ep-art, .set-theme-card, .set-stat-card, .ad-card,
+      .metrics-panel__item, .search-hit,
+      .pe-lens, .pe-exam, .pe-card,
+      .sci-model, .sci-lab, .sci-card, .sci-subcard, .sci-orb, .sci-orbs > *,
+      .sci-dyk, .sci-game__card, .tl-card, .tl-act) {
+    transition:
+      translate var(--hfx-med) var(--hfx-ease),
+      box-shadow var(--hfx-med) var(--hfx-ease),
+      border-color var(--hfx-fast) ease,
+      background-color var(--hfx-fast) ease;
+  }
+
+  :is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card,
+      .dark-card, .hero-card, .cinema-card, .video-card, .climate-card, .social-tile,
+      .edu-portal-card, .edu-tool-card, .edu-quiz-card, .edu-brief, .edu-land__stat,
+      .ep-art, .set-theme-card, .set-stat-card, .ad-card,
+      .metrics-panel__item, .search-hit,
+      .pe-lens, .pe-exam, .pe-card,
+      .sci-model, .sci-lab, .sci-card, .sci-subcard, .sci-orb, .sci-orbs > *,
+      .sci-dyk, .sci-game__card, .tl-card, .tl-act):is(:hover, :focus-within) {
+    translate: 0 -4px;
+    box-shadow: var(--hfx-shadow);
+  }
+
+  /* Already lifts itself with transform; only add the shadow here */
+  .vertical-card:is(:hover, :focus-within) { translate: none; }
+
+  /* Big working panels (3D models, labs) only glow, they don't jump —
+     a moving canvas under the pointer would make dragging feel loose. */
+  :is(.sci-model, .sci-lab, .tl-act):is(:hover, :focus-within) {
+    translate: none;
+    box-shadow: var(--hfx-shadow), 0 0 0 1.5px color-mix(in srgb, var(--sci, var(--text-accent, #2563eb)) 45%, transparent);
+  }
+
+  /* Images inside cards drift in slightly */
+  :is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card,
+      .hero-card, .cinema-card, .video-card, .climate-card, .ep-art) img {
+    transition: scale 600ms var(--hfx-ease), filter 400ms ease;
+  }
+  :is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card,
+      .hero-card, .cinema-card, .video-card, .climate-card, .ep-art):hover img {
+    scale: 1.045;
+    filter: saturate(1.08);
+  }
+
+  /* Headlines inside cards get an underline that grows in */
+  :is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card, .dark-card, .ep-art)
+    :is(h2, h3, h4) {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1.5px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 360ms var(--hfx-ease);
+  }
+  :is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card, .dark-card, .ep-art):hover
+    :is(h2, h3, h4) {
+    background-size: 100% 1.5px;
+  }
+
+  /* Cursor spotlight (hover-fx.js sets --hfx-x / --hfx-y) */
+  .hfx-spot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 260ms ease;
+    background: radial-gradient(
+      260px circle at var(--hfx-x, 50%) var(--hfx-y, 50%),
+      color-mix(in srgb, var(--sci, var(--text-accent, #2563eb)) 14%, transparent),
+      transparent 65%
+    );
+  }
+  .hfx-spot:hover::before {
+    opacity: 1;
+  }
+
+  /* ======================= Chips, tabs, pills ======================= */
+  :is(.section-pill, .tool-chip, .topic-pill, .subbar__chip, .pulse-pill, .gemini-chip,
+      .pe-chip, .pe-tag, .sp-chip, .ep-tab, .edu-track-btn, .edu-bi-btn, .settings-tab,
+      .unit-toggle__btn, .sci-tab, .sci-chip, .sci-opt, .sci-el, .sci-part, .sci3d__part,
+      .sci-step, .tl-tab, .tl-chip, .sp-rail__i, .edu-exam-item) {
+    transition:
+      translate var(--hfx-fast) var(--hfx-ease),
+      box-shadow var(--hfx-fast) ease,
+      border-color var(--hfx-fast) ease,
+      background-color var(--hfx-fast) ease;
+  }
+  :is(.section-pill, .tool-chip, .topic-pill, .subbar__chip, .pulse-pill, .gemini-chip,
+      .pe-chip, .pe-tag, .sp-chip, .ep-tab, .edu-track-btn, .edu-bi-btn, .settings-tab,
+      .unit-toggle__btn, .sci-tab, .sci-chip, .sci-opt, .sci-el, .sci-part, .sci3d__part,
+      .sci-step, .tl-tab, .tl-chip, .sp-rail__i, .edu-exam-item):hover {
+    translate: 0 -2px;
+    box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.45);
+  }
+  /* Periodic-table cells sit edge to edge: pop them forward instead */
+  .sci-el:hover {
+    translate: none;
+    scale: 1.18;
+    z-index: 3;
+    position: relative;
+  }
+
+  /* ======================= Buttons ======================= */
+  :is(.pe-btn, .sp-btn, .c-btn, .deck-btn, .ep-swap, .ep-live-refresh, .ep-topic-bar__cta,
+      .card-quick-btn, .pulse-action-btn, .edu-rev-btn, .section-back-btn, .ticker-ctrl-btn,
+      .pe-tree__go, .sci-btn, .sci-go, .sci-subcard__go, .tl-btn, .nav-btn) {
+    transition:
+      translate var(--hfx-fast) var(--hfx-ease),
+      scale 120ms ease,
+      box-shadow var(--hfx-fast) ease,
+      filter var(--hfx-fast) ease;
+  }
+  :is(.pe-btn, .sp-btn, .c-btn, .deck-btn, .ep-swap, .ep-live-refresh, .ep-topic-bar__cta,
+      .card-quick-btn, .pulse-action-btn, .edu-rev-btn, .section-back-btn, .ticker-ctrl-btn,
+      .pe-tree__go, .sci-btn, .sci-go, .sci-subcard__go, .tl-btn):hover {
+    translate: 0 -1px;
+    box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.55);
+    filter: brightness(1.04);
+  }
+  :is(.pe-btn, .sp-btn, .c-btn, .deck-btn, .ep-swap, .ep-live-refresh, .ep-topic-bar__cta,
+      .card-quick-btn, .pulse-action-btn, .edu-rev-btn, .section-back-btn, .ticker-ctrl-btn,
+      .pe-tree__go, .sci-btn, .sci-go, .sci-subcard__go, .tl-btn, .nav-btn):active {
+    translate: 0 1px;
+    scale: 0.97;
+    box-shadow: none;
+  }
+
+  /* Back arrow nudges left, "go" arrows nudge right */
+  .section-back-btn:hover { translate: -3px 0; }
+  :is(.sci-subcard__go, .pe-tree__go, .ep-topic-bar__cta):hover { translate: 3px 0; }
+
+  /* ======================= Navigation ======================= */
+  .nav-link {
+    transition: color var(--hfx-fast) ease, translate var(--hfx-fast) var(--hfx-ease);
+  }
+  .nav-link:hover {
+    translate: 0 -1px;
+  }
+  .nav-link::after {
+    transition: transform 280ms var(--hfx-ease);
+  }
+
+  .footer-col__link,
+  .ticker__item {
+    transition: color var(--hfx-fast) ease, translate var(--hfx-fast) var(--hfx-ease);
+  }
+  .footer-col__link:hover { translate: 3px 0; }
+
+  /* ======================= Rows & lists ======================= */
+  :is(.sci-tl li, .sci-wt__row, .sci-facts tr, .sci-table tbody tr, .tl-row) {
+    transition: background-color var(--hfx-fast) ease, box-shadow var(--hfx-fast) ease;
+  }
+  :is(.sci-tl li, .sci-wt__row, .sci-facts tr, .sci-table tbody tr, .tl-row):hover {
+    background-color: color-mix(in srgb, var(--sci, var(--text-accent, #2563eb)) 8%, transparent);
+    box-shadow: inset 3px 0 0 var(--sci, var(--text-accent, #2563eb));
+  }
+
+  /* Science explained cards open on click: hint that the summary is a button */
+  .sci-card summary {
+    transition: color var(--hfx-fast) ease;
+  }
+
+  /* ======================= Icons ======================= */
+  :is(.sec-card, .edu-portal-card, .edu-tool-card, .sp-card, .sp-feat, .sci-subcard, .tl-card,
+      .pe-lens, .nav-btn, .tool-chip):hover :is(.sci-subj__icon, .sci-h-ic, .i3d, .sp-card__ic, .edu-ic, svg:first-child) {
+    animation: hfx-wiggle 520ms var(--hfx-ease);
+  }
+}
+
+@keyframes hfx-wiggle {
+  0% { rotate: 0deg; }
+  30% { rotate: -9deg; }
+  60% { rotate: 6deg; }
+  100% { rotate: 0deg; }
+}
+
+/* ---- Keyboard: same reaction, no motion requirement ---------------------- */
+:is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card, .dark-card,
+    .cinema-card, .video-card, .climate-card, .edu-portal-card, .edu-tool-card, .edu-quiz-card,
+    .sp-card, .ep-art, .sci-subcard, .tl-card, .pe-lens):focus-visible {
+  outline: 2.5px solid var(--hfx-ring);
+  outline-offset: 3px;
+}
+
+/* ---- Touch: a quick tap response instead of hover ----------------------- */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  :is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card, .dark-card,
+      .cinema-card, .video-card, .climate-card, .edu-portal-card, .edu-tool-card, .edu-quiz-card,
+      .sp-card, .ep-art, .sci-subcard, .tl-card, .pe-lens, .pe-btn, .sp-btn, .sci-btn, .sci-tab,
+      .sci-chip, .sci-opt, .pe-chip, .section-pill, .tool-chip, .topic-pill) {
+    transition: scale 120ms ease;
+  }
+  :is(.sec-card, .section-lead-card, .vertical-card, .v-thumb-card, .gnews-card, .dark-card,
+      .cinema-card, .video-card, .climate-card, .edu-portal-card, .edu-tool-card, .edu-quiz-card,
+      .sp-card, .ep-art, .sci-subcard, .tl-card, .pe-lens):active {
+    scale: 0.985;
+  }
+  :is(.pe-btn, .sp-btn, .sci-btn, .sci-tab, .sci-chip, .sci-opt, .pe-chip, .section-pill,
+      .tool-chip, .topic-pill):active {
+    scale: 0.95;
+  }
+}
+
+@media print {
+  .hfx-spot::before { display: none; }
+}
