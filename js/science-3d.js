@@ -1957,6 +1957,12 @@ async function start(ctrl) {
   ctrl.run(ctrl.visible && root.offsetParent !== null);
 }
 
+/* Other pages (e.g. the Climate page) add their own models to this engine */
+export function register(id, def) {
+  MODELS[id] = def;
+}
+export const helpers = { labelSprite, rod, focusParts, starfield, glow, std, ball, hasWebGL, loadThree, isDark };
+
 export function mountAll(scope = document) {
   scope.querySelectorAll("[data-sci3d]").forEach(setup);
 }
@@ -1969,5 +1975,5 @@ export function refresh() {
 }
 document.addEventListener("visibilitychange", refresh);
 new MutationObserver(() => controllers.forEach((c) => c.ready && c.relabel?.())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-window.DD_SCI_3D = { mountAll, refresh };
+window.DD_SCI_3D = { mountAll, refresh, register, helpers };
 mountAll();

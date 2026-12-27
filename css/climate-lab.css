@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Daily Dose — "Learn the climate in 3D" section on climate.html
+   Built by js/climate-lab.js; the 3D panels reuse css/science-lab.css
+   (.sci3d, .sci-btn), given the dark glass colours of this page here.
+   ========================================================================== */
+.cl-lab {
+  --sci: #6366f1;
+  --sci-soft: rgba(129, 140, 248, 0.16);
+  --sci-line: rgba(255, 255, 255, 0.16);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #a5b4c8;
+  --bg-elevated: rgba(15, 23, 42, 0.86);
+  --bg-subtle: rgba(255, 255, 255, 0.06);
+  --bg-surface: rgba(15, 23, 42, 0.6);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+.cl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.cl-kicker {
+  margin: 0 0 0.25rem;
+  color: #7dd3fc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cl-title {
+  margin: 0;
+  font: 800 clamp(1.35rem, 2.6vw, 1.85rem) / 1.15 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.cl-lead {
+  max-width: 44rem;
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.cl-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+.cl-points strong { color: var(--text-primary); }
+.cl-points a,
+.cl-note a { color: #7dd3fc; font-weight: 600; }
+
+/* Tabs */
+.cl-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0.3rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.35);
+}
+.cl-tabs::-webkit-scrollbar { display: none; }
+.cl-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 0.9rem/1 var(--font-sans);
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.cl-tab:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.08); }
+.cl-tab[aria-selected="true"] {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+}
+.cl-tab:focus-visible,
+.cl-chip:focus-visible,
+.cl-opt:focus-visible {
+  outline: 3px solid #7dd3fc;
+  outline-offset: 2px;
+}
+
+/* Panels */
+.cl-panel[hidden] { display: none !important; }
+.cl-panel__head { margin-bottom: 0.9rem; }
+.cl-panel__head h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+.cl-panel__head p {
+  max-width: 52rem;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.cl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-tags li {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.1);
+  color: #bae6fd;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.cl-tags--card { margin-top: auto; padding-top: 0.3rem; }
+.cl-muted { color: var(--text-muted); }
+.cl-note {
+  margin: 1rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* 3D panels on the dark glass page */
+.cl-lab .sci3d__stage {
+  background: radial-gradient(circle at 50% 35%, #1e293b, #020617 78%);
+  border-color: var(--border-subtle);
+}
+.cl-lab .sci3d__hint {
+  background: rgba(2, 6, 23, 0.8);
+  color: #e2e8f0;
+}
+.cl-lab .sci3d__tools .sci-btn {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: var(--border-strong);
+  color: #f8fafc;
+}
+.cl-lab .sci3d__part {
+  background: var(--bg-subtle);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+.cl-lab .sci3d__part[aria-pressed="true"] {
+  background: rgba(99, 102, 241, 0.28);
+  border-color: #818cf8;
+}
+.cl-lab .sci3d__info,
+.cl-lab .sci3d__text {
+  color: var(--text-secondary);
+}
+.cl-lab .sci3d__info strong,
+.cl-lab .sci3d__text strong { color: var(--text-primary); }
+
+/* Content the climate models put in the side panel */
+.cl-live { display: grid; gap: 0.3rem; }
+.cl-live__head { margin: 0 0 0.2rem; color: var(--text-muted); font-size: 0.78rem; }
+.cl-live__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "dot city t" "dot sky sky";
+  align-items: center;
+  gap: 0.05rem 0.55rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font: 500 0.88rem/1.25 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.cl-live__row:hover,
+.cl-live__row[aria-pressed="true"] { background: rgba(99, 102, 241, 0.24); border-color: #818cf8; }
+.cl-live__row:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
+.cl-live__dot { grid-area: dot; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--t, #38bdf8); box-shadow: 0 0 8px var(--t, #38bdf8); }
+.cl-live__city { grid-area: city; font-weight: 700; }
+.cl-live__t { grid-area: t; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cl-live__sky { grid-area: sky; color: var(--text-secondary); font-size: 0.8rem; }
+.cl-gh { margin: 0; color: var(--text-secondary); }
+.cl-gh__big {
+  margin: 0.2rem 0;
+  color: #fde68a;
+  font: 800 1.6rem/1.1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Practice */
+.cl-quiz__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+.cl-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cl-chip {
+  min-height: 36px;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 0.85rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.cl-chip[aria-pressed="true"] { background: rgba(99, 102, 241, 0.3); border-color: #818cf8; color: #fff; }
+.cl-quiz__score { color: var(--text-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cl-q {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.cl-q__meta { margin: 0 0 0.4rem; color: var(--text-muted); font-size: 0.8rem; }
+.cl-q__text { margin: 0 0 0.8rem; font-size: 1.05rem; font-weight: 700; line-height: 1.45; }
+.cl-opts { display: grid; gap: 0.45rem; }
+.cl-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.5);
+  color: var(--text-primary);
+  font: 500 0.95rem/1.35 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+.cl-opt:hover:not(:disabled) { border-color: #818cf8; background: rgba(99, 102, 241, 0.16); }
+.cl-opt:disabled { cursor: default; }
+.cl-opt__key {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.cl-opt.is-right { border-color: #4ade80; background: rgba(34, 197, 94, 0.16); }
+.cl-opt.is-wrong { border-color: #f87171; background: rgba(239, 68, 68, 0.16); }
+.cl-q__exp p { margin: 0.7rem 0 0; color: var(--text-secondary); line-height: 1.55; }
+.cl-q__exp .sci-btn { margin-top: 0.8rem; }
+.cl-q__verdict { font-weight: 700; }
+.cl-q__verdict.is-right { color: #86efac !important; }
+.cl-q__verdict.is-wrong { color: #fca5a5 !important; }
+.cl-quiz__done { padding: 1.2rem; text-align: center; }
+.cl-quiz__big { margin: 0; font: 800 2.2rem/1 var(--font-sans); }
+
+/* Toast */
+.cl-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  z-index: 60;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f8fafc;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.cl-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 760px) {
+  .cl-lab .sci3d { grid-template-columns: 1fr; }
+  .cl-lab .sci3d__stage { min-height: 320px; }
+  .cl-tab { padding: 0.45rem 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-tab, .cl-opt, .cl-toast { transition: none; }
+}
+
+/* Outline buttons on the dark page */
+.cl-lab .sci-btn--ghost,
+.cl-lab .sci-btn[aria-pressed="false"] {
+  border-color: rgba(165, 180, 252, 0.55);
+  color: #c7d2fe !important;
+}
+.cl-lab .sci-btn--ghost:hover,
+.cl-lab .sci-btn[aria-pressed="false"]:hover { background: rgba(99, 102, 241, 0.2); }
+.cl-points a { display: inline-flex; align-items: center; min-height: 28px; }
+.cl-lab .sci-range output { color: #a5b4fc; }

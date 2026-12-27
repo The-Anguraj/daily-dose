@@ -36,7 +36,7 @@
 /* ---------- Action buttons: one brand colour ---------- */
 :is(
   .pe-btn:not(.pe-btn--ghost):not([aria-pressed="true"]),
-  .sci-btn:not([aria-pressed="false"]):not([disabled]),
+  .sci-btn:not(.sci-btn--ghost):not([aria-pressed="false"]):not([disabled]),
   .tl-btn:not(.tl-btn--ghost),
   .cu-btn--primary,
   .edu-btn-sm:not(.edu-btn-sm--danger):not(.edu-btn-sm--pdf):not(.edu-btn-sm--ai):not(.is-done),
@@ -53,7 +53,7 @@
 }
 :is(
   .pe-btn:not(.pe-btn--ghost):not([aria-pressed="true"]),
-  .sci-btn:not([aria-pressed="false"]):not([disabled]),
+  .sci-btn:not(.sci-btn--ghost):not([aria-pressed="false"]):not([disabled]),
   .tl-btn:not(.tl-btn--ghost),
   .cu-btn--primary,
   .edu-btn-sm:not(.edu-btn-sm--danger):not(.edu-btn-sm--pdf):not(.edu-btn-sm--ai):not(.is-done),
