@@ -1,11 +1,12 @@
 /* ==========================================================================
    Daily Dose — Science tab subject pages (js/science-lab.js)
    Loaded by js/science-desk.js the first time a student opens Physics,
-   Chemistry or Biology on the Science tab. Each subject page has:
+   Chemistry, Biology or Space on the Science tab. Each subject page has:
      See it in 3D      models from js/science-3d.js (three.js)
      Hands-on labs     pendulum, lens, circuit, motion · pH, balancing,
                        states of matter, periodic table · food web,
-                       Mendel's cross, label the diagram
+                       Mendel's cross, label the diagram · weight on other
+                       worlds, orbit speed, light travel, India in space
      Explained simply  term cards in English and Tamil
      Key facts         formula sheet · everyday chemicals · body facts
      Practice          questions from DD_EDU_DATA.QUIZ_BANK (lab: "sci");
@@ -825,6 +826,219 @@
   /* ======================================================================
      Practice: questions from the shared bank, mistakes to the notebook
      ====================================================================== */
+  /* ======================================================================
+     SPACE LABS
+     ====================================================================== */
+  /* name, gravity (m/s²), colour */
+  const WORLDS = [
+    ["Mercury", 3.7, "#a8a29e"], ["Venus", 8.87, "#d6a35c"], ["Earth", 9.81, "#3b82f6"], ["Moon", 1.62, "#94a3b8"], ["Mars", 3.71, "#c2410c"],
+    ["Jupiter", 24.79, "#c08552"], ["Saturn", 10.44, "#d9c38c"], ["Uranus", 8.69, "#5eb8c9"], ["Neptune", 11.15, "#3b5bdb"]
+  ];
+  function labWeight(m) {
+    let kg = 50;
+    m.innerHTML = `<div class="sci-controls"><label class="sci-range">Your mass <output>${kg} kg</output><input type="range" min="10" max="120" step="1" value="${kg}" aria-label="Your mass in kilograms" data-kg /></label></div>
+      <div class="sci-wt" role="list" aria-label="How heavy you would feel on each world"></div>
+      <p class="sci-muted">Your <strong>mass</strong> (how much of you there is) is the same everywhere. Your <strong>weight</strong> is the pull of gravity on you: W = m × g. "Feels like" is what a bathroom scale made on Earth would show.</p>`;
+    const draw = () => {
+      $(".sci-wt", m).innerHTML = WORLDS.map(([name, g, c]) => {
+        const feel = (kg * g) / 9.81;
+        return `<div class="sci-wt__row" role="listitem" style="--c:${c}"><span class="sci-wt__name"><i aria-hidden="true"></i>${name}</span>
+          <span class="sci-wt__bar" aria-hidden="true"><b style="width:${Math.max(2, (g / 24.79) * 100).toFixed(1)}%"></b></span>
+          <span class="sci-wt__val">Feels like <strong>${Math.round(feel)} kg</strong><span class="sci-muted"> · you'd jump ${fmt(9.81 / g, 1)}× as high</span></span></div>`;
+      }).join("");
+    };
+    m.addEventListener("input", (e) => {
+      if (!e.target.matches("[data-kg]")) return;
+      kg = Number(e.target.value);
+      e.target.parentElement.querySelector("output").textContent = `${kg} kg`;
+      draw();
+      S.markDone("space", "weight");
+    });
+    draw();
+  }
+
+  function labOrbitCalc(m) {
+    const GM = 398600.4418;
+    const RE = 6371;
+    const MIN = 160;
+    const MAX = 40000;
+    const toH = (v) => MIN * Math.pow(MAX / MIN, v / 1000);
+    const toV = (h) => Math.round((Math.log(h / MIN) / Math.log(MAX / MIN)) * 1000);
+    const presets = [["Space station", 400], ["Sun-synchronous", 700], ["GPS", 20200], ["Geostationary", 35786]];
+    let h = 400;
+    const k = 100 / (RE + MAX);
+    m.innerHTML = `<div class="sci-controls"><label class="sci-range">Height above the Earth <output></output><input type="range" min="0" max="1000" step="1" value="${toV(h)}" aria-label="Height above the Earth" data-h /></label>
+        <div class="sci-row" role="group" aria-label="Real orbits">${presets.map(([n, v]) => `<button type="button" class="sci-chip" data-hp="${v}" aria-pressed="false">${n} · ${v.toLocaleString("en-IN")} km</button>`).join("")}</div></div>
+      <div class="sci-orbit">
+        <svg viewBox="-104 -104 208 208" class="sci-orbit__svg" role="img" aria-label="The Earth and the orbit, drawn to scale">
+          <circle class="sci-orbit__path" r="10"/><circle class="sci-orbit__earth" r="${(RE * k).toFixed(2)}"/>
+          <circle class="sci-orbit__india" r="2.2" cx="${(RE * k * 0.35).toFixed(2)}" cy="${(-RE * k * 0.36).toFixed(2)}"/>
+          <circle class="sci-orbit__sat" r="3.4" cx="0" cy="0"/></svg>
+        <div class="sci-orbit__out" aria-live="polite"></div>
+      </div>
+      <p class="sci-eq">v = √(GM ÷ r) &nbsp;·&nbsp; T = 2πr ÷ v &nbsp;·&nbsp; r = Earth's radius (6,371 km) + height</p>`;
+    const path = $(".sci-orbit__path", m);
+    const satDot = $(".sci-orbit__sat", m);
+    const out = $(".sci-orbit__out", m);
+    let ang = -0.6;
+    let T = 0;
+    const time = (s) => {
+      const hh = Math.floor(s / 3600);
+      const mm = Math.round((s % 3600) / 60);
+      return hh ? `${hh} h ${mm} min` : `${mm} min`;
+    };
+    const draw = () => {
+      const r = RE + h;
+      const v = Math.sqrt(GM / r);
+      T = (2 * Math.PI * r) / v;
+      path.setAttribute("r", (r * k).toFixed(2));
+      $("output", m).textContent = `${Math.round(h).toLocaleString("en-IN")} km`;
+      $$("[data-hp]", m).forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.hp) - h) < 1)));
+      const geo = Math.abs(h - 35786) < 400;
+      out.innerHTML = `<p><span class="sci-muted">Speed</span> <strong>${v.toFixed(2)} km/s</strong> <span class="sci-muted">(${Math.round(v * 3600).toLocaleString("en-IN")} km/h)</span></p>
+        <p><span class="sci-muted">One orbit takes</span> <strong>${time(T)}</strong></p>
+        <p><span class="sci-muted">Orbits in a day</span> <strong>${fmt(86164 / T, 1)}</strong></p>
+        <p class="${geo ? "sci-good" : "sci-muted"}">${geo ? "✓ Geostationary height: one orbit takes as long as one turn of the Earth, so the satellite stays over one spot." : h < 2000 ? "Low orbit: fast and close, great for photos and the space station." : "Higher orbits are slower and take longer to go round."}</p>`;
+      placeSat();
+    };
+    const placeSat = () => {
+      const r = (RE + h) * k;
+      satDot.setAttribute("cx", (Math.cos(ang) * r).toFixed(2));
+      satDot.setAttribute("cy", (Math.sin(ang) * r).toFixed(2));
+    };
+    let raf = 0;
+    let last = 0;
+    const loop = (t) => {
+      raf = requestAnimationFrame(loop);
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      ang -= (dt * Math.PI * 2) / Math.max(1.2, T / 3600);
+      placeSat();
+    };
+    if (!reduced) whenVisible(m, () => { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }, () => { cancelAnimationFrame(raf); raf = 0; });
+    m.addEventListener("input", (e) => {
+      if (!e.target.matches("[data-h]")) return;
+      h = toH(Number(e.target.value));
+      draw();
+      S.markDone("space", "orbitcalc");
+    });
+    m.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-hp]");
+      if (!b) return;
+      h = Number(b.dataset.hp);
+      $("[data-h]", m).value = toV(h);
+      draw();
+      S.markDone("space", "orbitcalc");
+    });
+    draw();
+  }
+
+  function labLight(m) {
+    const LY = 9.4607e12;
+    const C = 299792.458;
+    /* name, distance in km, note */
+    const PLACES = [
+      ["Moon", 384400, "The Moon is about 384,400 km away. A radio message to a Moon lander takes just over a second each way."],
+      ["Sun", 149.6e6, "The Sun is about 150 million km away (1 astronomical unit). The sunlight you see now left the Sun about 8 minutes ago."],
+      ["Mars, at its closest", 55e6, "Mars's distance keeps changing as both planets move. Even at its closest, a message takes about 3 minutes, so rovers can't be driven live with a joystick."],
+      ["Neptune, from the Sun", 4.5e9, "Neptune is about 30 times farther from the Sun than the Earth is. Sunlight takes over 4 hours to get there."],
+      ["Proxima Centauri", 4.24 * LY, "The nearest star to the Sun is 4.24 light-years away. Its light is over 4 years old when it reaches us."],
+      ["Centre of the Milky Way", 26000 * LY, "Our galaxy is a spiral about 100,000 light-years across, and we live about 26,000 light-years from its centre."],
+      ["Andromeda Galaxy", 2.5e6 * LY, "The nearest big galaxy. On a very dark night it's a faint smudge: light that left it about 2.5 million years ago."]
+    ];
+    const sup = (n) => String(n).replace(/[-0-9]/g, (d) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(d)]);
+    const big = (n) => n >= 1e15 ? `${fmt(n / 10 ** Math.floor(Math.log10(n)), 1)} × 10${sup(Math.floor(Math.log10(n)))}` : n >= 1e12 ? `${fmt(n / 1e12, 1)} trillion` : n >= 1e9 ? `${fmt(n / 1e9, 1)} billion` : n >= 1e6 ? `${fmt(n / 1e6, 1)} million` : Math.round(n).toLocaleString("en-IN");
+    const dur = (s) => {
+      if (s < 60) return `${fmt(s, 2)} seconds`;
+      if (s < 3600) return `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+      if (s < 86400) return `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
+      const days = s / 86400;
+      if (days < 365.25) return `${Math.round(days)} days`;
+      const y = days / 365.25;
+      return y < 100 ? `${fmt(y, 2)} years` : `${big(y)} years`;
+    };
+    const pos = (km) => Math.min(100, Math.max(0, ((Math.log10(km) - 5.4) / (19.5 - 5.4)) * 100));
+    let pick = 1;
+    m.innerHTML = `<div class="sci-row" role="group" aria-label="Choose a place">${PLACES.map(([n], i) => `<button type="button" class="sci-chip" data-place="${i}" aria-pressed="false">${n}</button>`).join("")}</div>
+      <div class="sci-ly" aria-hidden="true"><span class="sci-ly__line"></span>${PLACES.map(([, km], i) => `<span class="sci-ly__tick" style="left:${pos(km).toFixed(1)}%" data-tick="${i}"></span>`).join("")}<span class="sci-ly__beam"></span><span class="sci-ly__end">Earth</span></div>
+      <p class="sci-muted sci-ly__scale">Each step along the line is 10 times farther than the last.</p>
+      <div class="sci-ly__out" aria-live="polite"></div>
+      <p class="sci-muted">Light travels about 3 lakh km every second. A <strong>light-year</strong> is a distance, not a time: how far light goes in a year, about 9.46 trillion km.</p>`;
+    const draw = () => {
+      const [name, km, note] = PLACES[pick];
+      $$("[data-place]", m).forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.place) === pick)));
+      $$("[data-tick]", m).forEach((t) => t.classList.toggle("is-on", Number(t.dataset.tick) === pick));
+      $(".sci-ly__beam", m).style.width = `${pos(km).toFixed(1)}%`;
+      const hours = km / 100;
+      $(".sci-ly__out", m).innerHTML = `<p class="sci-big">${name}</p>
+        <div class="sci-ly__grid"><p><span class="sci-muted">Distance</span><strong>${big(km)} km</strong></p>
+        <p><span class="sci-muted">Light takes</span><strong>${dur(km / C)}</strong></p>
+        <p><span class="sci-muted">A car at 100 km/h takes</span><strong>${hours < 24 * 365.25 ? `${Math.round(hours / 24)} days` : `${big(hours / 24 / 365.25)} years`}</strong></p></div>
+        <p>${note}</p>`;
+    };
+    m.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-place]");
+      if (!b) return;
+      pick = Number(b.dataset.place);
+      draw();
+      S.markDone("space", "light");
+    });
+    draw();
+  }
+
+  /* year, title, what happened */
+  const MISSIONS = [
+    [1962, "INCOSPAR set up", "Vikram Sarabhai, the father of India's space programme, set up the Indian National Committee for Space Research."],
+    [1963, "First rocket from Thumba", "A small sounding rocket flew from Thumba, Kerala, on 21 November 1963. Thumba lies close to the magnetic equator, good for studying the upper air."],
+    [1969, "ISRO founded", "The Indian Space Research Organisation was formed on 15 August 1969."],
+    [1975, "Aryabhata", "India's first satellite, named after the ancient astronomer, was launched on 19 April 1975 by a Soviet rocket."],
+    [1980, "SLV-3 and Rohini", "India's own rocket, SLV-3, put the Rohini satellite into orbit on 18 July 1980. Its project director was A. P. J. Abdul Kalam."],
+    [1984, "Rakesh Sharma in space", "The first Indian in space flew on the Soviet Soyuz T-11 in April 1984. Asked how India looked from space, he said “Saare Jahan Se Achha”."],
+    [1994, "PSLV's first success", "The Polar Satellite Launch Vehicle had its first successful flight in October 1994 and became ISRO's workhorse rocket."],
+    [2008, "Chandrayaan-1", "India's first Moon mission, launched on 22 October 2008, helped find water molecules on the Moon's surface."],
+    [2014, "Mangalyaan reaches Mars", "The Mars Orbiter Mission entered Mars orbit on 24 September 2014. India was the first country to succeed on its first attempt, and the first in Asia."],
+    [2017, "104 satellites in one launch", "On 15 February 2017, PSLV-C37 put 104 satellites into orbit in a single launch, a world record at the time."],
+    [2019, "Chandrayaan-2", "Its orbiter is still studying the Moon. The Vikram lander was lost during its landing attempt in September 2019."],
+    [2023, "Chandrayaan-3 lands", "On 23 August 2023 the Vikram lander touched down near the Moon's south pole, a first for any country. 23 August is now India's National Space Day."],
+    [2023, "Aditya-L1", "India's first mission to study the Sun was launched on 2 September 2023 and reached its orbit around the L1 point on 6 January 2024."],
+    [2025, "SpaDeX docking", "In January 2025 ISRO joined two satellites together in orbit, making India the fourth country to dock spacecraft in space."]
+  ];
+  function labMissions(m) {
+    let a = 0;
+    let b = 1;
+    let right = 0;
+    let asked = 0;
+    const deal = () => {
+      do { a = Math.floor(Math.random() * MISSIONS.length); b = Math.floor(Math.random() * MISSIONS.length); } while (MISSIONS[a][0] === MISSIONS[b][0]);
+    };
+    m.innerHTML = `<div class="sci-game" aria-labelledby="sciGameT"><p class="sci-game__q" id="sciGameT">Which came first?</p><div class="sci-game__cards" role="group" aria-label="Pick the earlier event"></div><div class="sci-game__fb" aria-live="polite"></div></div>
+      <ol class="sci-tl">${MISSIONS.map(([y, t, d]) => `<li><span class="sci-tl__year">${y}</span><div><strong>${t}</strong><p>${d}</p></div></li>`).join("")}</ol>`;
+    const draw = () => {
+      $(".sci-game__cards", m).innerHTML = [a, b].map((i) => `<button type="button" class="sci-game__card" data-pick="${i}"><strong>${MISSIONS[i][1]}</strong><span>${MISSIONS[i][2].split(".")[0]}.</span></button>`).join("");
+      $(".sci-game__fb", m).innerHTML = asked ? `<p class="sci-muted">Score: ${right} of ${asked}</p>` : "";
+    };
+    m.addEventListener("click", (e) => {
+      if (e.target.closest("[data-again]")) { deal(); draw(); $(".sci-game__card", m)?.focus(); return; }
+      const c = e.target.closest("[data-pick]");
+      if (!c || c.disabled) return;
+      const first = MISSIONS[a][0] < MISSIONS[b][0] ? a : b;
+      const ok = Number(c.dataset.pick) === first;
+      asked++;
+      if (ok) right++;
+      $$(".sci-game__card", m).forEach((x) => {
+        const i = Number(x.dataset.pick);
+        x.disabled = true;
+        x.classList.add(i === first ? "is-right" : "is-later");
+        x.insertAdjacentHTML("beforeend", `<em>${MISSIONS[i][0]}</em>`);
+      });
+      $(".sci-game__fb", m).innerHTML = `<p class="${ok ? "sci-good" : "sci-bad"}">${ok ? "✓ Right!" : "✗ Not quite."} ${MISSIONS[first][1]} came first, in ${MISSIONS[first][0]}.</p><p class="sci-muted">Score: ${right} of ${asked}</p>${btn("Next pair →", "data-again")}`;
+      $("[data-again]", m).focus();
+      S.markDone("space", "missions");
+    });
+    deal();
+    draw();
+  }
+
   function labQuiz(m, subject) {
     const all = (DATA.QUIZ_BANK || []).filter((q) => q.lab === "sci" && q.sci === subject);
     if (!all.length) { m.innerHTML = '<p class="sci-muted">Questions could not load. Refresh the page.</p>'; return; }
@@ -898,9 +1112,18 @@
       ["⚗️", "Enzyme", "நொதி", "A protein that speeds up a chemical reaction in the body without being used up.", "Amylase in saliva starts breaking down starch in your mouth.", "Digestive enzymes; enzymes in industry."],
       ["📨", "Hormone", "ஹார்மோன்", "A chemical messenger made by glands and carried in the blood to control body activities.", "Insulin from the pancreas controls blood sugar; too little causes diabetes.", "Endocrine glands; insulin, thyroxine, adrenaline."],
       ["🌳", "Ecosystem", "சூழல் மண்டலம்", "All the living things in an area together with their non-living surroundings (air, water, soil).", "A pond, a forest and a grassland are ecosystems.", "Food chains and webs, energy flow, the 10% law, biodiversity."]
+    ],
+    space: [
+      ["⭐", "Star", "நட்சத்திரம்", "A huge ball of hot gas that makes its own light and heat by nuclear fusion. The Sun is a medium-sized star.", "Stars look like points only because they are so far away; most are suns like ours.", "Life of a star: nebula → main-sequence star → red giant → white dwarf, or for big stars a supernova → neutron star or black hole."],
+      ["🪐", "Planet", "கோள்", "A round body that goes round the Sun and has cleared other objects from its path. Our solar system has eight.", "Pluto was moved to the new group of 'dwarf planets' in 2006, because it shares its path with many icy objects.", "Inner rocky planets vs outer gas and ice giants; the 2006 IAU definition."],
+      ["🌌", "Galaxy", "விண்மீன் திரள்", "A huge family of billions of stars, gas and dust held together by gravity. Ours is the Milky Way (பால்வழி).", "The Milky Way is a spiral about 100,000 light-years across; the Sun is one star in one of its arms.", "Spiral, elliptical and irregular galaxies; Andromeda is the nearest big galaxy."],
+      ["🕳️", "Black hole", "கருந்துளை", "A place where so much mass is squeezed so small that its gravity lets nothing escape, not even light.", "In 2019 the Event Horizon Telescope released the first picture of a black hole's shadow, in the galaxy M87.", "Chandrasekhar limit (about 1.4 Sun masses): S. Chandrasekhar won the 1983 Nobel Prize in Physics."],
+      ["🛰️", "Satellite", "செயற்கைக்கோள்", "Anything that goes round a planet. The Moon is a natural satellite; the ones we launch are artificial satellites.", "TV, weather forecasts, maps on your phone and disaster warnings all depend on satellites.", "Uses: communication, weather, navigation (NavIC, GPS), remote sensing; GEO vs LEO."],
+      ["📏", "Light-year", "ஒளியாண்டு", "The distance light travels in one year, about 9.46 trillion km. It measures distance, not time.", "The nearest star after the Sun, Proxima Centauri, is 4.24 light-years away.", "Also: astronomical unit (Earth–Sun distance, about 150 million km) and parsec (about 3.26 light-years)."],
+      ["🚀", "Escape velocity", "விடுபடு திசைவேகம்", "The speed something needs to break free of a planet's gravity without more push. For the Earth it is about 11.2 km/s.", "To stay in low orbit instead, about 7.8 km/s sideways is enough: the object keeps falling around the Earth.", "Escape velocity from the Moon is about 2.4 km/s, which is why it has almost no air."],
+      ["⚖️", "Lagrange point", "லாக்ரேஞ்ச் புள்ளி", "One of five places where the pulls of the Sun and the Earth balance, so a spacecraft can stay in step with the Earth.", "Aditya-L1 watches the Sun nonstop from near L1, about 1.5 million km from the Earth towards the Sun.", "L1 for watching the Sun; L2 (on the far side) is home to the James Webb Space Telescope."]
     ]
   };
-
   const FACTS_HTML = {
     physics: () => {
       const rows = [
@@ -942,6 +1165,25 @@
           ["Bones in an adult", "206"], ["Smallest bone", "Stapes, in the ear"], ["Longest bone", "Femur (thigh bone)"], ["Largest organ", "Skin"],
           ["Largest gland", "Liver"], ["Normal body temperature", "About 37 °C (98.6 °F)"], ["Resting heart rate", "About 72 beats a minute"],
           ["Normal blood pressure", "About 120/80 mm Hg"], ["Life of a red blood cell", "About 120 days"], ["Blood groups (ABO)", "A, B, AB and O"]])}`;
+    },
+    space: () => {
+      const t = (cap, head, rows) => `<table class="sci-table sci-table--facts"><caption>${cap}</caption><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      return `<div class="sci-facts__tools"><label class="sci-search">Search <input type="search" data-filter placeholder="e.g. Jupiter, Sriharikota" /></label>${btn("🖨 Print", "data-print", "ghost")}</div>
+        ${t("The planets", ["Planet", "Type", "One spin (day)", "One orbit (year)", "Gravity (Earth = 1)"], [
+          ["Mercury", "Rocky", "59 Earth days", "88 days", "0.38"], ["Venus", "Rocky", "243 Earth days (backwards)", "225 days", "0.91"], ["Earth", "Rocky", "23 h 56 min", "365¼ days", "1"],
+          ["Mars", "Rocky", "24 h 37 min", "687 days", "0.38"], ["Jupiter", "Gas giant", "9 h 56 min", "11.9 years", "2.53"], ["Saturn", "Gas giant", "10 h 34 min", "29.5 years", "1.06"],
+          ["Uranus", "Ice giant", "17 h 14 min (backwards)", "84 years", "0.89"], ["Neptune", "Ice giant", "16 h 6 min", "165 years", "1.14"]])}
+        ${t("ISRO centres", ["Centre", "Where", "What it does"], [
+          ["ISRO headquarters", "Bengaluru, Karnataka", "Runs India's space programme"], ["Satish Dhawan Space Centre (SDSC SHAR)", "Sriharikota, Andhra Pradesh", "India's main launch site"],
+          ["Vikram Sarabhai Space Centre (VSSC)", "Thiruvananthapuram, Kerala", "Designs and builds rockets"], ["ISRO Propulsion Complex (IPRC)", "Mahendragiri, Tamil Nadu", "Builds and tests rocket engines"],
+          ["U R Rao Satellite Centre (URSC)", "Bengaluru, Karnataka", "Designs and builds satellites"], ["Thumba Equatorial Rocket Launching Station", "Thumba, Kerala", "Where India's first rocket flew, in 1963"],
+          ["New spaceport for small rockets", "Kulasekarapattinam, Thoothukudi, Tamil Nadu", "Being built for SSLV launches"]])}
+        ${t("India's rockets", ["Rocket", "Best for", "Known for"], [
+          ["PSLV", "Satellites in polar and sun-synchronous orbits", "ISRO's workhorse: Chandrayaan-1, Mangalyaan, Aditya-L1, 104 satellites in 2017"],
+          ["GSLV", "Satellites for geosynchronous orbits", "Uses a cryogenic (super-cold fuel) upper stage"],
+          ["LVM3 (GSLV Mk III)", "The heaviest loads", "Launched Chandrayaan-2 and Chandrayaan-3; chosen for Gaganyaan"],
+          ["SSLV", "Small satellites, quickly and cheaply", "Can be put together in days"]])}
+        <p class="sci-muted">Useful values: escape velocity from the Earth ≈ 11.2 km/s · low-orbit speed ≈ 7.8 km/s · Earth–Moon ≈ 384,400 km · Earth–Sun ≈ 150 million km (1 AU) · 1 light-year ≈ 9.46 trillion km.</p>`;
     }
   };
 
@@ -994,44 +1236,79 @@
         ["label", "Label the diagram", "Name the parts of the heart and a flower.", labLabel]
       ],
       exam: "School Classes 6–12, NEET biology, TNPSC general science, UPSC everyday science."
+    },
+    space: {
+      title: "Space", icon: "🚀",
+      intro: "The Sun, the planets and the Moon, how rockets reach orbit, what satellites do, and India's journey in space.",
+      models: [
+        ["solar", "The solar system", "Watch the planets go round the Sun, change the speed, and tap any planet."],
+        ["moon", "Moon phases and eclipses", "Why the Moon changes shape, and how solar and lunar eclipses happen."],
+        ["orbits", "Satellite orbits", "Low, polar, GPS, geostationary and India's NavIC, with real heights."],
+        ["rocket", "Launch to orbit", "Follow a rocket from Sriharikota as it drops its stages and reaches orbit."]
+      ],
+      labs: [
+        ["weight", "Your weight on other worlds", "How heavy you'd feel on the Moon, Mars or Jupiter.", labWeight],
+        ["orbitcalc", "Orbit speed calculator", "Pick a height and see how fast a satellite must go.", labOrbitCalc],
+        ["light", "How far is it?", "Distances in space, and how long light takes to cross them.", labLight],
+        ["missions", "India in space", "From Thumba in 1963 to landing near the Moon's south pole.", labMissions]
+      ],
+      exam: "School Classes 6–12, UPSC Science and Technology (GS-3), TNPSC general science and current events, JEE and NEET gravitation."
     }
   };
+
+  /* One surprising fact at a time, in the subject header */
+  const FUN = {
+    physics: ["Sunlight takes about 8 minutes 20 seconds to reach the Earth.", "Sound can't travel through space: there's no air to carry it.", "A lightning bolt is about five times hotter than the surface of the Sun.", "You weigh slightly less at the equator than at the poles, because the Earth bulges and spins.", "C. V. Raman won the 1930 Nobel Prize in Physics for the Raman effect. India celebrates it on 28 February, National Science Day."],
+    chemistry: ["Water expands when it freezes, which is why ice floats on water.", "Helium is the second most common element in the universe.", "Gold hardly reacts with anything, so ancient gold coins still shine today.", "Diamond and the 'lead' in your pencil (graphite) are both pure carbon.", "Dmitri Mendeleev arranged the first periodic table in 1869 and left gaps for elements nobody had found yet."],
+    biology: ["Your heart beats about 1 lakh times a day.", "A red blood cell lives for about 120 days.", "An adult has 206 bones; a newborn baby has around 300, some of which fuse as it grows.", "If you stretched out the DNA in one of your cells, it would be about 2 metres long.", "Plants make the oxygen we breathe; the oxygen comes from the water they split."],
+    space: ["A day on Venus is longer than its year.", "Saturn is less dense than water.", "Footprints on the Moon can last for millions of years, because there's no wind or rain to wipe them away.", "A teaspoon of a neutron star would weigh billions of tonnes.", "India's Mangalyaan reached Mars on its first attempt in 2014."]
+  };
+  const H_ICON = { "3d": "🧊", labs: "🔬", learn: "💡", facts: "📋", practice: "✍️" };
 
   function mount(panel, id) {
     const P = PAGES[id];
     if (!P || panel.dataset.sciMounted) return;
     panel.dataset.sciMounted = "1";
-    const sec = (key, title) => `sci-${id}-${key}`;
+    const sec = (key) => `sci-${id}-${key}`;
+    const nQ = (DATA.QUIZ_BANK || []).filter((q) => q.lab === "sci" && q.sci === id).length;
+    const hIcon = (key) => `<span class="sci-h-ic" aria-hidden="true">${H_ICON[key]}</span>`;
     panel.innerHTML = `
       <div class="sci-subj" data-subject="${id}">
         <header class="sci-subj__head">
-          <h2 class="sci-subj__title"><span aria-hidden="true">${P.icon}</span> ${P.title}</h2>
-          <p>${P.intro}</p>
-          <p class="sci-muted">Useful for: ${P.exam}</p>
+          <div class="sci-subj__hero">
+            <span class="sci-subj__icon" aria-hidden="true">${P.icon}</span>
+            <div class="sci-subj__intro">
+              <h2 class="sci-subj__title">${P.title}</h2>
+              <p>${P.intro}</p>
+              <p class="sci-subj__stats"><span>${P.models.length} 3D models</span><span>${P.labs.length} labs</span><span>${CARDS[id].length} explained cards</span><span>${nQ} practice questions</span></p>
+            </div>
+            <div class="sci-dyk"><p class="sci-dyk__tag">💡 Did you know?</p><p class="sci-dyk__text" aria-live="polite">${FUN[id][0]}</p><button type="button" class="sci-btn sci-btn--ghost" data-dyk="1">Another fact →</button></div>
+          </div>
+          <p class="sci-muted sci-subj__for">Useful for: ${P.exam}</p>
           <nav class="sci-jump" aria-label="On the ${P.title} tab">
-            <a href="#${sec("3d")}">See it in 3D</a><a href="#${sec("labs")}">Hands-on labs</a><a href="#${sec("learn")}">Explained simply</a><a href="#${sec("facts")}">Key facts</a><a href="#${sec("practice")}">Practice</a>
+            <a href="#${sec("3d")}"><span aria-hidden="true">${H_ICON["3d"]}</span> See it in 3D</a><a href="#${sec("labs")}"><span aria-hidden="true">${H_ICON.labs}</span> Hands-on labs</a><a href="#${sec("learn")}"><span aria-hidden="true">${H_ICON.learn}</span> Explained simply</a><a href="#${sec("facts")}"><span aria-hidden="true">${H_ICON.facts}</span> Key facts</a><a href="#${sec("practice")}"><span aria-hidden="true">${H_ICON.practice}</span> Practice</a>
           </nav>
         </header>
         <section class="sci-block" id="${sec("3d")}" aria-labelledby="${sec("3d")}-h">
-          <h3 id="${sec("3d")}-h">See it in 3D</h3>
+          <h3 id="${sec("3d")}-h">${hIcon("3d")}See it in 3D</h3>
           ${P.models.map(([mid, t, d]) => `<article class="sci-model"><h4>${t}</h4><p class="sci-muted">${d}</p><div data-sci3d="${mid}"><p class="sci-muted">Loading the 3D model…</p></div></article>`).join("")}
         </section>
         <section class="sci-block" id="${sec("labs")}" aria-labelledby="${sec("labs")}-h">
-          <h3 id="${sec("labs")}-h">Hands-on labs</h3>
+          <h3 id="${sec("labs")}-h">${hIcon("labs")}Hands-on labs</h3>
           ${P.labs.map(([lid, t, d]) => `<article class="sci-lab" id="sci-lab-${lid}"><h4>${t}</h4><p class="sci-muted">${d}</p><div class="sci-lab__mount" data-lab="${lid}"></div></article>`).join("")}
         </section>
         <section class="sci-block" id="${sec("learn")}" aria-labelledby="${sec("learn")}-h">
-          <h3 id="${sec("learn")}-h">Explained simply</h3>
+          <h3 id="${sec("learn")}-h">${hIcon("learn")}Explained simply</h3>
           <div class="sci-cards">${CARDS[id].map(([ic, en, ta, means, ex, exam]) => `<details class="sci-card"><summary><span class="sci-card__icon" aria-hidden="true">${ic}</span><span><strong>${en}</strong><span class="sci-ta" lang="ta">${ta}</span></span></summary>
             <p>${means}</p><p><strong>Example:</strong> ${ex}</p><p class="sci-card__exam"><strong>For exams:</strong> ${exam}</p></details>`).join("")}</div>
         </section>
         <section class="sci-block sci-facts" id="${sec("facts")}" aria-labelledby="${sec("facts")}-h">
-          <h3 id="${sec("facts")}-h">Key facts</h3>
+          <h3 id="${sec("facts")}-h">${hIcon("facts")}Key facts</h3>
           ${FACTS_HTML[id]()}
         </section>
         <section class="sci-block" id="${sec("practice")}" aria-labelledby="${sec("practice")}-h">
-          <h3 id="${sec("practice")}-h">Practice</h3>
-          <p class="sci-muted">10 questions on settled facts, for school, entrance, TNPSC and UPSC. Wrong answers go to your dashboard's Mistake notebook.</p>
+          <h3 id="${sec("practice")}-h">${hIcon("practice")}Practice</h3>
+          <p class="sci-muted">${nQ} questions on settled facts, for school, entrance, TNPSC and UPSC. Wrong answers go to your dashboard's Mistake notebook.</p>
           <div class="sci-quiz" data-quiz></div>
         </section>
         <p class="sci-news-note">Looking for today's science news? It's on the <button type="button" class="sci-link" data-sci-goto="overview">Overview</button> tab.</p>
@@ -1049,6 +1326,17 @@
         document.body.dataset.sciPrint = id;
         window.print();
         setTimeout(() => delete document.body.dataset.sciPrint, 500);
+      }
+      const dyk = e.target.closest("[data-dyk]");
+      if (dyk) {
+        const n = (Number(dyk.dataset.dyk) || 0) % FUN[id].length;
+        dyk.dataset.dyk = String(n + 1);
+        const p = $(".sci-dyk__text", panel);
+        p.classList.remove("is-new");
+        void p.offsetWidth;
+        p.textContent = FUN[id][n];
+        p.classList.add("is-new");
+        return;
       }
       const j = e.target.closest(".sci-jump a");
       if (j) {

@@ -4,13 +4,15 @@
      physics    prism (light splitting into colours), waves, magnet
      chemistry  atom (build an atom), molecules
      biology    cell (plant / animal), dna (DNA to protein), body
+     space      solar (solar system), moon (phases and eclipses),
+                orbits (satellite orbits), rocket (launch to orbit)
    Each model has a list of parts (or steps) with text beside it, so the
    lesson still works where WebGL is missing. A model draws only while it is
    on screen and only when something changes. Uses the site's three.js
    bundle (vendor/three).
    ========================================================================== */
 
-const V = "20261229a";
+const V = "20261229a"; /* three.js bundle version */
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
@@ -88,6 +90,120 @@ function focusParts(list, key) {
     m.depthWrite = on ? base > 0.6 : false;
   });
 }
+
+/* ---------- Space: helpers and data ---------- */
+/* A sky of small stars around the scene */
+function starfield(T, scene, n = 260, R = 40) {
+  const inst = new T.InstancedMesh(new T.SphereGeometry(0.06, 6, 4), new T.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.85 }), n);
+  const m4 = new T.Matrix4();
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    const u = rnd() * 2 - 1;
+    const th = rnd() * Math.PI * 2;
+    const r = R * (0.72 + rnd() * 0.28);
+    const s = Math.sqrt(1 - u * u);
+    const k = 0.5 + rnd() * 1.3;
+    m4.makeScale(k, k, k).setPosition(r * s * Math.cos(th), r * u, r * s * Math.sin(th));
+    inst.setMatrixAt(i, m4);
+  }
+  scene.add(inst);
+  scene.background = new T.Color(0x0b1026);
+  return inst;
+}
+/* A soft round glow (for the Sun) */
+function glow(T, hex, size) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d");
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, hex + "ff");
+  gr.addColorStop(0.3, hex + "88");
+  gr.addColorStop(1, hex + "00");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 128);
+  const tex = new T.CanvasTexture(c);
+  tex.colorSpace = T.SRGBColorSpace;
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  sp.scale.set(size, size, 1);
+  return sp;
+}
+/* A few green land patches on a blue Earth */
+function land(T, parent, R) {
+  [[0.45, 0.35, 0.82], [-0.55, -0.15, 0.82], [0.15, -0.7, 0.7], [-0.2, 0.55, -0.8], [0.7, 0.1, -0.7]].forEach(([x, y, z], k) => {
+    const v = new T.Vector3(x, y, z).normalize();
+    const p = ball(T, R * (0.3 + (k % 2) * 0.08), std(T, 0x16a34a, { roughness: 0.85 }), 16);
+    p.position.copy(v).multiplyScalar(R * 0.9);
+    p.lookAt(v.clone().multiplyScalar(R * 3));
+    p.scale.z = 0.32;
+    parent.add(p);
+  });
+}
+/* How the Moon looks from India at each step of the Moon model */
+function phaseSvg(step, th) {
+  const r = 34;
+  let body;
+  let cap;
+  if (step === 5) {
+    body = `<circle r="${r + 7}" fill="none" stroke="#fde68a" stroke-width="5" opacity="0.8"/><circle r="${r}" fill="#0f172a"/>`;
+    cap = "A total solar eclipse: the Moon covers the Sun, and only its glowing outer layer shows";
+  } else if (step === 6) {
+    body = `<circle r="${r}" fill="#9a3412"/><circle r="${r}" fill="url(#sciBlood)"/>`;
+    cap = "A lunar eclipse: the Moon turns a deep red";
+  } else {
+    const ph = (((th - Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    const wax = ph <= Math.PI;
+    const p = wax ? ph : 2 * Math.PI - ph;
+    const rx = Math.abs(Math.cos(p)) * r;
+    const d = `M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx.toFixed(2)},${r} 0 0 ${p > Math.PI / 2 ? 1 : 0} 0,${-r}Z`;
+    body = `<circle r="${r}" fill="#334155"/>${p < 0.05 ? "" : `<path d="${d}" fill="#f1f5f9"${wax ? "" : ' transform="scale(-1,1)"'}/>`}`;
+    cap = p < 0.05 ? "New moon: nothing to see" : p > Math.PI - 0.05 ? "Full moon" : Math.abs(p - Math.PI / 2) < 0.05 ? (wax ? "First quarter: a half moon, lit on the right" : "Last quarter: a half moon, lit on the left") : `${wax ? "Waxing" : "Waning"} ${p < Math.PI / 2 ? "crescent" : "gibbous"}`;
+  }
+  return `<figure class="sci-phase"><svg viewBox="-46 -46 92 92" width="92" height="92" role="img" aria-label="${cap}"><defs><radialGradient id="sciBlood"><stop offset="0" stop-color="#c2410c" stop-opacity="0.6"/><stop offset="1" stop-color="#450a0a" stop-opacity="0.7"/></radialGradient></defs>${body}</svg><figcaption><strong>Seen from India:</strong> ${cap}.</figcaption></figure>`;
+}
+
+const SUN_TEXT = "Our star: a huge ball of hot gas that makes energy by nuclear fusion, joining hydrogen into helium. It holds about 99.8% of all the mass in the solar system, and its light takes about 8 minutes 20 seconds to reach the Earth.";
+/* key, label, colour, orbit radius in the model, size in the model, year in Earth years, text */
+const PLANETS = [
+  ["mercury", "Mercury", "#a8a29e", 2.1, 0.13, 0.241, "The closest planet to the Sun and the smallest. A year here is just 88 Earth days. With almost no air to hold heat, days are hotter than 400 °C and nights colder than −170 °C."],
+  ["venus", "Venus", "#d6a35c", 2.9, 0.22, 0.615, "The hottest planet, about 465 °C, because its thick carbon dioxide air traps heat: a runaway greenhouse effect. It spins backwards, and one day on Venus is longer than its year. It's the 'morning star' or 'evening star' in our sky."],
+  ["earth", "Earth", "#3b82f6", 3.8, 0.24, 1, "The only planet known to have life. About 71% of its surface is water. Its axis is tilted about 23.5°, which gives us seasons, and it takes 365¼ days to go round the Sun."],
+  ["mars", "Mars", "#c2410c", 4.7, 0.17, 1.881, "The Red Planet: its soil is rich in iron oxide (rust). It has the biggest volcano in the solar system, Olympus Mons, and two small moons, Phobos and Deimos. India's Mangalyaan reached Mars orbit in 2014 on its first try."],
+  ["jupiter", "Jupiter", "#c08552", 6.4, 0.62, 11.86, "The largest planet: about 1,300 Earths could fit inside. It's a gas giant made mostly of hydrogen and helium. The Great Red Spot is a storm wider than the Earth that has raged for hundreds of years."],
+  ["saturn", "Saturn", "#d9c38c", 8.1, 0.5, 29.46, "A gas giant famous for its bright rings, made of chunks of ice and rock. It's so light for its size that it is less dense than water."],
+  ["uranus", "Uranus", "#5eb8c9", 9.6, 0.36, 84.0, "An ice giant that spins on its side, tipped over by about 98°. It was the first planet found with a telescope, by William Herschel in 1781."],
+  ["neptune", "Neptune", "#3b5bdb", 10.9, 0.35, 164.8, "The farthest planet, with the fastest winds in the solar system. It was found in 1846 after mathematicians worked out where it should be from the way Uranus moved. One year here lasts about 165 Earth years."]
+];
+/* label, colour, text, Moon angle (× π) */
+const MOON_STEPS = [
+  ["Why the Moon has phases", "#64748b", "The Sun always lights one half of the Moon. As the Moon goes round the Earth, about once every 29.5 days, we see different amounts of that sunlit half. The Moon makes no light of its own.", 0.75],
+  ["New moon", "#475569", "The Moon is between the Earth and the Sun. Its lit side faces away from us, so we can't see it.", 1],
+  ["First quarter", "#0369a1", "About a week later the Moon has gone a quarter of the way round. We see half of its lit side: a half moon in the evening sky.", 1.5],
+  ["Full moon", "#a16207", "The Earth is between the Sun and the Moon, so we see the whole lit side. A full moon rises as the Sun sets.", 2],
+  ["Last quarter", "#0369a1", "About three weeks in, we see the other half lit, in the morning sky. Then the Moon shrinks back towards a new moon.", 2.5],
+  ["Solar eclipse", "#b45309", "At some new moons the Moon lines up exactly and its shadow falls on the Earth. People inside that small shadow see the Sun blocked out. It can only happen at new moon. Never look at the Sun directly.", 3],
+  ["Lunar eclipse", "#9a3412", "At some full moons the Moon passes through the Earth's shadow. It often turns deep red, because the Earth's air bends a little red sunlight onto it. It can only happen at full moon, and it's safe to watch.", 4],
+  ["Why not every month?", "#7c3aed", "The Moon's orbit is tilted about 5° to the Earth's orbit (tilted more here so you can see it). Most months the Moon passes just above or below the shadow, so eclipses are rare.", 4]
+];
+/* key, label, colour, size in Earth radii (in the model), real size in Earth radii, tilt in degrees, satellite positions, text */
+const ORBITS = [
+  ["leo", "Low Earth orbit", "#dc2626", 1.15, 1.063, 51.6, [0], "Low Earth orbit is about 160 to 2,000 km up. The International Space Station flies here at about 400 km, at about 7.7 km/s, going round every 90 minutes or so. Its crew see about 16 sunrises a day. India's Gaganyaan crew mission is planned for low orbit too."],
+  ["sso", "Polar / Sun-synchronous", "#16a34a", 1.24, 1.11, 98, [2.2], "These orbits pass near the poles, so as the Earth turns underneath, the satellite sees the whole planet. A sun-synchronous orbit crosses each place at the same local time every day, ideal for comparing photos. India's Earth-observation satellites such as Cartosat and Resourcesat use it; PSLV stands for Polar Satellite Launch Vehicle."],
+  ["meo", "Medium orbit (GPS)", "#2563eb", 4.17, 4.17, 55, [0, 2.1, 4.2], "Medium orbits lie between low and geostationary. The American GPS satellites fly at about 20,200 km and go round about twice a day. A receiver needs signals from at least four satellites to work out where it is."],
+  ["geo", "Geostationary", "#7c3aed", 6.61, 6.61, 0, [0, 1.9, -1.9], "At 35,786 km above the equator, a satellite takes one day to go round, exactly as long as the Earth takes to turn. So it stays over the same spot, and a dish on the ground never needs to move. India's INSAT and GSAT satellites for TV, phones and weather are here. Watch the purple satellite stay above India."],
+  ["navic", "NavIC (India)", "#ea580c", 6.61, 6.61, 29, [0], "NavIC (also called IRNSS) is India's own satellite navigation system. Its satellites are in geostationary orbit and in tilted 'geosynchronous' orbits that swing north and south over India. It covers India and about 1,500 km around it."]
+];
+/* label, colour, text, how far along the flight path (0–1) */
+const ROCKET_STEPS = [
+  ["On the launch pad", "#15803d", "India launches from the Satish Dhawan Space Centre at Sriharikota, an island on the east coast of Andhra Pradesh. Rockets fly out over the sea, and launching eastwards gets a free push from the Earth's spin.", 0],
+  ["Lift-off", "#c2410c", "The engines push hot gas down, and the gas pushes the rocket up: Newton's third law. The rocket can only rise when this push, called thrust, is bigger than its weight.", 0.07],
+  ["Strap-on boosters drop away", "#b45309", "Strap-on boosters give extra push at the start, when the rocket is heaviest. PSLV can carry six of them. When their fuel runs out, they fall away into the sea.", 0.2],
+  ["First stage separates", "#c2410c", "Carrying empty tanks wastes fuel, so the rocket drops each stage once it's empty. This is called staging, and it lets the rocket reach far higher speeds.", 0.36],
+  ["Nose cone opens", "#0369a1", "The nose cone (payload fairing) shields the satellite from air and heat on the way up. Above the thick part of the atmosphere it isn't needed, so it splits in two and falls away.", 0.54],
+  ["Turning sideways", "#7c3aed", "To stay up, a satellite must move sideways very fast, about 7.8 km/s in low orbit, so that it keeps falling around the Earth instead of back down. The upper stages tilt over and speed up.", 0.8],
+  ["Satellite in orbit", "#15803d", "The last stage lets go of the satellite, which opens its solar panels. It now circles the Earth without engines, held by gravity and carried by its own speed.", 1]
+];
+
 
 /* ==========================================================================
    Models
@@ -1064,6 +1180,528 @@ const MODELS = {
         }
       };
     }
+  },
+  /* ---------------- Space ---------------- */
+  solar: {
+    subject: "space",
+    cam: [0, 8.6, 15.4],
+    target: [0, -0.9, 0],
+    state: { speed: 1, paused: false },
+    fmt: { speed: (v) => `${v}×` },
+    parts: [{ key: "sun", label: "Sun", color: "#d97706", text: SUN_TEXT }, ...PLANETS.map(([key, label, color, , , , text]) => ({ key, label, color, text }))],
+    controls: (s) => `
+      <label class="sci-range">Time speed <output>${s.speed}×</output><input aria-label="Time speed" type="range" min="0.25" max="4" step="0.25" value="${s.speed}" data-c="speed" /></label>
+      <button type="button" class="sci-btn sci-btn--ghost" data-c="pause" aria-pressed="${s.paused}">${s.paused ? "▶ Play the orbits" : "❚❚ Pause the orbits"}</button>`,
+    info(s) {
+      const e = 12 / s.speed;
+      const n = (12 * 164.8) / s.speed / 60;
+      return `<p>At this speed one Earth year takes <strong>${e < 10 ? e.toFixed(1) : Math.round(e)} seconds</strong>, and Neptune needs about <strong>${Math.round(n)} minutes</strong> to go round once. The farther a planet is, the slower it moves.</p>
+        <p class="sci-muted">Sizes and distances are squeezed to fit. If the Sun were a football, the Earth would be a 2 mm peppercorn about 24 m away, and Neptune would be about 700 m away.</p>`;
+    },
+    onControl(s, name, value) {
+      if (name === "pause") return { ...s, paused: !s.paused };
+      return { ...s, [name]: Number(value) };
+    },
+    build(ctx, state) {
+      const { T, scene } = ctx;
+      let s = state;
+      const items = [];
+      const add = (obj, key, base = 1, parent = scene) => { parent.add(obj); items.push({ mesh: obj, part: key, base }); obj.userData.key = key; return obj; };
+      starfield(T, scene);
+      const sun = add(ball(T, 1.05, new T.MeshBasicMaterial({ color: 0xfbbf24 }), 40), "sun");
+      sun.userData.size = 1.05;
+      scene.add(glow(T, "#fbbf24", 4.8));
+      const rows = PLANETS.map(([key, , color, r, size, year], i) => {
+        const ring = new T.Mesh(new T.TorusGeometry(r, 0.013, 6, 200), new T.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.55 }));
+        ring.rotation.x = Math.PI / 2;
+        add(ring, key, 0.55);
+        const body = add(ball(T, size, std(T, color, { roughness: 0.75, emissive: new T.Color(color), emissiveIntensity: 0.02 }), 32), key);
+        body.userData.size = size;
+        if (key === "saturn") {
+          const rg = new T.Mesh(new T.TorusGeometry(size * 1.75, size * 0.45, 2, 64), std(T, 0xe7d7a8, { roughness: 0.8 }));
+          rg.scale.z = 0.08;
+          rg.rotation.x = Math.PI / 2 - 0.45;
+          add(rg, key, 0.9, body);
+        }
+        if (key === "earth") {
+          const moon = ball(T, 0.07, std(T, 0xcbd5e1), 16);
+          moon.position.set(0.44, 0.05, 0);
+          add(moon, key, 1, body);
+        }
+        return { key, r, year, body, a: i * 2.1 + 0.6 };
+      });
+      const place = () => rows.forEach((p) => p.body.position.set(Math.cos(p.a) * p.r, 0, -Math.sin(p.a) * p.r));
+      place();
+      let label = null;
+      let follow = null;
+      let last = 0;
+      const moveLabel = () => {
+        if (label && follow) label.position.copy(follow.position).add(new T.Vector3(0, follow.userData.size + 0.45, 0));
+      };
+      return {
+        select(i, part) {
+          focusParts(items, part?.key ?? null);
+          if (label) { scene.remove(label); label.material.map.dispose(); ctx.labels.splice(ctx.labels.indexOf(label), 1); label = null; }
+          if (part) {
+            follow = part.key === "sun" ? sun : rows.find((p) => p.key === part.key).body;
+            label = labelSprite(T, part.label, part.color, 0.3);
+            scene.add(label);
+            ctx.labels.push(label);
+            moveLabel();
+          }
+          ctx.dirty();
+        },
+        apply(ns) { s = ns; ctx.dirty(); },
+        tick(time) {
+          const dt = last ? Math.min(0.05, (time - last) / 1000) : 0;
+          last = time;
+          if (reduced || s.paused) return false;
+          rows.forEach((p) => {
+            p.a += (dt * s.speed * Math.PI * 2) / (12 * p.year);
+            p.body.rotation.y += dt * 1.5;
+          });
+          place();
+          moveLabel();
+          return true;
+        }
+      };
+    }
+  },
+
+  moon: {
+    subject: "space",
+    steps: true,
+    cam: [0.6, 6.4, 9.8],
+    target: [-0.6, -0.3, 0],
+    parts: MOON_STEPS.map(([label, color, text]) => ({ label, color, text })),
+    build(ctx) {
+      const { T, scene } = ctx;
+      scene.environment = null;
+      scene.children.forEach((o) => { if (o.isLight) o.intensity = o.isHemisphereLight ? 0.22 : 0; });
+      const light = new T.DirectionalLight(0xffffff, 3.2);
+      light.position.set(-10, 0, 0);
+      scene.add(light);
+      starfield(T, scene, 220, 36);
+      const sunBall = ball(T, 0.8, new T.MeshBasicMaterial({ color: 0xfbbf24 }), 32);
+      sunBall.position.set(-8.6, 0, 0);
+      scene.add(sunBall);
+      const halo = glow(T, "#fbbf24", 3.6);
+      halo.position.copy(sunBall.position);
+      scene.add(halo);
+      for (let k = -2; k <= 2; k++) scene.add(rod(T, new T.Vector3(-7.5, k * 0.7, 0), new T.Vector3(-4.9, k * 0.7, 0), 0.014, new T.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.6 })));
+      const earth = ball(T, 1, std(T, 0x2563eb, { roughness: 0.6 }), 48);
+      scene.add(earth);
+      land(T, earth, 1);
+      const R = 3.4;
+      const orbit = new T.Group();
+      scene.add(orbit);
+      const ring = new T.Mesh(new T.TorusGeometry(R, 0.013, 6, 160), new T.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.6 }));
+      ring.rotation.x = Math.PI / 2;
+      orbit.add(ring);
+      const moonMat = std(T, 0xd1d5db, { roughness: 0.9 });
+      const moon = ball(T, 0.42, moonMat, 40);
+      orbit.add(moon);
+      const shade = new T.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.32, depthWrite: false });
+      const moonShadow = new T.Mesh(new T.ConeGeometry(0.42, R - 1, 32, 1, true), shade);
+      moonShadow.rotation.z = -Math.PI / 2;
+      moonShadow.position.set(-(R + 1) / 2, 0, 0);
+      scene.add(moonShadow);
+      const spot = new T.Mesh(new T.CircleGeometry(0.17, 24), new T.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.75 }));
+      spot.rotation.y = -Math.PI / 2;
+      spot.position.set(-1.006, 0, 0);
+      scene.add(spot);
+      const earthShadow = new T.Mesh(new T.ConeGeometry(1, 5.2, 40, 1, true), shade);
+      earthShadow.rotation.z = -Math.PI / 2;
+      earthShadow.position.set(2.6, 0, 0);
+      scene.add(earthShadow);
+      [[labelSprite(T, "Sunlight", "#d97706", 0.26), [-6.2, 1.55, 0]], [labelSprite(T, "Earth", "#2563eb", 0.26), [0, 1.55, 0]]].forEach(([sp, p]) => { sp.position.set(...p); scene.add(sp); ctx.labels.push(sp); });
+      const moonLabel = labelSprite(T, "Moon", "#64748b", 0.24);
+      scene.add(moonLabel);
+      ctx.labels.push(moonLabel);
+      const want = MOON_STEPS.map((x) => x[3] * Math.PI);
+      let ang = want[0];
+      let goal = ang;
+      let step = 0;
+      let last = 0;
+      const tmp = new T.Vector3();
+      const place = () => {
+        moon.position.set(Math.cos(ang) * R, 0, -Math.sin(ang) * R);
+        orbit.updateMatrixWorld(true);
+        moon.getWorldPosition(tmp);
+        moonLabel.position.copy(tmp).add(new T.Vector3(0, 0.82, 0));
+      };
+      const look = () => {
+        moonShadow.visible = spot.visible = step === 5;
+        earthShadow.visible = step === 6 || step === 7;
+        moonMat.color.set(step === 6 ? 0x9a3412 : 0xd1d5db);
+        moonMat.emissive.set(step === 6 ? 0x7c2d12 : 0x000000);
+        moonMat.emissiveIntensity = step === 6 ? 0.55 : 0;
+        orbit.rotation.z = step === 7 ? 0.15 : 0;
+      };
+      const inset = () => {
+        const box = ctx.root?.querySelector(".sci3d__text");
+        if (!box) return;
+        box.querySelector(".sci-phase")?.remove();
+        box.insertAdjacentHTML("beforeend", phaseSvg(step, want[step]));
+      };
+      place();
+      return {
+        select(i) {
+          step = Math.max(0, i);
+          goal = want[step];
+          look();
+          inset();
+          if (reduced) { ang = goal; place(); }
+          ctx.dirty();
+        },
+        tick(time) {
+          const dt = last ? Math.min(0.05, (time - last) / 1000) : 0;
+          last = time;
+          if (reduced) return false;
+          earth.rotation.y += dt * 0.3;
+          if (Math.abs(goal - ang) > 0.002) {
+            ang += Math.sign(goal - ang) * Math.min(Math.abs(goal - ang), dt * Math.max(0.9, Math.abs(goal - ang) * 1.6));
+            place();
+          }
+          return true;
+        }
+      };
+    }
+  },
+
+  orbits: {
+    subject: "space",
+    cam: [0, 3.6, 11.2],
+    target: [0, 0, 0],
+    state: { speed: 0.5 },
+    fmt: { speed: (v) => `${v}×` },
+    parts: ORBITS.map(([key, label, color, , , , , text]) => ({ key, label, color, text })),
+    controls: (s) => `<label class="sci-range">Time speed <output>${s.speed}×</output><input aria-label="Time speed" type="range" min="0.25" max="2" step="0.25" value="${s.speed}" data-c="speed" /></label>`,
+    info: (s) => `<p>Here one turn of the Earth (one day) takes <strong>${Math.round(24 / s.speed)} seconds</strong>. In that time the space station goes round about 16 times, but the geostationary satellite goes round once, so it stays above India (the orange dot).</p>
+      <p class="sci-muted">Orbit sizes are to scale with the Earth; the two lowest are drawn a little higher so you can see them, and the satellites are drawn much bigger.</p>`,
+    onControl: (s, name, value) => ({ ...s, [name]: Number(value) }),
+    build(ctx, state) {
+      const { T, scene } = ctx;
+      let s = state;
+      const items = [];
+      const add = (obj, key, base, parent) => { parent.add(obj); items.push({ mesh: obj, part: key, base }); obj.userData.key = key; return obj; };
+      starfield(T, scene, 240, 34);
+      const RE = 0.75;
+      const earthG = new T.Group();
+      scene.add(earthG);
+      earthG.add(ball(T, RE, std(T, 0x2563eb, { roughness: 0.6 }), 48));
+      land(T, earthG, RE);
+      const lon = (78 * Math.PI) / 180;
+      const lat = (21 * Math.PI) / 180;
+      const india = ball(T, 0.06, std(T, 0xea580c, { emissive: new T.Color(0xea580c), emissiveIntensity: 0.6 }), 12);
+      india.position.set(RE * Math.cos(lat) * Math.cos(lon), RE * Math.sin(lat), -RE * Math.cos(lat) * Math.sin(lon));
+      earthG.add(india);
+      const satMesh = (color) => {
+        const g = new T.Group();
+        g.add(new T.Mesh(new T.BoxGeometry(0.11, 0.11, 0.11), std(T, 0xfbbf24, { metalness: 0.4, roughness: 0.35 })));
+        const panel = std(T, color, { roughness: 0.4, emissive: new T.Color(color), emissiveIntensity: 0.15 });
+        [-1, 1].forEach((k) => {
+          const p = new T.Mesh(new T.BoxGeometry(0.2, 0.012, 0.08), panel);
+          p.position.x = k * 0.16;
+          g.add(p);
+        });
+        return g;
+      };
+      const GEO = 6.61;
+      const list = ORBITS.map(([key, , color, vis, real, inc, phases]) => {
+        const g = new T.Group();
+        g.rotation.x = (inc * Math.PI) / 180;
+        scene.add(g);
+        const r = vis * RE;
+        const ring = new T.Mesh(new T.TorusGeometry(r, 0.012, 6, 200), new T.MeshBasicMaterial({ color, transparent: true, opacity: 0.7 }));
+        ring.rotation.x = Math.PI / 2;
+        add(ring, key, 0.7, g);
+        const sync = Math.abs(real - GEO) < 0.01;
+        const sats = phases.map((ph) => ({ m: add(satMesh(color), key, 1, g), ph, a: ph }));
+        return { key, g, r, real, sync, sats };
+      });
+      let E = -lon + 0.5;
+      let last = 0;
+      let label = null;
+      let follow = null;
+      const tmp = new T.Vector3();
+      const place = () => {
+        earthG.rotation.y = E;
+        list.forEach((o) => o.sats.forEach((st) => {
+          const a = o.sync ? E + lon + st.ph : st.a;
+          st.m.position.set(Math.cos(a) * o.r, 0, -Math.sin(a) * o.r);
+          st.m.rotation.y = a;
+        }));
+        if (label && follow) {
+          follow.parent.updateMatrixWorld(true);
+          follow.getWorldPosition(tmp);
+          label.position.copy(tmp).add(new T.Vector3(0, 0.42, 0));
+        }
+      };
+      place();
+      return {
+        select(i, part) {
+          focusParts(items, part?.key ?? null);
+          if (label) { scene.remove(label); label.material.map.dispose(); ctx.labels.splice(ctx.labels.indexOf(label), 1); label = null; }
+          if (part) {
+            follow = list.find((o) => o.key === part.key).sats[0].m;
+            label = labelSprite(T, part.label, part.color, 0.26);
+            scene.add(label);
+            ctx.labels.push(label);
+          }
+          place();
+          ctx.dirty();
+        },
+        apply(ns) { s = ns; },
+        tick(time) {
+          const dt = last ? Math.min(0.05, (time - last) / 1000) : 0;
+          last = time;
+          if (reduced) return false;
+          const day = 24 / s.speed;
+          E += (dt * Math.PI * 2) / day;
+          list.forEach((o) => {
+            if (o.sync) return;
+            const w = (Math.PI * 2) / (day * Math.pow(o.real / GEO, 1.5));
+            o.sats.forEach((st) => { st.a += dt * w; });
+          });
+          place();
+          return true;
+        }
+      };
+    }
+  },
+
+  rocket: {
+    subject: "space",
+    steps: true,
+    cam: [3.6, 4.6, 7.8],
+    target: [0, 1.7, 0],
+    parts: ROCKET_STEPS.map(([label, color, text]) => ({ label, color, text })),
+    build(ctx) {
+      const { T, scene, camera, controls } = ctx;
+      starfield(T, scene, 260, 70);
+      const ER = 60;
+      const earth = ball(T, ER, std(T, 0x1d4ed8, { roughness: 0.75 }), 120);
+      earth.position.set(0, -ER, 0);
+      scene.add(earth);
+      const island = new T.Mesh(new T.BoxGeometry(7, 0.16, 3.6), std(T, 0x15803d, { roughness: 0.9 }));
+      island.position.set(-0.4, -0.06, 0);
+      scene.add(island);
+      const pad = new T.Mesh(new T.CylinderGeometry(0.75, 0.85, 0.12, 32), std(T, 0x6b7280));
+      pad.position.y = 0.04;
+      scene.add(pad);
+      const tower = new T.Mesh(new T.BoxGeometry(0.26, 3.6, 0.26), std(T, 0x9ca3af, { metalness: 0.3 }));
+      tower.position.set(-0.75, 1.8, 0);
+      scene.add(tower);
+      [1.1, 2.2, 3.2].forEach((y) => {
+        const arm = new T.Mesh(new T.BoxGeometry(0.5, 0.06, 0.08), std(T, 0x9ca3af));
+        arm.position.set(-0.45, y, 0);
+        scene.add(arm);
+      });
+      const padLabel = labelSprite(T, "Launch pad, Sriharikota", "#15803d", 0.24);
+      padLabel.position.set(-0.6, 4.1, 0);
+      scene.add(padLabel);
+      ctx.labels.push(padLabel);
+
+      const rocket = new T.Group();
+      scene.add(rocket);
+      const white = std(T, 0xf8fafc, { roughness: 0.4 });
+      const pale = std(T, 0xe2e8f0, { roughness: 0.45 });
+      const band = std(T, 0xea580c, { roughness: 0.5 });
+      const cyl = (rt, rb, h, mat, y) => {
+        const m = new T.Mesh(new T.CylinderGeometry(rt, rb, h, 28), mat);
+        m.position.y = y;
+        rocket.add(m);
+        return m;
+      };
+      const stage1 = cyl(0.22, 0.24, 1.6, white, 0.8);
+      const ring1 = new T.Mesh(new T.CylinderGeometry(0.225, 0.225, 0.08, 28), band);
+      ring1.position.y = 0.55;
+      stage1.add(ring1);
+      const stage2 = cyl(0.2, 0.22, 0.9, pale, 2.05);
+      const stage3 = cyl(0.18, 0.2, 0.5, white, 2.75);
+      const sat = new T.Group();
+      sat.position.y = 3.2;
+      rocket.add(sat);
+      sat.add(new T.Mesh(new T.BoxGeometry(0.22, 0.26, 0.22), std(T, 0xfbbf24, { metalness: 0.5, roughness: 0.3 })));
+      const wings = [-1, 1].map((k) => {
+        const w = new T.Mesh(new T.BoxGeometry(0.6, 0.02, 0.2), std(T, 0x1d4ed8, { emissive: new T.Color(0x1d4ed8), emissiveIntensity: 0.2 }));
+        w.position.x = k * 0.42;
+        w.scale.x = 0.001;
+        w.visible = false;
+        sat.add(w);
+        return w;
+      });
+      const half = (start) => {
+        const g = new T.Group();
+        g.add(new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.5, 24, 1, false, start, Math.PI), white));
+        const cone = new T.Mesh(new T.ConeGeometry(0.22, 0.5, 24, 1, false, start, Math.PI), white);
+        cone.position.y = 0.5;
+        g.add(cone);
+        g.position.y = 3.25;
+        rocket.add(g);
+        return g;
+      };
+      const fairA = half(0);
+      const fairB = half(Math.PI);
+      const straps = [];
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        const g = new T.Group();
+        const body = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 1.0, 14), pale);
+        body.position.y = 0.5;
+        const nose = new T.Mesh(new T.ConeGeometry(0.08, 0.2, 14), pale);
+        nose.position.y = 1.1;
+        g.add(body, nose);
+        g.position.set(Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32);
+        rocket.add(g);
+        straps.push(g);
+      }
+      const flame = new T.Group();
+      const outer = new T.Mesh(new T.ConeGeometry(0.2, 0.95, 20, 1, true), new T.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85, depthWrite: false }));
+      const inner = new T.Mesh(new T.ConeGeometry(0.11, 0.6, 16, 1, true), new T.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.95, depthWrite: false }));
+      outer.rotation.x = inner.rotation.x = Math.PI;
+      outer.position.y = -0.48;
+      inner.position.y = -0.3;
+      flame.add(outer, inner);
+      rocket.add(flame);
+      const pathPts = [[0, 0, 0], [0, 3, 0], [0.5, 7, 0], [3.8, 11.6, 0], [10.5, 14.6, 0], [19.5, 15.8, 0]].map((p) => new T.Vector3(...p));
+      const curve = new T.CatmullRomCurve3(pathPts);
+      const orbitR = Math.hypot(19.5, 15.8 + ER);
+      const orbitRing = new T.Mesh(new T.TorusGeometry(orbitR, 0.04, 6, 360), new T.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.55 }));
+      orbitRing.position.set(0, -ER, 0);
+      scene.add(orbitRing);
+      const orbitLabel = labelSprite(T, "Orbit", "#7c3aed", 0.3);
+      orbitLabel.position.set(24, 17.4, 0);
+      scene.add(orbitLabel);
+      ctx.labels.push(orbitLabel);
+
+      const T_AT = ROCKET_STEPS.map((x) => x[3]);
+      const drops = [
+        { objs: straps, at: T_AT[2], kick: 0.9 },
+        { objs: [stage1], at: T_AT[3], kick: 0.4 },
+        { objs: [fairA, fairB], at: T_AT[4], kick: 1.2 },
+        { objs: [stage2], at: T_AT[5], kick: 0.4 }
+      ];
+      drops.forEach((d) => d.objs.forEach((o) => { o.userData.home = { p: o.position.clone(), q: o.quaternion.clone() }; }));
+      const falling = new Set();
+      const up = new T.Vector3(0, 1, 0);
+      const tan = new T.Vector3();
+      const v3 = new T.Vector3();
+      let t = 0;
+      let goal = 0;
+      let step = 0;
+      let last = 0;
+      let released = false;
+      let baseDist = 0;
+      const placeRocket = () => {
+        const p = curve.getPointAt(Math.min(1, Math.max(0, t)));
+        curve.getTangentAt(Math.min(0.999, Math.max(0.001, t)), tan);
+        rocket.position.copy(p);
+        rocket.quaternion.setFromUnitVectors(up, tan);
+        rocket.updateMatrixWorld(true);
+      };
+      const detachCheck = () => {
+        drops.forEach((d) => d.objs.forEach((o, k) => {
+          const off = t >= d.at - 0.0005;
+          if (off && o.parent === rocket) {
+            scene.attach(o);
+            const side = d.objs.length > 1 ? (k % 2 ? 1 : -1) : 0;
+            const back = tan.clone().multiplyScalar(-0.6);
+            const out = new T.Vector3(-tan.y, tan.x, 0).multiplyScalar(side * d.kick);
+            o.userData.v = back.add(out);
+            o.userData.spin = (side || 1) * (0.6 + Math.random() * 0.6);
+            o.userData.age = 0;
+            o.visible = true;
+            falling.add(o);
+          } else if (!off && o.parent !== rocket) {
+            rocket.add(o);
+            o.position.copy(o.userData.home.p);
+            o.quaternion.copy(o.userData.home.q);
+            o.visible = true;
+            falling.delete(o);
+          }
+        }));
+        const rel = step === 6 && t >= 0.999;
+        if (rel !== released) {
+          released = rel;
+          if (rel) {
+            scene.attach(sat);
+            sat.userData.v = tan.clone().multiplyScalar(0.35);
+            sat.userData.age = 0;
+          } else {
+            rocket.add(sat);
+            sat.position.set(0, 3.2, 0);
+            sat.quaternion.identity();
+          }
+        }
+        const burnY = t >= T_AT[5] - 0.0005 ? 2.5 : t >= T_AT[3] - 0.0005 ? 1.6 : 0;
+        flame.position.y = burnY;
+        flame.visible = step >= 1 && t > 0.0005 && !released;
+        orbitRing.visible = orbitLabel.visible = step >= 5;
+      };
+      placeRocket();
+      detachCheck();
+      return {
+        select(i) {
+          step = Math.max(0, i);
+          goal = T_AT[step];
+          if (reduced) { t = goal; placeRocket(); detachCheck(); }
+          detachCheck();
+          ctx.dirty();
+        },
+        tick(time) {
+          const dt = last ? Math.min(0.05, (time - last) / 1000) : 0;
+          last = time;
+          let moving = false;
+          if (Math.abs(goal - t) > 0.0005) {
+            const d = goal - t;
+            t += Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(0.06, Math.abs(d) * 0.9));
+            placeRocket();
+            detachCheck();
+            moving = true;
+          }
+          falling.forEach((o) => {
+            o.userData.age += dt;
+            o.userData.v.y -= dt * 1.4;
+            o.position.addScaledVector(o.userData.v, dt);
+            o.rotation.z += o.userData.spin * dt;
+            if (o.userData.age > 7) { o.visible = false; falling.delete(o); }
+          });
+          if (falling.size) moving = true;
+          if (released) {
+            sat.userData.age = (sat.userData.age || 0) + dt;
+            if (sat.userData.age < 3) { sat.position.addScaledVector(sat.userData.v, dt); moving = true; }
+            wings.forEach((w) => { w.visible = true; w.scale.x = Math.min(1, w.scale.x + dt * 1.2); });
+            if (wings[0].scale.x < 1) moving = true;
+          } else wings.forEach((w) => { w.visible = false; w.scale.x = 0.001; });
+          if (flame.visible && !reduced) {
+            const f = 1 + Math.sin(time * 0.04) * 0.12 + Math.sin(time * 0.017) * 0.08;
+            outer.scale.set(1, f, 1);
+            inner.scale.set(1, 2 - f, 1);
+            moving = true;
+          }
+          /* The camera follows the rocket */
+          v3.copy(released ? sat.position : rocket.position).add(new T.Vector3(0, released ? 0 : 1.6, 0)).sub(controls.target);
+          const k = reduced ? 1 : Math.min(1, dt * 2.4);
+          if (v3.lengthSq() > 0.0004) {
+            controls.target.addScaledVector(v3, k);
+            camera.position.addScaledVector(v3, k);
+            moving = true;
+          }
+          /* Pull back as it climbs, so the Earth's curve comes into view */
+          v3.subVectors(camera.position, controls.target);
+          if (!baseDist) baseDist = v3.length();
+          const want = baseDist * (1 + 2.3 * t);
+          const len = v3.length();
+          if (Math.abs(len - want) > 0.02) {
+            camera.position.copy(controls.target).addScaledVector(v3.normalize(), len + (want - len) * k);
+            moving = true;
+          }
+          return moving;
+        }
+      };
+    }
   }
 };
 
@@ -1185,7 +1823,7 @@ function setup(mount) {
     if (!t.dataset.c || !def.onControl) return;
     ctrl.state = def.onControl(ctrl.state, t.dataset.c, t.value);
     const out = t.parentElement.querySelector("output");
-    if (out) out.textContent = t.dataset.c === "f" ? `${t.value} Hz` : Number(t.value).toFixed(1);
+    if (out) out.textContent = def.fmt?.[t.dataset.c] ? def.fmt[t.dataset.c](t.value) : t.dataset.c === "f" ? `${t.value} Hz` : Number(t.value).toFixed(1);
     if (def.info) box(".sci3d__info").innerHTML = def.info(ctrl.state);
     ctrl.m?.apply?.(ctrl.state);
     touched();
@@ -1242,7 +1880,7 @@ async function start(ctrl) {
   controls.minDistance = 2.5;
   controls.maxDistance = 20;
   let dirty = true;
-  const ctx = { T, scene, camera, controls, renderer, labels: [], dirty: () => { dirty = true; } };
+  const ctx = { T, scene, camera, controls, renderer, root, labels: [], dirty: () => { dirty = true; } };
   const home = new T.Vector3(...def.cam);
   const target = new T.Vector3(...def.target);
   ctrl.m = def.build(ctx, ctrl.state);

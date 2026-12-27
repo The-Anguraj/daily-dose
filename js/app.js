@@ -896,7 +896,7 @@
       business: "assets/images/banner-cybertruck.jpg",
       education: "assets/images/hero-streaming.jpg",
       entertainment: "assets/images/hero-dhanush.jpg",
-      science: "assets/images/card-tesla.jpg",
+      science: null,
       sports: "assets/images/banner-thar.jpg",
       "world-news": "assets/images/banner-cybertruck.jpg",
       climate: "assets/images/banner-thar.jpg"

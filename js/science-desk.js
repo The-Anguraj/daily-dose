@@ -2,8 +2,9 @@
    Daily Dose — Science tab bar (js/science-desk.js)
    js/app.js calls DD_SCIENCE.decorateSection() when the Science section
    opens. This adds a tab bar under the banner:
-     Overview   subject cards, daily Myth or Fact, progress, and the news
-     Physics · Chemistry · Biology   loaded on first use from
+     Overview   starry banner with subject orbs, subject cards with
+                progress rings, daily Myth or Fact, progress, and the news
+     Physics · Chemistry · Biology · Space   loaded on first use from
                 js/science-lab.js (labs, cards, practice) and
                 js/science-3d.js (three.js models)
    Address: index.html#section/science/physics opens a tab directly.
@@ -13,7 +14,7 @@
 (function () {
   "use strict";
 
-  const V = "20261227a";
+  const V = "20261228s";
   const KEY = {
     sci: "dd-edu-sci-v1",
     log: "dd-edu-daily-log-v1",
@@ -27,13 +28,17 @@
     { id: "overview", label: "Overview", icon: "🔭" },
     { id: "physics", label: "Physics", icon: "⚡", sub: "Light, waves, magnets, motion and electricity" },
     { id: "chemistry", label: "Chemistry", icon: "🧪", sub: "Atoms, molecules, reactions and the periodic table" },
-    { id: "biology", label: "Biology", icon: "🧬", sub: "Cells, DNA, the human body and genetics" }
+    { id: "biology", label: "Biology", icon: "🧬", sub: "Cells, DNA, the human body and genetics" },
+    { id: "space", label: "Space", icon: "🚀", sub: "Planets, the Moon, rockets, satellites and India's missions" }
   ];
+  /* 3D models and labs on each subject tab (js/science-lab.js PAGES) */
+  const COUNTS = { physics: [3, 4], chemistry: [2, 4], biology: [3, 3], space: [4, 4] };
   /* What counts as an activity on each subject tab */
   const ACTS = {
     physics: ["prism", "waves", "magnet", "pendulum", "lens", "circuit", "motion", "quiz"],
     chemistry: ["atom", "molecules", "ph", "balance", "states", "table", "quiz"],
-    biology: ["cell", "dna", "body", "foodchain", "mendel", "label", "quiz"]
+    biology: ["cell", "dna", "body", "foodchain", "mendel", "label", "quiz"],
+    space: ["solar", "moon", "orbits", "rocket", "weight", "orbitcalc", "light", "missions", "quiz"]
   };
   const MYTHS = [
     ["Lightning never strikes the same place twice.", false, "Tall buildings and towers are struck many times a year. Lightning takes the easiest path to the ground, and that path is often the same."],
@@ -183,14 +188,24 @@
   function overviewHtml() {
     return `
       <section class="sci-over" aria-labelledby="sciOverTitle">
-        <h2 class="sci-over__title" id="sciOverTitle">Explore science</h2>
+        <div class="sci-hero">
+          <canvas class="sci-hero__sky" aria-hidden="true"></canvas>
+          <div class="sci-hero__body">
+            <p class="sci-hero__kicker">Daily Dose Science Lab</p>
+            <h2 class="sci-over__title" id="sciOverTitle">Explore science</h2>
+            <p class="sci-hero__sub">Turn it, tap it, try it: 3D models, hands-on labs and exam practice for physics, chemistry, biology and space.</p>
+            <div class="sci-orbs" role="group" aria-label="Open a subject">${TABS.slice(1).map((t, i) => `<button type="button" class="sci-orb" data-sci-goto="${t.id}" style="--d:${(i * 0.7).toFixed(1)}s"><span class="sci-orb__ball" aria-hidden="true">${t.icon}</span><span class="sci-orb__name">${t.label}</span></button>`).join("")}</div>
+            <p class="sci-hero__stats">${heroStats()}</p>
+          </div>
+        </div>
         <div class="sci-over__cards">
           ${TABS.slice(1).map((t) => `<button type="button" class="sci-subcard" data-sci-goto="${t.id}">
-            <span class="sci-subcard__icon" aria-hidden="true">${t.icon}</span>
+            <span class="sci-subcard__top"><span class="sci-subcard__icon" aria-hidden="true">${t.icon}</span><span class="sci-ring" data-ring="${t.id}" aria-hidden="true"><b>0</b></span></span>
             <span class="sci-subcard__name">${t.label}</span>
             <span class="sci-subcard__sub">${t.sub}</span>
-            <span class="sci-subcard__what">3D models · hands-on labs · explained cards · practice</span>
+            <span class="sci-subcard__what">${COUNTS[t.id][0]} 3D models · ${COUNTS[t.id][1]} labs · practice</span>
             <span class="sci-progress" data-progress="${t.id}"></span>
+            <span class="sci-subcard__go" aria-hidden="true">Open ${t.label} →</span>
           </button>`).join("")}
         </div>
         <div class="sci-over__row">
@@ -200,6 +215,119 @@
         <p class="sci-over__news">Today's science news</p>
       </section>`;
   }
+  function heroStats() {
+    const models = Object.values(COUNTS).reduce((a, c) => a + c[0], 0);
+    const labs = Object.values(COUNTS).reduce((a, c) => a + c[1], 0);
+    const qs = (window.DD_EDU_DATA?.QUIZ_BANK || []).filter((q) => q.lab === "sci").length;
+    return `<span><strong>${models}</strong> 3D models</span><span><strong>${labs}</strong> labs</span>${qs ? `<span><strong>${qs}</strong> practice questions</span>` : ""}<span><strong>${TABS.length - 1}</strong> subjects</span>`;
+  }
+
+  /* The Overview banner: a sky of linked dots that drifts and moves away from the pointer */
+  function heroSky(canvas) {
+    const ctx = canvas?.getContext?.("2d");
+    if (!ctx) return;
+    const cols = ["#fbbf24", "#2dd4bf", "#4ade80", "#a5b4fc", "#f0abfc"];
+    let W = 0, H = 0, pts = [], mouse = null, raf = 0, on = false;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const make = () => {
+      const n = Math.round(Math.min(110, Math.max(30, (W * H) / 7000)));
+      pts = Array.from({ length: n }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, r: 0.8 + Math.random() * 1.8, c: cols[i % cols.length] }));
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 96) {
+            ctx.globalAlpha = (1 - d / 96) * 0.35;
+            ctx.strokeStyle = a.c;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+        if (mouse) {
+          const d = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+          if (d < 140) {
+            ctx.globalAlpha = (1 - d / 140) * 0.6;
+            ctx.strokeStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+          }
+        }
+      }
+      pts.forEach((p) => {
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    };
+    const step = () => {
+      raf = requestAnimationFrame(step);
+      pts.forEach((p) => {
+        if (mouse) {
+          const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+          if (d < 90 && d > 0.1) { p.x += (dx / d) * 1.2; p.y += (dy / d) * 1.2; }
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+        if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+      });
+      draw();
+    };
+    const size = () => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width;
+      H = r.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      make();
+      draw();
+    };
+    const run = (go) => {
+      if (calm || go === on) return;
+      on = go;
+      if (go) raf = requestAnimationFrame(step);
+      else cancelAnimationFrame(raf);
+    };
+    new ResizeObserver(size).observe(canvas);
+    new IntersectionObserver((en) => run(en.some((e) => e.isIntersecting) && !document.hidden && canvas.offsetParent !== null)).observe(canvas);
+    document.addEventListener("visibilitychange", () => run(!document.hidden && canvas.offsetParent !== null));
+    const box = canvas.parentElement;
+    box.addEventListener("pointermove", (e) => { const r = canvas.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+    box.addEventListener("pointerleave", () => { mouse = null; });
+    size();
+  }
+
+  /* Subject cards lean towards the pointer */
+  function tiltCards(root) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover: hover)").matches) return;
+    root.addEventListener("pointermove", (e) => {
+      const c = e.target.closest(".sci-subcard");
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--rx", `${(((e.clientY - r.top) / r.height) - 0.5) * -8}deg`);
+      c.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width) - 0.5) * 10}deg`);
+    });
+    root.addEventListener("pointerout", (e) => {
+      const c = e.target.closest(".sci-subcard");
+      if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty("--rx"); c.style.removeProperty("--ry"); }
+    });
+  }
+
   function paintProgress() {
     const done = state().done || {};
     $$("[data-progress]").forEach((el) => {
@@ -207,6 +335,8 @@
       const n = Object.keys(done[id] || {}).filter((a) => ACTS[id].includes(a)).length;
       const of = ACTS[id].length;
       el.innerHTML = `<span class="sci-progress__bar" aria-hidden="true"><i style="width:${Math.round((n / of) * 100)}%"></i></span><span>${n} of ${of} activities tried</span>`;
+      const ring = $(`[data-ring="${id}"]`);
+      if (ring) { ring.style.setProperty("--p", String(Math.round((n / of) * 100))); ring.querySelector("b").textContent = `${Math.round((n / of) * 100)}%`; }
     });
     const pts = $(".sci-points");
     if (!pts) return;
@@ -277,6 +407,7 @@
     overview.setAttribute("role", "tabpanel");
     overview.setAttribute("aria-labelledby", "sciTab-overview");
     overview.innerHTML = overviewHtml();
+    hero?.classList.add("sci-banner");
     if (hero) hero.after(bar); else container.prepend(bar);
     bar.after(overview);
     if (layout) overview.append(layout);
@@ -296,6 +427,8 @@
     /* The section switcher and other tools inside the news stay with the Overview */
     paintMyth();
     paintProgress();
+    heroSky($(".sci-hero__sky", overview));
+    tiltCards(overview);
 
     bar.addEventListener("click", (e) => {
       const b = e.target.closest(".sci-tab");
