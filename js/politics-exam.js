@@ -211,7 +211,11 @@
       intro: "AI is part of Science & Technology (UPSC GS-III) and the Ethics paper, and of TNPSC General Science and Current Events. Learn the key words first, then practise the questions behind each story.",
       note: "Company news, dates and product names come from news reports and change fast. Check them on PIB or MeitY before you learn them. The practice questions test settled facts.",
       readerNote: "Company news and dates in this story come from news reports. Check them on PIB or MeitY before you learn them.",
-      extra: () => (window.DD_AI_TERMS ? window.DD_AI_TERMS.html() : "")
+      extra: () => `<a class="pe-tree" href="ai-tech-lab.html">
+        <span class="pe-tree__icon" aria-hidden="true">🧪</span>
+        <span class="pe-tree__text"><strong>AI &amp; Tech Lab</strong><span>27 hands-on activities: train a tiny AI, spot deepfakes, see a chatbot and the internet work in 3D, and learn to code in your browser.</span></span>
+        <span class="pe-tree__go" aria-hidden="true">Open the lab →</span>
+      </a>${window.DD_AI_TERMS ? window.DD_AI_TERMS.html() : ""}`
     }
   };
   let desk = "politics";

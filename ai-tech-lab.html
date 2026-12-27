@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon-192.png" />
+  <link rel="apple-touch-icon" href="assets/images/favicon-192.png" />
+  <script>(function(){try{var t=localStorage.getItem("dd-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+  <title>AI &amp; Tech Lab: understand AI, technology and coding — Daily Dose</title>
+  <meta name="description" content="Learn how AI, phones, the internet and programming work by trying them: train a tiny AI, spot deepfakes, explore 3D models, and write and run code in your browser." />
+  <meta property="og:site_name" content="Daily Dose" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="AI & Tech Lab — Daily Dose" />
+  <meta property="og:description" content="Train a tiny AI, spot deepfakes, see how a chatbot and the internet work in 3D, and learn to code in your browser." />
+  <meta property="og:url" content="https://the-anguraj.github.io/daily-dose/ai-tech-lab.html" />
+  <meta property="og:image" content="https://the-anguraj.github.io/daily-dose/assets/images/daily-dose-og.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/tech-lab.css?v=20261227a" />
+</head>
+<body class="tl-page">
+  <a class="tl-skip" href="#main">Skip to the lab</a>
+
+  <header class="tl-top">
+    <div class="tl-top__in">
+      <a class="tl-logo" href="index.html" aria-label="Daily Dose home"><img src="assets/images/daily-dose-logo.png" width="1131" height="233" alt="Daily Dose" /></a>
+      <nav class="tl-top__nav" aria-label="Site">
+        <a href="index.html#section/artificial-intelligence">AI desk</a>
+        <a href="dashboard.html">Study dashboard</a>
+        <button type="button" class="tl-theme" id="tlTheme" aria-pressed="false">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="tl-wrap">
+    <nav class="tl-crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#section/artificial-intelligence">Artificial Intelligence</a></li>
+        <li><span aria-current="page">AI &amp; Tech Lab</span></li>
+      </ol>
+    </nav>
+
+    <section class="tl-hero" aria-labelledby="tlTitle">
+      <p class="tl-kicker">Learn by doing · For students and aspirants</p>
+      <h1 id="tlTitle">AI &amp; Tech Lab</h1>
+      <p class="tl-lede">Understand how AI, your phone, the internet and programming really work, by trying them. Train a tiny AI, catch a deepfake, explore 3D models, and write and run your own code. Nothing to install.</p>
+      <p class="tl-points" id="tlPoints" role="status"></p>
+    </section>
+
+    <div class="tl-switch" role="tablist" aria-label="Lab halves">
+      <button type="button" role="tab" id="tabAi" aria-controls="partAi" aria-selected="true">🧠 Understand AI &amp; Tech <span>15</span></button>
+      <button type="button" role="tab" id="tabCode" aria-controls="partCode" aria-selected="false">💻 Learn to code <span>12</span></button>
+    </div>
+
+    <!-- ================= Part 1: Understand AI & Tech ================= -->
+    <div class="tl-part" id="partAi" role="tabpanel" aria-labelledby="tabAi">
+      <nav class="tl-index" aria-label="Activities in Understand AI and Tech"></nav>
+
+      <section class="tl-sec" id="train" data-title="Train your own AI" data-icon="🥭" data-group="Learn by doing">
+        <h2>Train your own AI</h2>
+        <p class="tl-sec__lede">Teach a tiny AI to tell ripe mangoes from unripe ones. You label the examples; it learns from them. See how good and bad examples change what it learns.</p>
+        <div class="tl-mount" data-mount="train"></div>
+      </section>
+
+      <section class="tl-sec" id="chatbot" data-title="How a chatbot works (3D)" data-icon="💬" data-group="Learn by doing">
+        <h2>How a chatbot works <span class="tl-badge">3D</span></h2>
+        <p class="tl-sec__lede">Follow one question through a chatbot, from your words to its answer. Drag to turn the model.</p>
+        <div class="tl-mount" data-scene="chatbot"></div>
+      </section>
+
+      <section class="tl-sec" id="prompt" data-title="Prompt practice lab" data-icon="✍️" data-group="Learn by doing">
+        <h2>Prompt practice lab</h2>
+        <p class="tl-sec__lede">The same AI gives very different answers to a lazy request and a clear one. Compare them and learn the habits of a good prompt.</p>
+        <div class="tl-mount" data-mount="prompt"></div>
+      </section>
+
+      <section class="tl-sec" id="deepfake" data-title="Spot the deepfake" data-icon="🎭" data-group="Learn by doing">
+        <h2>Spot the deepfake</h2>
+        <p class="tl-sec__lede">Six messages, calls and pictures. Decide which are real and which are fake or scams, then learn the warning signs.</p>
+        <div class="tl-mount" data-mount="deepfake"></div>
+      </section>
+
+      <section class="tl-sec" id="bias" data-title="How AI becomes unfair" data-icon="⚖️" data-group="Learn by doing">
+        <h2>How AI becomes unfair</h2>
+        <p class="tl-sec__lede">A loan-approval AI learns from old bank decisions. Watch it copy an old unfairness, then fix it.</p>
+        <div class="tl-mount" data-mount="bias"></div>
+      </section>
+
+      <section class="tl-sec" id="family" data-title="Tech family tree" data-icon="🌳" data-group="See the big picture">
+        <h2>Tech family tree</h2>
+        <p class="tl-sec__lede">How computing, the internet, AI, machine learning and chatbots are related. Pick any part to see what it means.</p>
+        <div class="tl-mount" data-mount="family"></div>
+      </section>
+
+      <section class="tl-sec" id="timeline" data-title="AI and tech timeline" data-icon="🕰️" data-group="See the big picture">
+        <h2>AI and tech timeline</h2>
+        <p class="tl-sec__lede">From the transistor in 1947 to the IndiaAI Mission in 2024. Favourite Prelims facts, in order.</p>
+        <div class="tl-mount" data-mount="timeline"></div>
+      </section>
+
+      <section class="tl-sec" id="phone" data-title="Inside your phone (3D)" data-icon="📱" data-group="See the big picture">
+        <h2>Inside your phone <span class="tl-badge">3D</span></h2>
+        <p class="tl-sec__lede">Open up a phone and pick a part to see the technology inside it, and where AI helps.</p>
+        <div class="tl-mount" data-scene="phone"></div>
+      </section>
+
+      <section class="tl-sec" id="internet" data-title="How the internet reaches you (3D)" data-icon="🌐" data-group="See the big picture">
+        <h2>How the internet reaches you <span class="tl-badge">3D</span></h2>
+        <p class="tl-sec__lede">Follow one WhatsApp message from your phone, through towers, fibre and undersea cables, to your friend.</p>
+        <div class="tl-mount" data-scene="internet"></div>
+      </section>
+
+      <section class="tl-sec" id="stack" data-title="India's tech stack" data-icon="🇮🇳" data-group="India and the exam">
+        <h2>India's tech stack explained</h2>
+        <p class="tl-sec__lede">Aadhaar, UPI, DigiLocker, Bhashini and more: what each does, who runs it, and the exam facts.</p>
+        <div class="tl-mount" data-mount="stack"></div>
+      </section>
+
+      <section class="tl-sec" id="daily" data-title="Tech in daily India" data-icon="🌾" data-group="India and the exam">
+        <h2>Tech in daily India</h2>
+        <p class="tl-sec__lede">Real situations and the technology behind them. Useful examples for Mains answers.</p>
+        <div class="tl-mount" data-mount="daily"></div>
+      </section>
+
+      <section class="tl-sec" id="words" data-title="Science & Tech word bank" data-icon="📚" data-group="India and the exam">
+        <h2>Science &amp; Tech word bank</h2>
+        <p class="tl-sec__lede">50 terms in English and Tamil. Search, or test yourself with flashcards.</p>
+        <div class="tl-mount" data-mount="words"></div>
+      </section>
+
+      <section class="tl-sec" id="debates" data-title="Mains debate cards" data-icon="🗣️" data-group="India and the exam">
+        <h2>Mains debate cards</h2>
+        <p class="tl-sec__lede">Both sides of five big tech questions, with a way forward to end your answer.</p>
+        <div class="tl-mount" data-mount="debates"></div>
+      </section>
+
+      <section class="tl-sec" id="myth" data-title="Myth or fact? (daily)" data-icon="❓" data-group="Keep learning">
+        <h2>Tech myth or fact? <span class="tl-badge tl-badge--day">Daily</span></h2>
+        <p class="tl-sec__lede">One question a day. Answering counts towards your study goal and streak.</p>
+        <div class="tl-mount" data-mount="myth"></div>
+      </section>
+
+      <section class="tl-sec" id="careers" data-title="AI careers and free courses" data-icon="🎓" data-group="Keep learning">
+        <h2>AI and tech careers, and free courses</h2>
+        <p class="tl-sec__lede">Jobs that AI and technology are creating, what to learn for each, and where to learn it for free.</p>
+        <div class="tl-mount" data-mount="careers"></div>
+      </section>
+    </div>
+
+    <!-- ================= Part 2: Learn to code ================= -->
+    <div class="tl-part" id="partCode" role="tabpanel" aria-labelledby="tabCode" hidden>
+      <nav class="tl-index" aria-label="Activities in Learn to code"></nav>
+
+      <section class="tl-sec" id="whatis" data-title="What is a programming language? (3D)" data-icon="⚙️" data-group="Understand programming">
+        <h2>What is a programming language? <span class="tl-badge">3D</span></h2>
+        <p class="tl-sec__lede">People write code; computers only understand 0s and 1s. See how your code becomes something on screen.</p>
+        <div class="tl-mount" data-scene="code"></div>
+      </section>
+
+      <section class="tl-sec" id="languages" data-title="Language map" data-icon="🗺️" data-group="Understand programming">
+        <h2>Language map</h2>
+        <p class="tl-sec__lede">Ten popular languages: what each is used for, how easy it is to start, and an app built with it.</p>
+        <div class="tl-mount" data-mount="languages"></div>
+      </section>
+
+      <section class="tl-sec" id="which" data-title="Which language first?" data-icon="🧭" data-group="Understand programming">
+        <h2>Which language should I learn first?</h2>
+        <p class="tl-sec__lede">Five quick questions, then a suggested first language and a 4-week plan.</p>
+        <div class="tl-mount" data-mount="which"></div>
+      </section>
+
+      <section class="tl-sec" id="same" data-title="Same program, many languages" data-icon="🔁" data-group="Understand programming">
+        <h2>Same program, many languages</h2>
+        <p class="tl-sec__lede">One small task written in Python, JavaScript, C and Java, side by side.</p>
+        <div class="tl-mount" data-mount="same"></div>
+      </section>
+
+      <section class="tl-sec" id="playground" data-title="Code playground" data-icon="▶️" data-group="Try it">
+        <h2>Code playground</h2>
+        <p class="tl-sec__lede">Write and run JavaScript or Python right here. Your code runs only in your browser.</p>
+        <div class="tl-mount" data-mount="playground"></div>
+      </section>
+
+      <section class="tl-sec" id="bugs" data-title="Fix the bug" data-icon="🐞" data-group="Try it">
+        <h2>Fix the bug</h2>
+        <p class="tl-sec__lede">Six short programs with one mistake each. Can you find it?</p>
+        <div class="tl-mount" data-mount="bugs"></div>
+      </section>
+
+      <section class="tl-sec" id="blocks" data-title="Code with blocks" data-icon="🧱" data-group="Try it">
+        <h2>Code with blocks</h2>
+        <p class="tl-sec__lede">New to coding? Snap blocks together, see the real Python and JavaScript they make, and run it.</p>
+        <div class="tl-mount" data-mount="blocks"></div>
+      </section>
+
+      <section class="tl-sec" id="output" data-title="Guess the output (daily)" data-icon="🔮" data-group="Try it">
+        <h2>Guess the output <span class="tl-badge tl-badge--day">Daily</span></h2>
+        <p class="tl-sec__lede">One small program a day: what will it print? Counts towards your study goal.</p>
+        <div class="tl-mount" data-mount="output"></div>
+      </section>
+
+      <section class="tl-sec" id="csexam" data-title="Computer Science exam corner" data-icon="📝" data-group="Exams and careers">
+        <h2>Computer Science exam corner</h2>
+        <p class="tl-sec__lede">Practice for Class 11–12 Computer Science, CUET and the computer questions in TNPSC and bank exams. Wrong answers go to your Mistake notebook.</p>
+        <div class="tl-mount" data-mount="csexam"></div>
+      </section>
+
+      <section class="tl-sec" id="ideas" data-title="Core ideas of coding" data-icon="💡" data-group="Exams and careers">
+        <h2>Core ideas of coding</h2>
+        <p class="tl-sec__lede">Eight ideas every language shares, each with a real-life example, in English and Tamil.</p>
+        <div class="tl-mount" data-mount="ideas"></div>
+      </section>
+
+      <section class="tl-sec" id="codecareers" data-title="Coding careers path" data-icon="🧑‍💻" data-group="Exams and careers">
+        <h2>Coding careers path</h2>
+        <p class="tl-sec__lede">Which languages each job needs, and how to get there.</p>
+        <div class="tl-mount" data-mount="codecareers"></div>
+      </section>
+
+      <section class="tl-sec" id="projects" data-title="Mini projects" data-icon="🛠️" data-group="Exams and careers">
+        <h2>Mini projects</h2>
+        <p class="tl-sec__lede">Four small builds you can finish in under 30 minutes. Open any one in the playground and change it.</p>
+        <div class="tl-mount" data-mount="projects"></div>
+      </section>
+    </div>
+
+    <p class="tl-foot-note">Facts on this page are long-settled ones: dates of inventions, laws and standard definitions. For anything that changes, such as company news or new schemes, check PIB, MeitY or the official website. Please report a mistake through the <a href="contact.html">contact page</a>.</p>
+  </main>
+
+  <footer class="tl-footer">
+    <a href="index.html">Daily Dose home</a> · <a href="dashboard.html">Study dashboard</a> · <a href="how-india-is-governed.html">How India is governed</a> · <a href="privacy.html">Privacy</a>
+  </footer>
+
+  <script src="js/education-data.js?v=20261227b" defer></script>
+  <script src="js/tech-lab-data.js?v=20261227a" defer></script>
+  <script src="js/tech-lab.js?v=20261227a" defer></script>
+  <script type="module" src="js/tech-lab-3d.js?v=20261227a"></script>
+</body>
+</html>
