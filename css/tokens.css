@@ -19,6 +19,16 @@
 
 @layer tokens {
   :root {
+    /* One brand for every action button on every page (Dec 2026 consistency pass) */
+    --brand: #4f46e5;
+    --brand-hover: #4338ca;
+    --brand-soft: #eef2ff;
+    --brand-ink: #3730a3;
+    --brand-grad: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    --radius-tag: 6px;
+    --radius-btn: 10px;
+    --radius-card: 14px;
+    --radius-panel: 18px;
     color-scheme: light;
     --ticker-duration: 140s;
 
@@ -112,6 +122,8 @@
 
   /* Dark Theme Override */
   :root[data-theme="dark"] {
+    --brand-soft: rgba(129, 140, 248, 0.16);
+    --brand-ink: #c7d2fe;
     color-scheme: dark;
 
     --bg-page: #0d1117;

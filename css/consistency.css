@@ -1,0 +1,180 @@
+/* ==========================================================================
+   Daily Dose — one look across every page (Dec 2026 consistency pass)
+
+   The audit found 12 different button colours, 11 corner sizes and three
+   heading styles across the site. This file applies one simple system:
+
+   COLOUR
+   - Action buttons: one brand indigo (--brand), white text, everywhere.
+   - Hero calls-to-action (Dashboard, Open my dashboard, Send, 3D model):
+     the one brand gradient (--brand-grad).
+   - Links and small accents: --text-accent (blue), unchanged.
+   - Section colours (Politics orange, Science subjects, badges) stay only
+     as identity: tags, borders, icons and the selected tab — never buttons.
+
+   SHAPE
+   - Tags/badges 6px · buttons 10px · chips, filters and tabs fully round
+     · cards 14px · large panels 18px. Round icon buttons stay round.
+
+   TYPE
+   - Page titles (h1) in the masthead serif, weight 800.
+   - Buttons weight 600; chips 600.
+
+   Loaded last on every page so it wins over per-page styles.
+   ========================================================================== */
+
+:root {
+  --cx-brand: var(--brand, #4f46e5);
+  --cx-brand-hover: var(--brand-hover, #4338ca);
+  --cx-grad: var(--brand-grad, linear-gradient(135deg, #2563eb 0%, #7c3aed 100%));
+  --cx-r-tag: var(--radius-tag, 6px);
+  --cx-r-btn: var(--radius-btn, 10px);
+  --cx-r-card: var(--radius-card, 14px);
+  --cx-r-panel: var(--radius-panel, 18px);
+}
+
+/* ---------- Action buttons: one brand colour ---------- */
+:is(
+  .pe-btn:not(.pe-btn--ghost):not([aria-pressed="true"]),
+  .sci-btn:not([aria-pressed="false"]):not([disabled]),
+  .tl-btn:not(.tl-btn--ghost),
+  .cu-btn--primary,
+  .edu-btn-sm:not(.edu-btn-sm--danger):not(.edu-btn-sm--pdf):not(.edu-btn-sm--ai):not(.is-done),
+  .gt-btn--primary,
+  .c-btn--primary,
+  .glass-btn--accent,
+  .lg-btn--primary,
+  .tl-skip, .gt-skip
+) {
+  background: var(--cx-brand);
+  background-image: none;
+  border-color: var(--cx-brand);
+  color: #ffffff;
+}
+:is(
+  .pe-btn:not(.pe-btn--ghost):not([aria-pressed="true"]),
+  .sci-btn:not([aria-pressed="false"]):not([disabled]),
+  .tl-btn:not(.tl-btn--ghost),
+  .cu-btn--primary,
+  .edu-btn-sm:not(.edu-btn-sm--danger):not(.edu-btn-sm--pdf):not(.edu-btn-sm--ai):not(.is-done),
+  .gt-btn--primary,
+  .c-btn--primary,
+  .glass-btn--accent,
+  .lg-btn--primary
+):hover {
+  background: var(--cx-brand-hover);
+  border-color: var(--cx-brand-hover);
+  color: #ffffff;
+}
+
+/* Hero calls-to-action: the one brand gradient */
+:is(.nav-btn--dash, .sp-btn--primary, .gt-3dlink, .contact-form button[type="submit"], .pulse-pill.is-active) {
+  background: var(--cx-grad);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* Selected segment buttons (UPSC / TNPSC …) use the brand, not a one-off violet */
+.edu-track-btn.is-active {
+  background: var(--cx-brand);
+  border-color: var(--cx-brand);
+  color: #ffffff;
+}
+
+/* Secondary (ghost) buttons: same shape, brand-coloured outline on hover */
+:is(.pe-btn--ghost, .tl-btn--ghost, .gt-btn--ghost, .sp-btn--ghost):hover {
+  border-color: var(--cx-brand);
+}
+
+/* ---------- Shape: buttons ---------- */
+:is(.pe-btn, .sci-btn:not(.sci-btn--sq), .tl-btn, .cu-btn, .edu-btn-sm, .gt-btn, .sp-btn,
+    .c-btn:not(.c-btn--icon):not(.c-btn--sq), .gt-3dlink, .lg-btn, .glass-btn,
+    .contact-form button[type="submit"], .edu-rev-btn, .card-quick-btn) {
+  border-radius: var(--cx-r-btn);
+  font-weight: 600;
+}
+
+/* ---------- Shape: chips, filters, tabs — fully round ---------- */
+:is(.pe-chip, .sci-chip, .gt-chip, .tool-chip, .section-pill, .topic-pill, .edu-chip,
+    .tl-chip, .pulse-pill, .ep-tab, .subbar__chip, .search-chip, .sp-chip, .edu-track-btn,
+    .edu-bi-btn, .cu-track-pill) {
+  border-radius: 999px;
+}
+
+/* ---------- Shape: tags and badges ---------- */
+:is(.badge, .pe-tag, .source-tag, .ticker__new-badge, .ticker-live-tag, .gs-pill) {
+  border-radius: var(--cx-r-tag);
+}
+
+/* ---------- Shape: cards ---------- */
+:is(.sec-card, .section-lead-card, .metrics-panel, .section-switcher, .pe-lens, .ai-terms,
+    .brief-card, .briefs-panel, .portrait-feature, .climate-card, .ad-card,
+    .edu-quiz-card, .edu-brief, .edu-panel,
+    .dash-panel, .dash-kpi-card, .weekly-card, .dash-empty, .cu-col, .edu-hub__banner,
+    .gt-card, .gt-panel, .gt-tools, .tl-card, .tl-person, .tl-3d, .tl-hero,
+    .contact-card, .legal-card, .lg-card, .sci-myth, .sci-points, .sci-model, .sci-lab, .sci-card,
+    .news-card, .gauge-box, .tracker-pill) {
+  border-radius: var(--cx-r-card);
+}
+/* Small inner tiles stay a step smaller so they nest neatly */
+:is(.dash-step, .tl-word, .tl-compare__side) {
+  border-radius: 12px;
+}
+/* Big hero panels */
+:is(.sp-shell, .glass-card, .sci-hero) {
+  border-radius: var(--cx-r-panel);
+}
+
+/* Images inside rounded cards follow the corner */
+:is(.sec-card, .section-lead-card) :is(img, .sec-card__media, .section-lead-card__media):first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+/* Cards share one resting shadow */
+:is(.sec-card, .section-lead-card, .metrics-panel, .edu-panel, .edu-brief, .gt-card, .tl-card,
+    .contact-card, .legal-card, .dash-panel) {
+  box-shadow: var(--shadow-card, 0 2px 10px rgba(15, 23, 42, 0.06));
+}
+
+/* ---------- Type: page titles ---------- */
+/* Section pages already use Playfair for titles; the info pages and the
+   Education hub title now match (info pages load the same fonts). */
+:is(h1:has(+ .legal-meta), .edu-land__title) {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Focus ring: one style for every page */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2.5px solid var(--text-accent, #2563eb);
+  outline-offset: 2px;
+}
+
+/* ---------- Dashboard: its own violet becomes the site brand ---------- */
+body.cu-app {
+  --cu-fill: var(--cx-brand);
+  --cu-fill-hover: var(--cx-brand-hover);
+  --cu-accent-ink: #4338ca;
+  --cu-active: #eef2ff;
+}
+html[data-theme="dark"] body.cu-app {
+  --cu-accent-ink: #c7d2fe;
+  --cu-active: rgba(129, 140, 248, 0.16);
+}
+body.cu-app :is(.dash-panel, .dash-kpi-card, .weekly-card, .edu-hub__banner, .cu-col, .dash-empty) {
+  border-radius: var(--cx-r-card);
+}
+body.cu-app :is(.dash-step) {
+  border-radius: 12px;
+}
+body.cu-app :is(.edu-btn-sm, .cu-btn, .dash-step__go) {
+  border-radius: var(--cx-r-btn);
+}
+
+/* Governance page forces dark text on its buttons in dark mode (meant for
+   its old light-blue fill); on the brand fill the text must stay white. */
+:is(.gt-btn--primary, .gt-btn--primary:hover, .gt-skip) {
+  color: #ffffff !important;
+}
