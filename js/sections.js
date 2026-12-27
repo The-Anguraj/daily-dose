@@ -200,6 +200,23 @@ window.DD_SECTIONS = {
           "Global financial coverage around the G20 spotlighted shifting semiconductor and trade cooperation between major economies alongside realignments across Asian and North American supply chains.",
           "Analyses tracked by international outlets indicate renewed foreign institutional investor attention toward Indian equities, balanced against ongoing commodity price volatility."
         ]
+      },
+      {
+        id: "ai-tech-layoffs-2026",
+        category: "Business",
+        badgeClass: "badge--business",
+        title: "Global Tech Restructuring: Microsoft Voluntary Exit Offer & IBM Layoffs Tracked in India",
+        excerpt: "Indian software professionals closely watch corporate AI restructuring, Microsoft VEO deadlines, and recent regional cuts at IBM.",
+        date: "Google News IN",
+        author: "Google News India",
+        source: "Google News India (en-IN)",
+        readTime: "3 min read",
+        url: "https://news.google.com/home?hl=en-IN&gl=IN&ceid=IN%3Aen",
+        art: "economy",
+        body: [
+          "Indian IT and software professionals are closely tracking global technology restructuring trends—including deadlines around Microsoft's Voluntary Exit Offer (VEO) and recent regional layoffs reported at IBM.",
+          "Analysts point to rapid enterprise reallocation toward AI infrastructure and agentic automation workflows."
+        ]
       }
     ]
   },
@@ -738,24 +755,6 @@ window.DD_SECTIONS = {
     ],
     articles: [
       {
-        id: "ai-tech-layoffs-2026",
-        category: "Artificial Intelligence",
-        badgeClass: "badge--science",
-        title: "Global Tech Restructuring: Microsoft Voluntary Exit Offer & IBM Layoffs Tracked in India",
-        excerpt: "Indian software professionals closely watch corporate AI restructuring, Microsoft VEO deadlines, and recent regional cuts at IBM.",
-        date: "Google News IN",
-        author: "Google News India",
-        source: "Google News India (en-IN)",
-        readTime: "3 min read",
-        image: "assets/images/hero-streaming.jpg",
-        url: "https://news.google.com/home?hl=en-IN&gl=IN&ceid=IN%3Aen",
-        art: "robot",
-        body: [
-          "Indian IT and software professionals are closely tracking global technology restructuring trends—including deadlines around Microsoft's Voluntary Exit Offer (VEO) and recent regional layoffs reported at IBM.",
-          "Analysts point to rapid enterprise reallocation toward AI infrastructure and agentic automation workflows."
-        ]
-      },
-      {
         id: "ai-science-breakthrough-2026",
         category: "Artificial Intelligence",
         badgeClass: "badge--science",
@@ -781,7 +780,6 @@ window.DD_SECTIONS = {
         author: "Tech Strategy Desk",
         source: "ZDNET / Kersai / Medium",
         readTime: "4 min read",
-        image: "assets/images/card-tesla.jpg",
         art: "robot",
         body: [
           "Across software engineering and corporate operations, 2026 cemented the shift from passive chat copilots toward proactive agentic AI systems capable of executing multi-step workflows autonomously.",
@@ -798,7 +796,7 @@ window.DD_SECTIONS = {
         author: "Infrastructure Desk",
         source: "Medium Tech Reviews",
         readTime: "3 min read",
-        art: "space",
+        art: "city",
         body: [
           "As agentic tasks run longer across large codebases and documents, memory bandwidth has become a primary bottleneck.",
           "New compression approaches—including Google's TurboQuant for KV cache optimization—allow models to retain extended operational awareness while reducing serving overhead."
@@ -814,7 +812,7 @@ window.DD_SECTIONS = {
         author: "AI Policy Bureau",
         source: "Microsoft / PBS News",
         readTime: "4 min read",
-        art: "medical",
+        art: "court",
         body: [
           "As autonomous models expand into sensitive domains, governments and major laboratories face heightened pressure to enforce robust safety evaluations and transparent accountability.",
           "Responses to non-consensual deepfakes and autonomous security vulnerabilities have spurred stricter platform rules, regional enforcement actions, and calls for coordinated international governance."

@@ -102,6 +102,59 @@
       mains: "Discuss how Article 239AA divides power between Delhi's elected government and the Lieutenant Governor."
     }
   };
+  Object.values(STORIES).forEach((s) => { s.desk = "politics"; });
+
+  /* What each Artificial Intelligence story (js/sections.js) means for the exams */
+  const AI_TOPICS = {
+    basics: "AI basics",
+    research: "Research & science",
+    work: "Jobs & economy",
+    infra: "Chips & computing",
+    policy: "Law & policy",
+    ethics: "Ethics & safety"
+  };
+  Object.assign(STORIES, {
+    "ai-science-breakthrough-2026": {
+      desk: "artificial-intelligence",
+      short: "AI in mathematics and science",
+      topics: ["research", "basics"],
+      upsc: "GS-III · Science & Technology",
+      tnpsc: "Unit II · Current Events (Science)",
+      stage: ["Prelims", "Mains"],
+      know: ["Turing test (1950)", "Dartmouth, 1956", "Machine learning"],
+      mains: "AI systems now help with mathematical proofs and research. Discuss how AI could change scientific research in India, and the risks of relying on it."
+    },
+    "ai-agentic-workflows-2026": {
+      desk: "artificial-intelligence",
+      short: "AI agents at work",
+      topics: ["work", "basics"],
+      upsc: "GS-III · Science & Tech, Economy",
+      tnpsc: "Unit II · Current Events (Science)",
+      stage: ["Prelims", "Mains"],
+      know: ["Large language model", "GPT = Generative Pre-trained Transformer", "NLP"],
+      mains: "AI agents can now do multi-step office and coding work. Examine the effect on jobs in India's IT and services sector, and what skilling should change."
+    },
+    "ai-turboquant-infra-2026": {
+      desk: "artificial-intelligence",
+      short: "Chips, memory and the cost of AI",
+      topics: ["infra"],
+      upsc: "GS-III · Science & Technology",
+      tnpsc: "Unit I · General Science",
+      stage: ["Prelims"],
+      know: ["GPU", "Context window", "IndiaAI Mission (2024)", "Bhashini"],
+      mains: "Computing power has become a strategic resource. Discuss what India needs, in chips, data centres and talent, to build its own AI capacity."
+    },
+    "ai-safety-regulation-2026": {
+      desk: "artificial-intelligence",
+      short: "AI safety, deepfakes and the law",
+      topics: ["policy", "ethics"],
+      upsc: "GS-III · Cyber Security · GS-IV Ethics",
+      tnpsc: "Unit II · Current Events",
+      stage: ["Prelims", "Mains"],
+      know: ["IT Act, 2000", "DPDP Act, 2023", "CERT-In", "Helpline 1930"],
+      mains: "Deepfakes threaten trust in elections and in public life. Examine India's legal tools against them, and suggest how to balance innovation with safety."
+    }
+  });
   Object.entries(STORIES).forEach(([id, s]) => { s.id = id; });
 
   /* Live Google News headlines: a likely syllabus topic for each, and the
@@ -118,12 +171,59 @@
   const OFF_RE = /\b(murder(ed|s)?|kill(ed|s|ing)?|behead(ed|ing)?|rape[ds]?|molest\w*|stabb(ed|ing)|shot dead|body found|suicide|arrest(ed|s)?|robbery|theft|loot(ed)?|viral|video|gutkha|slap(ped)?|drunk|dead|dies|died|horoscope|actor|actress|bollywood|ipl)\b/i;
   const STRONG_RE = /\b(parliament|lok sabha|rajya sabha|bill|amendment|constitution(al)?|supreme court|high court|collegium|judiciary|election commission|governor|cabinet|policy|scheme|ministry|budget|gst|rbi|delimitation|census)\b/i;
 
-  function classify(title) {
+  const AI_LIVE_RULES = [
+    ["research", /\b(research|science|scientists?|study|discover(y|ies)|maths?|mathematic(s|al)|proofs?|healthcare|medical|drug|iit|iisc|university|paper)\b/i],
+    ["work", /\b(jobs?|layoffs?|hiring|employ(ment|ees?)|workers?|workforce|skills?|skilling|startups?|funding|investment|it (sector|firms?|companies)|tcs|infosys|wipro|hcl)\b/i],
+    ["infra", /\b(chips?|semiconductors?|gpus?|nvidia|data cent(re|er)s?|compute|computing|cloud|supercomputer|servers?|power|energy)\b/i],
+    ["policy", /\b(polic(y|ies)|law|laws|rules?|regulat(e|ion|ions|or|ors)|bill|act|ministry|meity|government|govt|indiaai|mission|guidelines?|framework|summit)\b/i],
+    ["ethics", /\b(deepfakes?|fake|misinformation|safety|safe|bias|privacy|ethic(s|al)|scams?|fraud|cyber|copyright|consent|harm)\b/i],
+    ["basics", /\b(chatgpt|gemini|claude|llms?|language models?|chatbots?|agents?|agentic|generative|genai|openai|anthropic|google deepmind)\b/i]
+  ];
+  const AI_OFF_RE = /\b(horoscope|actor|actress|bollywood|ipl|cricket|discount|sale|offer|deal|price drop|unboxing|review:|smartphone launch|launch date|murder(ed)?|kill(ed|s)?|arrest(ed)?)\b/i;
+  const AI_STRONG_RE = /\b(artificial intelligence|machine learning|ai model|llm|deepfake|indiaai|policy|regulation|research|chips?|semiconductor)\b/i;
+
+  const DESKS = {
+    politics: {
+      name: "Politics",
+      topics: TOPICS,
+      rules: LIVE_RULES,
+      caps: [INTL_CAPS, "intl"],
+      off: OFF_RE,
+      strong: STRONG_RE,
+      offWhat: ["crime or viral story", "crime or viral stories"],
+      intro: "Each story shows the syllabus paper it belongs to. Practise the questions behind it, then add it to your revision.",
+      note: "Story details such as dates and seat numbers come from news reports. Check them on PIB or PRS India before you learn them. The practice questions test settled facts from the Constitution and Acts.",
+      readerNote: "Dates and numbers in this story come from news reports. Check them on PIB or PRS India before you learn them.",
+      extra: () => `<a class="pe-tree" href="how-india-is-governed.html">
+        <span class="pe-tree__icon" aria-hidden="true">◆</span>
+        <span class="pe-tree__text"><strong>How India is governed</strong><span>An interactive tree of the Union, State, District and Local government: who does what, who is accountable, and practice questions.</span></span>
+        <span class="pe-tree__go" aria-hidden="true">Explore →</span>
+      </a>`
+    },
+    "artificial-intelligence": {
+      name: "AI",
+      topics: AI_TOPICS,
+      rules: AI_LIVE_RULES,
+      caps: null,
+      off: AI_OFF_RE,
+      strong: AI_STRONG_RE,
+      offWhat: ["shopping or entertainment story", "shopping or entertainment stories"],
+      intro: "AI is part of Science & Technology (UPSC GS-III) and the Ethics paper, and of TNPSC General Science and Current Events. Learn the key words first, then practise the questions behind each story.",
+      note: "Company news, dates and product names come from news reports and change fast. Check them on PIB or MeitY before you learn them. The practice questions test settled facts.",
+      readerNote: "Company news and dates in this story come from news reports. Check them on PIB or MeitY before you learn them.",
+      extra: () => (window.DD_AI_TERMS ? window.DD_AI_TERMS.html() : "")
+    }
+  };
+  let desk = "politics";
+  const D = () => DESKS[desk] || DESKS.politics;
+
+  function classify(title, slug = "politics") {
+    const d = DESKS[slug] || DESKS.politics;
     const text = String(title || "");
-    const offTopic = OFF_RE.test(text) && !STRONG_RE.test(text);
+    const offTopic = d.off.test(text) && !d.strong.test(text);
     if (offTopic) return { topics: [], offTopic };
-    const topics = LIVE_RULES.filter(([, re]) => re.test(text)).map(([k]) => k);
-    if (INTL_CAPS.test(text) && !topics.includes("intl")) topics.push("intl");
+    const topics = d.rules.filter(([, re]) => re.test(text)).map(([k]) => k);
+    if (d.caps && d.caps[0].test(text) && !topics.includes(d.caps[1])) topics.push(d.caps[1]);
     return { topics, offTopic };
   }
 
@@ -205,7 +305,8 @@
   };
   const qidOf = (q) => `q${hash(`${q.track}|${q.q}`)}`;
   const questionsFor = (storyId, exam) => DATA.QUIZ_BANK.filter((q) => q.story === storyId && (!exam || q.track === exam));
-  const allQuestions = (exam) => Object.keys(STORIES).flatMap((id) => questionsFor(id, exam));
+  const deskStories = () => Object.keys(STORIES).filter((id) => STORIES[id].desk === desk);
+  const allQuestions = (exam) => deskStories().flatMap((id) => questionsFor(id, exam));
 
   function recordAnswer(q, correct) {
     const id = qidOf(q);
@@ -330,17 +431,13 @@
         <div class="pe-lens__intro">
           <span class="pe-kicker"><span class="i3d i3d--glyph" data-i3d="syllabus">📋</span> For UPSC &amp; TNPSC aspirants</span>
           <h2 class="pe-lens__title" id="peLensTitle">Study this desk</h2>
-          <p>Each story shows the syllabus paper it belongs to. Practise the questions behind it, then add it to your revision.</p>
+          <p>${D().intro}</p>
         </div>
         <div class="pe-exam" role="group" aria-label="Show tags and questions for">
           ${Object.entries(EXAMS).map(([k, label]) => `<button type="button" data-pe-exam="${k}" aria-pressed="${view.exam === k}">${label}</button>`).join("")}
         </div>
       </div>
-      <a class="pe-tree" href="how-india-is-governed.html">
-        <span class="pe-tree__icon" aria-hidden="true">◆</span>
-        <span class="pe-tree__text"><strong>How India is governed</strong><span>An interactive tree of the Union, State, District and Local government: who does what, who is accountable, and practice questions.</span></span>
-        <span class="pe-tree__go" aria-hidden="true">Explore →</span>
-      </a>
+      ${D().extra()}
       <div class="pe-filters" role="group" aria-label="Filter stories by syllabus topic"></div>
       <div class="pe-lens__foot">
         <p class="pe-stats"></p>
@@ -349,7 +446,7 @@
           <a class="pe-btn" href="dashboard.html#revision">Revision &amp; Mistakes →</a>
         </div>
       </div>
-      <p class="pe-note">Story details such as dates and seat numbers come from news reports. Check them on PIB or PRS India before you learn them. The practice questions test settled facts from the Constitution and Acts.</p>
+      <p class="pe-note">${D().note}</p>
       <p class="pe-empty" hidden>No stories on this topic right now. <button type="button" class="pe-btn pe-btn--ghost" data-pe-topic="all">Show all stories</button></p>`;
   }
 
@@ -362,10 +459,10 @@
     const count = (t) => cards.filter((c) => t === "all" || c.dataset.peTopics.split(" ").includes(t)).length;
     if (view.topic !== "all" && !count(view.topic)) view.topic = "all";
     const had = document.activeElement?.dataset?.peTopic;
-    box.innerHTML = ["all", ...Object.keys(TOPICS)]
+    box.innerHTML = ["all", ...Object.keys(D().topics)]
       .map((t) => [t, count(t)])
       .filter(([t, n]) => t === "all" || n > 0)
-      .map(([t, n]) => `<button type="button" class="pe-chip" data-pe-topic="${t}" aria-pressed="${view.topic === t}">${t === "all" ? "All stories" : TOPICS[t]} <span class="pe-chip__n">${n}<span class="pe-sr"> ${n === 1 ? "story" : "stories"}</span></span></button>`)
+      .map(([t, n]) => `<button type="button" class="pe-chip" data-pe-topic="${t}" aria-pressed="${view.topic === t}">${t === "all" ? "All stories" : D().topics[t]} <span class="pe-chip__n">${n}<span class="pe-sr"> ${n === 1 ? "story" : "stories"}</span></span></button>`)
       .join("");
     if (had) box.querySelector(`[data-pe-topic="${had}"]`)?.focus();
   }
@@ -411,7 +508,7 @@
       const m = mistakes[qidOf(q)];
       return m && !m.fixed;
     }).length;
-    const inRev = Object.keys(STORIES).filter((id) => rev[reviewId(id)] && !rev[reviewId(id)].done).length;
+    const inRev = deskStories().filter((id) => rev[reviewId(id)] && !rev[reviewId(id)].done).length;
     const stats = host.querySelector(".pe-stats");
     if (stats) {
       stats.innerHTML = done || open || inRev
@@ -434,8 +531,11 @@
 
   function decorateSection(container, section) {
     host = null;
-    if (!container || !section || section.slug !== "politics") return;
+    if (container) delete container.dataset.peDesk;
+    if (!container || !section || !DESKS[section.slug]) return;
+    desk = section.slug;
     host = container;
+    container.dataset.peDesk = desk;
     view.exam = storedExam();
     view.topic = "all";
     view.showOff = false;
@@ -450,7 +550,7 @@
 
     container.querySelectorAll(".section-lead-card[data-article-id], .sec-card[data-article-id]").forEach((card) => {
       const s = STORIES[card.dataset.articleId];
-      if (!s) return;
+      if (!s || s.desk !== desk) return;
       card.dataset.peTopics = s.topics.join(" ");
       const body = card.querySelector(".section-lead-card__body, .sec-card__body");
       if (!body) return;
@@ -504,12 +604,12 @@
 
   /* After js/google-news.js draws the live feed */
   function decorateLive(slug, el) {
-    if (slug !== "politics" || !host || !el || !host.contains(el)) return;
+    if (slug !== desk || !DESKS[slug] || !host || !el || !host.contains(el)) return;
     let off = 0;
     el.querySelectorAll(".gnews-card").forEach((card) => {
       if (card.dataset.peTopics !== undefined) return;
       const title = card.querySelector(".gnews-card__title")?.textContent || "";
-      const { topics, offTopic } = classify(title);
+      const { topics, offTopic } = classify(title, slug);
       card.dataset.peTopics = topics.join(" ");
       if (offTopic) {
         card.dataset.peOff = "1";
@@ -517,7 +617,7 @@
       }
       const tags = offTopic
         ? '<span class="pe-tag pe-tag--off">Not an exam topic</span>'
-        : topics.slice(0, 2).map((t) => `<span class="pe-tag">${TOPICS[t]}</span>`).join("");
+        : topics.slice(0, 2).map((t) => `<span class="pe-tag">${D().topics[t]}</span>`).join("");
       const body = card.querySelector(".gnews-card__body");
       if (tags && body) {
         const row = document.createElement("div");
@@ -530,7 +630,7 @@
       const head = el.querySelector(".gnews-sec-head");
       const bar = document.createElement("div");
       bar.className = "pe-livebar";
-      bar.innerHTML = `<span>${off === 1 ? "1 crime or viral story is" : `${off} crime or viral stories are`} hidden because they are rarely exam topics.</span>
+      bar.innerHTML = `<span>${off === 1 ? `1 ${D().offWhat[0]} is` : `${off} ${D().offWhat[1]} are`} hidden because they are rarely exam topics.</span>
         <button type="button" class="pe-btn pe-btn--ghost" data-pe-showoff aria-pressed="${view.showOff}">${view.showOff ? "Hide them" : "Show them"}</button>`;
       if (head) head.after(bar);
       else el.prepend(bar);
@@ -543,9 +643,11 @@
   function decorateReader(article, bodyEl) {
     const s = article && STORIES[article.id];
     if (!s || !bodyEl) return;
+    desk = s.desk;
     const exam = storedExam();
     const box = document.createElement("aside");
     box.className = "pe-reader";
+    box.dataset.peDesk = s.desk;
     box.setAttribute("aria-labelledby", "peReaderTitle");
     box.innerHTML = `
       <div class="pe-reader__head">
@@ -558,7 +660,7 @@
         <div class="pe-wide"><dt>Know these</dt><dd>${esc(s.know.join(" · "))}</dd></div>
         <div class="pe-wide"><dt>Mains angle</dt><dd>${esc(s.mains)}</dd></div>
       </dl>
-      <p class="pe-note">Dates and numbers in this story come from news reports. Check them on PIB or PRS India before you learn them.</p>
+      <p class="pe-note">${(DESKS[s.desk] || DESKS.politics).readerNote}</p>
       <div class="pe-acts">
         <button type="button" class="pe-btn pe-btn--primary" data-pe-practice="${s.id}">${practiceLabel(s.id, exam)} (${EXAMS[exam]})</button>
         ${btnRevise(s.id)}
@@ -619,12 +721,13 @@
     if (!qs.length) return;
     ensureDialog();
     run = { storyId, exam, qs, i: 0, picks: [], wrong: 0, fixed: 0, readOnly: locked(), from };
+    dlg.dataset.peDesk = desk;
     showQuestion();
     if (!dlg.open) dlg.showModal();
     dlg.querySelector("#peDlgTitle")?.focus();
   }
 
-  const titleOf = () => (run.storyId ? `Practice: ${STORIES[run.storyId].short}` : `Practice: today's Politics stories`);
+  const titleOf = () => (run.storyId ? `Practice: ${STORIES[run.storyId].short}` : `Practice: today's ${D().name} stories`);
   const lockNote = () =>
     run.readOnly
       ? '<p class="pe-note pe-note--lock">🔒 Your profile is locked with a PIN, so these answers will not be saved. <a href="login.html">Unlock it</a> to keep your progress.</p>'
@@ -728,5 +831,5 @@
     dlg.querySelector("#peDlgTitle")?.focus();
   }
 
-  window.DD_POL_EXAM = { decorateSection, decorateReader, decorateLive, classify, stories: STORIES };
+  window.DD_POL_EXAM = { decorateSection, decorateReader, decorateLive, classify, stories: STORIES, desks: Object.keys(DESKS) };
 })();

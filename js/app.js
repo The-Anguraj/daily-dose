@@ -899,8 +899,7 @@
       science: "assets/images/card-tesla.jpg",
       sports: "assets/images/banner-thar.jpg",
       "world-news": "assets/images/banner-cybertruck.jpg",
-      climate: "assets/images/banner-thar.jpg",
-      "artificial-intelligence": "assets/images/card-tesla.jpg"
+      climate: "assets/images/banner-thar.jpg"
     })[section.slug];
 
     /* Education tab (3rd tab): dedicated Student & Exam Hub instead of repeating Home news layout */
