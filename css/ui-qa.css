@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Daily Dose — UI test fixes and polish (Dec 2026 audit)
+   Loaded last on the homepage, dashboard and AI & Tech Lab.
+   1. Readability: contrast under 4.5:1, text under 11px
+   2. Touch: tap areas under 24px
+   3. Polish: loading states, selection, scrollbars, section headings
+   ========================================================================== */
+
+/* ---------- 1. Readability ---------- */
+
+/* "Key Facts · <section>" used the raw section colour: too faint on light
+   (Climate 3.3:1) and on dark (Business 2.2:1). Mix it towards the text. */
+.metrics-panel__heading {
+  color: color-mix(in srgb, var(--sec-accent, #1d4ed8) 62%, #0b1220);
+}
+html[data-theme="dark"] .metrics-panel__heading {
+  color: color-mix(in srgb, var(--sec-accent, #93c5fd) 45%, #ffffff);
+}
+
+/* Education quiz topic tag (4.1:1 light, 3.5:1 dark) */
+.edu-quiz-card__topic {
+  color: #4338ca;
+}
+html[data-theme="dark"] .edu-quiz-card__topic {
+  color: #c7d2fe;
+}
+
+/* Muted text that sat at 4.43:1 on tinted panels */
+.gnews-loading,
+.edu-land__stat span,
+.edu-exam-item > small {
+  color: var(--text-secondary, #475569);
+}
+
+/* Dashboard labels that were 9–10.9px */
+body.cu-app .dash-heat__d,
+body.cu-app .dash-heat__m {
+  font-size: 0.7rem;
+}
+body.cu-app :is(.dash-heat-stats span, .dash-heat-legend span, .dash-badge small, .dash-goal__center span, .cu-badge-pill) {
+  font-size: 0.72rem;
+}
+
+/* Editors pick tab counts and the ticker LIVE tag (10.2–10.9px) */
+.ep-tab__count,
+.ticker-live-tag {
+  font-size: 0.72rem;
+}
+
+/* Sample ad card: the "Anguraj" tag was slate on near-black in dark mode */
+html[data-theme="dark"] .ad-card__tag {
+  color: #cbd5e1;
+}
+
+/* ---------- 2. Tap areas ---------- */
+
+.edu-panel__head a,
+.edu-exam-item__top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding-inline: 4px;
+  border-radius: 6px;
+}
+
+.tl-top__nav a,
+.tl-points a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+}
+.tl-check input {
+  inline-size: 22px;
+  block-size: 22px;
+  min-inline-size: 22px;
+}
+.tl-check {
+  min-height: 28px;
+}
+
+/* "Show as table" and other small disclosure toggles */
+body.cu-app details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+/* ---------- 3. Polish ---------- */
+
+/* Live-news loading: a calm shimmer instead of a flat grey box */
+.gnews-loading {
+  position: relative;
+  overflow: hidden;
+  border: 1px dashed var(--border-subtle, #cbd5e1);
+}
+.gnews-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--text-accent, #2563eb) 10%, transparent) 50%, transparent 80%);
+  translate: -100% 0;
+  animation: uiqa-shimmer 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes uiqa-shimmer {
+  to { translate: 100% 0; }
+}
+
+/* Text selection in the brand colour */
+::selection {
+  background: color-mix(in srgb, var(--text-accent, #2563eb) 24%, transparent);
+}
+
+/* Slim scrollbars that match the theme (desktop) */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text-muted, #64748b) 45%, transparent) transparent;
+  }
+}
+
+/* Homepage section headings get a short accent bar before the title.
+   The heading is a space-between flex row, so the bar is a background
+   (a pseudo-element would become a third flex item and push the title). */
+.section__heading {
+  padding-left: 15px;
+  background-image: linear-gradient(180deg, var(--text-accent, #2563eb), color-mix(in srgb, var(--text-accent, #2563eb) 35%, #a855f7));
+  background-size: 5px 0.95em;
+  background-position: 0 50%;
+  background-repeat: no-repeat;
+}
+
+/* Smooth in-page jumps, but never for reduced-motion users */
+@media (prefers-reduced-motion: no-preference) {
+  html:focus-within { scroll-behavior: smooth; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gnews-loading::after { animation: none; display: none; }
+}
+@media print {
+  .gnews-loading::after { display: none; }
+}

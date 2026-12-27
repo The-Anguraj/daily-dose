@@ -955,7 +955,7 @@
             if (i % 3 !== 0 && i !== pts.length - 1) return "";
             return `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--accent)" stroke="#0f172a" stroke-width="2"/>
               <text x="${x}" y="${y - 12}" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">${fmtT(temps[i])}°</text>
-              <text x="${x}" y="${H - 6}" text-anchor="middle" fill="rgba(226,232,240,0.75)" font-size="10">${hours[i]}</text>`;
+              <text x="${x}" y="${H - 6}" text-anchor="middle" fill="rgba(226,232,240,0.85)" font-size="11">${hours[i]}</text>`;
           })
           .join("");
 
