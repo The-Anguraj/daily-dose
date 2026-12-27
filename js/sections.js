@@ -217,6 +217,23 @@ window.DD_SECTIONS = {
           "Indian IT and software professionals are closely tracking global technology restructuring trends—including deadlines around Microsoft's Voluntary Exit Offer (VEO) and recent regional layoffs reported at IBM.",
           "Analysts point to rapid enterprise reallocation toward AI infrastructure and agentic automation workflows."
         ]
+      },
+      {
+        id: "sci-bullet-train-350-2026",
+        category: "Business",
+        badgeClass: "badge--business",
+        title: "Indian Railways Initiates Indigenous 350 km/h Bullet Train Design & Manufacturing Plan",
+        excerpt: "Transport officials are advancing high-speed rail engineering and corridor readiness toward next-generation indigenous rolling stock.",
+        date: "Google News IN",
+        author: "Google News India",
+        source: "Google News India (en-IN)",
+        readTime: "3 min read",
+        url: "https://news.google.com/home?hl=en-IN&gl=IN&ceid=IN%3Aen",
+        art: "city",
+        body: [
+          "Indian Railways has begun design and manufacturing plans for an indigenous high-speed bullet train engineered for speeds up to 350 km/h.",
+          "Officials are simultaneously reviewing progress across ongoing high-speed rail corridors, signaling, and domestic propulsion partnerships."
+        ]
       }
     ]
   },
@@ -388,7 +405,7 @@ window.DD_SECTIONS = {
     name: "Science",
     badgeClass: "badge--science",
     accent: "#7e3af2",
-    tagline: "Spaceflight, ISRO, NASA, propulsion engineering, Earth observation, and deep space.",
+    tagline: "Physics, chemistry, biology and space: today's news, 3D models, hands-on labs and exam practice.",
     editionNote: "Verified News Edition · Dec 2026",
     metrics: [
       { value: "200T", label: "Semi-cryogenic engine thrust milestone tested by ISRO" },
@@ -396,24 +413,6 @@ window.DD_SECTIONS = {
       { value: "100m", label: "Soil moisture resolution delivered by NASA–ISRO NISAR" }
     ],
     articles: [
-      {
-        id: "sci-bullet-train-350-2026",
-        category: "Science",
-        badgeClass: "badge--science",
-        title: "Indian Railways Initiates Indigenous 350 km/h Bullet Train Design & Manufacturing Plan",
-        excerpt: "Transport officials are advancing high-speed rail engineering and corridor readiness toward next-generation indigenous rolling stock.",
-        date: "Google News IN",
-        author: "Google News India",
-        source: "Google News India (en-IN)",
-        readTime: "3 min read",
-        image: "assets/images/banner-cybertruck.jpg",
-        url: "https://news.google.com/home?hl=en-IN&gl=IN&ceid=IN%3Aen",
-        art: "space",
-        body: [
-          "Indian Railways has begun design and manufacturing plans for an indigenous high-speed bullet train engineered for speeds up to 350 km/h.",
-          "Officials are simultaneously reviewing progress across ongoing high-speed rail corridors, signaling, and domestic propulsion partnerships."
-        ]
-      },
       {
         id: "sci-isro-2026-milestones",
         category: "Science",
@@ -457,7 +456,7 @@ window.DD_SECTIONS = {
         author: "Commercial Space Desk",
         source: "PIB India / DecodeCivils",
         readTime: "4 min read",
-        art: "robot",
+        art: "space",
         body: [
           "Skyroot Aerospace made history by executing India's first private orbital launch from Indian soil using its Vikram-I rocket.",
           "With technical backing from IN-SPACe and ISRO, the flight successfully placed payloads into low Earth orbit, signaling the rapid rise of India's commercial launch ecosystem."
@@ -473,7 +472,7 @@ window.DD_SECTIONS = {
         author: "Earth & Cosmos Desk",
         source: "NASA / ISRO",
         readTime: "4 min read",
-        art: "brain",
+        art: "global",
         body: [
           "Passing a year in orbit, the joint NASA–ISRO Synthetic Aperture Radar (NISAR) mission continues streaming unprecedented L- and S-band radar observations tracking ecosystems, ice-sheet shifts, solid-earth deformation, and 100-meter-scale soil moisture.",
           "Meanwhile, NASA continues advancing wide-field capabilities and early proofs around the Nancy Grace Roman Space Telescope to accelerate future exoplanet imaging."

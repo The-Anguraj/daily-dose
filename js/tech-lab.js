@@ -10,7 +10,7 @@
      dd-edu-daily-log-v1   study points (one per activity per day)
      dd-edu-streak-v2      streak
      dd-edu-mistakes-v1    wrong Computer Science answers (same ids as js/revise.js)
-     dd-lab-v1             this page's own state: daily answers, known words
+     dd-edu-lab-v1         this page's own state: daily answers, known words
    A PIN-locked profile can use everything, but nothing is saved.
    Code in the playground runs only in this browser: JavaScript in a sandboxed
    frame, Python with Pyodide in a worker, downloaded only when first used.
@@ -25,7 +25,7 @@
     log: "dd-edu-daily-log-v1",
     streak: "dd-edu-streak-v2",
     mistakes: "dd-edu-mistakes-v1",
-    lab: "dd-lab-v1",
+    lab: "dd-edu-lab-v1", /* dd-edu-* keys are kept per student profile */
     profiles: "dd-profiles-v1",
     active: "dd-profile-active-v1",
     unlocked: "dd-profile-unlocked"
@@ -93,7 +93,7 @@
     if (fresh) toast("✓ Counted towards today's study goal");
     return fresh;
   }
-  const labState = () => readJSON(KEY.lab, {});
+  const labState = () => readJSON(KEY.lab, null) || readJSON("dd-lab-v1", {});
   const setLab = (patch) => save(KEY.lab, { ...labState(), ...patch });
 
   function paintPoints() {

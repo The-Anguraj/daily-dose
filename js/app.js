@@ -1032,6 +1032,8 @@
     container.querySelectorAll("[data-section-switch]").forEach(b => b.addEventListener("click", () => openSectionPage(b.dataset.sectionSwitch)));
     /* Exam tags, practice and revision for UPSC and TNPSC aspirants (js/politics-exam.js) */
     window.DD_POL_EXAM?.decorateSection?.(container, section);
+    /* Science tab bar: Overview, Physics, Chemistry, Biology (js/science-desk.js) */
+    window.DD_SCIENCE?.decorateSection?.(container, section);
     syncBookmarksUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -2243,7 +2245,8 @@
   /* Addresses that open something: index.html#section/education, index.html#article/<id> */
   function openFromAddress() {
     const { hash } = location;
-    if (hash.startsWith("#section/")) openSectionPage(hash.replace("#section/", ""), false);
+    /* #section/science/physics opens a section on one of its own tabs (js/science-desk.js) */
+    if (hash.startsWith("#section/")) openSectionPage(hash.replace("#section/", "").split("/")[0], false);
     else if (hash.startsWith("#article/")) openArticle(ALL_ARTICLES.find(a => a.id === hash.replace("#article/", "")));
     else if (hash === "#dashboard") location.replace("dashboard.html"); /* where the dashboard was before it had its own page */
   }
