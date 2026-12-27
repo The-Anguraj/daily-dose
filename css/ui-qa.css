@@ -63,6 +63,12 @@ html[data-theme="dark"] .ad-card__tag {
   border-radius: 6px;
 }
 
+.gnews-card__ext {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
 .tl-top__nav a,
 .tl-points a {
   display: inline-flex;
